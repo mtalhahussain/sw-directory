@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin – @yield('title', 'Kontrollpanel') | Företagskatalogen</title>
+
+    <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/vendor/bootstrap-icons.min.css">
+
+    <style>
+        :root { --admin-sidebar: #1e2a3a; }
+        body  { background: #f0f2f5; }
+        .sidebar {
+            min-height: 100vh;
+            background: var(--admin-sidebar);
+            width: 240px;
+            position: fixed;
+            top: 0; left: 0;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .sidebar .brand {
+            font-weight: 700;
+            color: #FFCD00;
+            font-size: 1.1rem;
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(255,255,255,.1);
+        }
+        .sidebar .nav-link {
+            color: rgba(255,255,255,.75);
+            font-size: .9rem;
+            padding: .5rem 1rem;
+            border-radius: .25rem;
+            margin: .125rem .5rem;
+        }
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link.active {
+            background: rgba(255,255,255,.1);
+            color: #fff;
+        }
+        .sidebar .nav-section {
+            font-size: .7rem;
+            text-transform: uppercase;
+            letter-spacing: .08em;
+            color: rgba(255,255,255,.35);
+            padding: 1rem 1rem .25rem;
+        }
+        .main-content {
+            margin-left: 240px;
+            padding: 1.5rem;
+        }
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #dee2e6;
+            padding: .75rem 1.5rem;
+            margin: -1.5rem -1.5rem 1.5rem;
+        }
+    </style>
+
+    @stack('styles')
+</head>
+<body>
+
+{{-- ── Sidebar ─────────────────────────────────────────────────────────── --}}
+<aside class="sidebar">
+    <div class="brand">
+        <i class="bi bi-building me-2"></i>Admin
+    </div>
+
+    <nav class="mt-2">
+        <div class="nav-section">Översikt</div>
+        <a href="{{ route('admin.dashboard') }}"
+           class="nav-link @if(request()->routeIs('admin.dashboard')) active @endif">
+            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+        </a>
+
+        <div class="nav-section">Katalog</div>
+        <a href="{{ route('admin.companies.index') }}"
+           class="nav-link @if(request()->routeIs('admin.companies.*')) active @endif">
+            <i class="bi bi-buildings me-2"></i>Företag
+        </a>
+
+        <div class="nav-section">CMS</div>
+        <a href="{{ route('admin.pages.index') }}"
+           class="nav-link @if(request()->routeIs('admin.pages.*')) active @endif">
+            <i class="bi bi-file-text me-2"></i>Sidor
+        </a>
+
+        <div class="nav-section">System</div>
+        <a href="{{ route('admin.imports.index') }}"
+           class="nav-link @if(request()->routeIs('admin.imports.*')) active @endif">
+            <i class="bi bi-upload me-2"></i>Company Imports
+        </a>
+        <div class="nav-section mt-4">Webb</div>
+        <a href="{{ route('home') }}" target="_blank" class="nav-link">
+            <i class="bi bi-box-arrow-up-right me-2"></i>Visa webbplats
+        </a>
+
+        <div class="nav-section mt-4">Account</div>
+        <div class="px-3 mb-1 small text-white-50">
+            <i class="bi bi-person-circle me-1"></i>{{ Auth::user()->name }}
+        </div>
+        <form method="POST" action="{{ route('admin.logout') }}">
+            @csrf
+            <button type="submit" class="nav-link w-100 text-start border-0 bg-transparent"
+                    style="color:rgba(255,100,100,.8)">
+                <i class="bi bi-box-arrow-right me-2"></i>Logout
+            </button>
+        </form>
+    </nav>
+</aside>
+
+{{-- ── Main content ────────────────────────────────────────────────────── --}}
+<div class="main-content">
+    {{-- Top bar --}}
+    <div class="topbar d-flex align-items-center justify-content-between">
+        <h6 class="mb-0 fw-semibold text-muted">@yield('title', 'Kontrollpanel')</h6>
+        <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock me-1"></i>{{ Auth::user()->email }}</span>
+    </div>
+
+    {{-- Flash --}}
+    @if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle me-2"></i>{{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
+    @if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-circle me-2"></i>{{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
+    @if($errors->any())
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Vänligen rätta till följande fel:</strong>
+        <ul class="mb-0 mt-1">
+            @foreach($errors->all() as $error)
+                <li>{{ $error }}</li>
+            @endforeach
+        </ul>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    @endif
+
+    @yield('content')
+</div>
+
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+@stack('scripts')
+</body>
+</html>

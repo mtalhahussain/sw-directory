@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Company;
+use App\Models\CompanyImage;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+class ImageUploadService
+{
+    private const LOGO_DIR    = 'logos';
+    private const GALLERY_DIR = 'gallery';
+    private const DISK        = 'public';
+
+    /**
+     * Store a logo file and return the relative path.
+     * Deletes the old logo from disk if one exists.
+     */
+    public function storeLogo(UploadedFile $file, Company $company): string
+    {
+        if ($company->logo_path) {
+            Storage::disk(self::DISK)->delete($company->logo_path);
+        }
+
+        $filename = self::LOGO_DIR . '/' . $company->id . '_' . Str::random(8) . '.' . $file->getClientOriginalExtension();
+
+        Storage::disk(self::DISK)->putFileAs('', $file, $filename);
+
+        return $filename;
+    }
+
+    /**
+     * Store multiple gallery images for a company.
+     * Returns the created CompanyImage models.
+     */
+    public function storeGalleryImages(array $files, Company $company, int $startOrder = 0): void
+    {
+        foreach ($files as $index => $file) {
+            /** @var UploadedFile $file */
+            $filename = self::GALLERY_DIR
+                . '/' . $company->id
+                . '_' . Str::random(10)
+                . '.' . $file->getClientOriginalExtension();
+
+            Storage::disk(self::DISK)->putFileAs('', $file, $filename);
+
+            $company->images()->create([
+                'image_path' => $filename,
+                'type'       => 'gallery',
+                'sort_order' => $startOrder + $index,
+                'is_visible' => true,
+            ]);
+        }
+    }
+
+    /**
+     * Delete a gallery image from disk and database.
+     */
+    public function deleteImage(CompanyImage $image): void
+    {
+        Storage::disk(self::DISK)->delete($image->image_path);
+        $image->delete();
+    }
+
+    /**
+     * Delete all images for a company (logo + gallery).
+     */
+    public function deleteAll(Company $company): void
+    {
+        if ($company->logo_path) {
+            Storage::disk(self::DISK)->delete($company->logo_path);
+        }
+
+        foreach ($company->images as $image) {
+            Storage::disk(self::DISK)->delete($image->image_path);
+        }
+
+        $company->images()->delete();
+    }
+}
