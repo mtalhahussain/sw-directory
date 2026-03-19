@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin – @yield('title', 'Kontrollpanel') | Företagskatalogen</title>
+    <title>Admin – @yield('title', __('layout.admin_controlpanel')) | Företagskatalogen</title>
 
     <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons.min.css">
@@ -69,35 +69,35 @@
     </div>
 
     <nav class="mt-2">
-        <div class="nav-section">Översikt</div>
+        <div class="nav-section">{{ __('layout.admin_overview') }}</div>
         <a href="{{ route('admin.dashboard') }}"
            class="nav-link @if(request()->routeIs('admin.dashboard')) active @endif">
-            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+            <i class="bi bi-speedometer2 me-2"></i>{{ __('layout.admin_dashboard') }}
         </a>
 
-        <div class="nav-section">Katalog</div>
+        <div class="nav-section">{{ __('layout.admin_catalog') }}</div>
         <a href="{{ route('admin.companies.index') }}"
            class="nav-link @if(request()->routeIs('admin.companies.*')) active @endif">
-            <i class="bi bi-buildings me-2"></i>Företag
+            <i class="bi bi-buildings me-2"></i>{{ __('layout.admin_companies') }}
         </a>
 
-        <div class="nav-section">CMS</div>
+        <div class="nav-section d-none">{{ __('layout.admin_cms') }}</div>
         <a href="{{ route('admin.pages.index') }}"
-           class="nav-link @if(request()->routeIs('admin.pages.*')) active @endif">
-            <i class="bi bi-file-text me-2"></i>Sidor
+           class="d-none nav-link @if(request()->routeIs('admin.pages.*')) active @endif">
+            <i class="bi bi-file-text me-2"></i>{{ __('layout.admin_pages') }}
         </a>
 
-        <div class="nav-section">System</div>
+        <div class="nav-section">{{ __('layout.admin_system') }}</div>
         <a href="{{ route('admin.imports.index') }}"
            class="nav-link @if(request()->routeIs('admin.imports.*')) active @endif">
-            <i class="bi bi-upload me-2"></i>Company Imports
+            <i class="bi bi-upload me-2"></i>{{ __('layout.admin_imports') }}
         </a>
-        <div class="nav-section mt-4">Webb</div>
+        <div class="nav-section mt-4">{{ __('layout.admin_web') }}</div>
         <a href="{{ route('home') }}" target="_blank" class="nav-link">
-            <i class="bi bi-box-arrow-up-right me-2"></i>Visa webbplats
+            <i class="bi bi-box-arrow-up-right me-2"></i>{{ __('layout.admin_view_site') }}
         </a>
 
-        <div class="nav-section mt-4">Account</div>
+        <div class="nav-section mt-4">{{ __('layout.admin_account') }}</div>
         <div class="px-3 mb-1 small text-white-50">
             <i class="bi bi-person-circle me-1"></i>{{ Auth::user()->name }}
         </div>
@@ -105,7 +105,7 @@
             @csrf
             <button type="submit" class="nav-link w-100 text-start border-0 bg-transparent"
                     style="color:rgba(255,100,100,.8)">
-                <i class="bi bi-box-arrow-right me-2"></i>Logout
+                <i class="bi bi-box-arrow-right me-2"></i>{{ __('layout.admin_logout') }}
             </button>
         </form>
     </nav>
@@ -115,8 +115,26 @@
 <div class="main-content">
     {{-- Top bar --}}
     <div class="topbar d-flex align-items-center justify-content-between">
-        <h6 class="mb-0 fw-semibold text-muted">@yield('title', 'Kontrollpanel')</h6>
-        <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock me-1"></i>{{ Auth::user()->email }}</span>
+        <h6 class="mb-0 fw-semibold text-muted">@yield('title', __('layout.admin_controlpanel'))</h6>
+        <div class="d-flex align-items-center gap-2">
+            {{-- Language switcher --}}
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-translate me-1"></i>{{ app()->getLocale() === 'sv' ? 'SV' : 'EN' }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item @if(app()->getLocale()==='sv') active @endif"
+                           href="{{ route('language.switch', 'sv') }}">
+                        🇸🇪 {{ __('layout.lang_sv') }}
+                    </a></li>
+                    <li><a class="dropdown-item @if(app()->getLocale()==='en') active @endif"
+                           href="{{ route('language.switch', 'en') }}">
+                        🇬🇧 {{ __('layout.lang_en') }}
+                    </a></li>
+                </ul>
+            </div>
+            <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock me-1"></i>{{ Auth::user()->email }}</span>
+        </div>
     </div>
 
     {{-- Flash --}}
@@ -135,7 +153,7 @@
     @if($errors->any())
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
         <i class="bi bi-exclamation-triangle me-2"></i>
-        <strong>Vänligen rätta till följande fel:</strong>
+        <strong>{{ __('layout.errors_heading') }}</strong>
         <ul class="mb-0 mt-1">
             @foreach($errors->all() as $error)
                 <li>{{ $error }}</li>
@@ -149,6 +167,29 @@
 </div>
 
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+document.addEventListener('submit', function (e) {
+    var form = e.target;
+    var msg  = form.getAttribute('data-confirm');
+    if (!msg) return;
+    e.preventDefault();
+    Swal.fire({
+        title: msg,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('admin.swal_confirm') }}',
+        cancelButtonText: '{{ __('admin.swal_cancel') }}',
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            form.removeAttribute('data-confirm');
+            form.submit();
+        }
+    });
+});
+</script>
 @stack('scripts')
 </body>
 </html>

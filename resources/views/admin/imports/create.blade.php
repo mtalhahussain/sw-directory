@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Upload Company File')
+@section('title', __('admin.upload_title'))
 
 @push('styles')
 <style>
@@ -46,7 +46,7 @@
             <a href="{{ route('admin.imports.index') }}" class="btn btn-sm btn-outline-secondary">
                 <i class="bi bi-arrow-left"></i>
             </a>
-            <h5 class="mb-0 fw-semibold">Upload Company Import File</h5>
+            <h5 class="mb-0 fw-semibold">{{ __('admin.upload_heading') }}</h5>
         </div>
 
         <div class="card border-0 shadow-sm">
@@ -58,8 +58,8 @@
                     <label for="fileInput" class="d-block" style="cursor:pointer">
                         <div class="upload-zone mb-3" id="dropZone">
                             <div class="icon mb-2"><i class="bi bi-cloud-arrow-up" id="dropIcon"></i></div>
-                            <div id="dropText" class="fw-semibold text-muted">Drag & drop your file here</div>
-                            <div class="small text-muted mt-1">or click to browse</div>
+                            <div id="dropText" class="fw-semibold text-muted">{{ __('admin.upload_drag_drop') }}</div>
+                            <div class="small text-muted mt-1">{{ __('admin.upload_or_click') }}</div>
                             <div id="fileName" class="mt-2 text-primary fw-semibold small d-none"></div>
                         </div>
                     </label>
@@ -68,17 +68,17 @@
                            style="position:absolute;opacity:0;width:0;height:0;overflow:hidden" required>
 
                     <div class="form-text text-muted mb-3">
-                        Accepted: <strong>.xlsx</strong>, <strong>.xls</strong>, <strong>.csv</strong> &mdash; Max 500MB
+                        {{ __('admin.upload_accepted') }}
                     </div>
 
                     <div class="alert alert-info small mb-4">
                         <i class="bi bi-info-circle me-2"></i>
-                        File will be processed in the <strong>background</strong>. You can leave after uploading.
+                        {!! __('admin.upload_background') !!}
                     </div>
 
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn" disabled>
-                            <i class="bi bi-upload me-2"></i>Upload & Start Import
+                            <i class="bi bi-upload me-2"></i>{{ __('admin.upload_btn') }}
                         </button>
                     </div>
                 </form>
@@ -98,8 +98,8 @@
                     <div id="modalIcon" class="mb-2" style="font-size:2.5rem">
                         <i class="bi bi-cloud-arrow-up text-primary"></i>
                     </div>
-                    <h5 class="fw-semibold mb-0" id="modalTitle">Uploading file...</h5>
-                    <div class="text-muted small mt-1" id="modalSubtitle">Please wait, do not close this window.</div>
+                    <h5 class="fw-semibold mb-0" id="modalTitle">{{ __('admin.upload_modal_title') }}</h5>
+                    <div class="text-muted small mt-1" id="modalSubtitle">{{ __('admin.upload_modal_sub') }}</div>
                 </div>
 
                 <div class="progress-upload mb-2">
@@ -125,7 +125,7 @@
                         <span id="errorMessage"></span>
                     </div>
                     <div class="d-grid mt-2">
-                        <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Try Again</button>
+                        <button class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">{{ __('admin.upload_try_again') }}</button>
                     </div>
                 </div>
 
@@ -138,6 +138,15 @@
 @push('scripts')
 <script>
 (function () {
+    const i18n = {
+        uploading:       @json(__('admin.upload_modal_title')),
+        pleaseWait:      @json(__('admin.upload_modal_sub')),
+        complete:        @json(__('admin.upload_complete')),
+        redirecting:     @json(__('admin.upload_redirecting')),
+        failed:          @json(__('admin.upload_failed')),
+        unexpected:      @json(__('admin.upload_unexpected')),
+        networkError:    @json(__('admin.upload_network_error')),
+    };
     try {
     const dropZone   = document.getElementById('dropZone');
     const fileInput  = document.getElementById('fileInput');
@@ -202,8 +211,8 @@
         setProgress(0);
         document.getElementById('uploadDone').classList.add('d-none');
         document.getElementById('uploadError').classList.add('d-none');
-        document.getElementById('modalTitle').textContent = 'Uploading file…';
-        document.getElementById('modalSubtitle').textContent = 'Please wait, do not close this window.';
+        document.getElementById('modalTitle').textContent = i18n.uploading;
+        document.getElementById('modalSubtitle').textContent = i18n.pleaseWait;
         document.getElementById('modalIcon').innerHTML = '<i class="bi bi-cloud-arrow-up text-primary"></i>';
         document.getElementById('uploadTotal').textContent = formatBytes(file.size);
         document.getElementById('progressBar').classList.remove('bg-success', 'bg-danger');
@@ -244,20 +253,20 @@
                     document.getElementById('progressBar').classList.remove('bg-primary');
                     document.getElementById('progressBar').classList.add('bg-success');
                     document.getElementById('modalIcon').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
-                    document.getElementById('modalTitle').textContent   = 'Upload Complete!';
-                    document.getElementById('modalSubtitle').textContent = 'Redirecting to import status…';
+                    document.getElementById('modalTitle').textContent   = i18n.complete;
+                    document.getElementById('modalSubtitle').textContent = i18n.redirecting;
                     document.getElementById('doneMessage').textContent  = res.message;
                     document.getElementById('uploadDone').classList.remove('d-none');
                     document.getElementById('uploadSpeed').textContent  = '–';
 
                     setTimeout(() => { window.location.href = res.redirect; }, 1800);
                 } catch (err) {
-                    showError('Unexpected server response.');
+                    showError(i18n.unexpected);
                 }
             } else {
                 try {
                     const res = JSON.parse(xhr.responseText);
-                    const msg = res.message || (res.errors ? Object.values(res.errors).flat().join(' ') : 'Upload failed.');
+                    const msg = res.message || (res.errors ? Object.values(res.errors).flat().join(' ') : i18n.failed);
                     showError(msg);
                 } catch {
                     showError('Server error: ' + xhr.status);
@@ -266,7 +275,7 @@
         };
 
         xhr.onerror = function () {
-            showError('Network error. Please check your connection and try again.');
+        showError(i18n.networkError);
         };
 
         xhr.open('POST', '{{ route("admin.imports.store") }}');
@@ -286,7 +295,7 @@
         document.getElementById('progressBar').classList.remove('bg-primary');
         document.getElementById('progressBar').classList.add('bg-danger');
         document.getElementById('modalIcon').innerHTML = '<i class="bi bi-exclamation-circle-fill text-danger"></i>';
-        document.getElementById('modalTitle').textContent = 'Upload Failed';
+        document.getElementById('modalTitle').textContent = i18n.failed;
         document.getElementById('modalSubtitle').textContent = '';
         document.getElementById('errorMessage').textContent = msg;
         document.getElementById('uploadError').classList.remove('d-none');

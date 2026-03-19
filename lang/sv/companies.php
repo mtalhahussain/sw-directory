@@ -1,0 +1,51 @@
+<?php
+
+return [
+    // Index page
+    'page_title'         => 'Sök Företag',
+    'meta_desc'          => 'Sök bland svenska företag – hitta kontaktuppgifter, ekonomisk information och mer.',
+    'hero_title'         => 'Sök Företag',
+    'hero_subtitle'      => 'Hitta information om svenska företag snabbt och enkelt.',
+    'search_label'       => 'Sök',
+    'search_placeholder' => 'Namn, org.nr, ort…',
+    'county_label'       => 'Län',
+    'county_all'         => 'Alla län',
+    'industry_label'     => 'Bransch',
+    'industry_all'       => 'Alla branscher',
+    'search_btn'         => 'Sök',
+    'showing_results'    => 'Visar :first–:last av :total företag',
+    'no_results'         => 'Inga företag hittades för din sökning.',
+    'badge_premium'      => 'Premium',
+
+    // Landing (no search)
+    'stat_total'         => 'Registrerade företag',
+    'stat_counties'      => 'Täckta län',
+    'stat_with_fin'      => 'Företag med ekonomidata',
+    'how_title'          => 'Hur det fungerar',
+    'how_search_title'   => 'Sök företag',
+    'how_search_desc'    => 'Sök på namn, organisationsnummer eller ort och hitta rätt företag direkt.',
+    'how_finance_title'  => 'Se ekonomidata',
+    'how_finance_desc'   => 'Granska nettoomsättning, rörelseresultat, soliditet och mycket mer för hundratusentals bolag.',
+    'how_contact_title'  => 'Hitta kontakter',
+    'how_contact_desc'   => 'Adresser, telefonnummer och branschkod – allt samlat på ett ställe.',
+    'browse_county'      => 'Bläddra efter län',
+    'badge_highlighted'  => 'Utvald',
+
+    // Show page
+    'breadcrumb'         => 'Företag',
+    'section_financials' => 'Ekonomi',
+    'fin_latest'         => 'Senaste år',
+    'fin_history'        => 'Historik',
+    'fin_year'           => 'År',
+    'fin_revenue'        => 'Nettoomsättning',
+    'fin_operating'      => 'Rörelseresultat',
+    'fin_net'            => 'Årets resultat',
+    'fin_equity'         => 'Soliditet',
+    'fin_total_assets'   => 'Balansomslutning',
+    'fin_total_equity'   => 'Eget kapital',
+    'fin_profit_margin'  => 'Vinstmarginal',
+    'fin_employees'      => 'Anställda',
+    'section_gallery'    => 'Bilder',
+    'section_info'       => 'Information',
+    'registered'         => 'Registrerad:',
+];

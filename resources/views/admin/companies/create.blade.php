@@ -1,13 +1,13 @@
 @extends('layouts.admin')
 
-@section('title', 'Nytt företag')
+@section('title', __('admin.create_title'))
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
     <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-outline-secondary">
-        <i class="bi bi-arrow-left me-1"></i>Tillbaka
+        <i class="bi bi-arrow-left me-1"></i>{{ __('admin.btn_back') }}
     </a>
-    <h5 class="mb-0 fw-semibold">Skapa nytt företag</h5>
+    <h5 class="mb-0 fw-semibold">{{ __('admin.create_heading') }}</h5>
 </div>
 
 @include('admin.companies._form', [

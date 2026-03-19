@@ -66,7 +66,10 @@ class Company extends Model
         return 'slug';
     }
 
-    // ── Relationships ─────────────────────────────────────────────────────────
+    public function resolveRouteBinding($value, $field = null): ?self
+    {
+        return $this->withTrashed()->where($field ?? $this->getRouteKeyName(), $value)->first();
+    }
 
     public function financials()
     {
@@ -78,16 +81,12 @@ class Company extends Model
         return $this->hasMany(CompanyImage::class)->orderBy('sort_order');
     }
 
-    // ── Scopes ────────────────────────────────────────────────────────────────
-
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
     }
 
-    /**
-     * Order by: is_premium DESC → priority_order ASC → company_name ASC
-     */
+   
     public function scopePrioritised($query)
     {
         return $query
@@ -95,8 +94,6 @@ class Company extends Model
             ->orderBy('priority_order')
             ->orderBy('company_name');
     }
-
-    // ── Accessors ─────────────────────────────────────────────────────────────
 
     public function getFullAddressAttribute(): string
     {
@@ -106,8 +103,6 @@ class Company extends Model
             $this->county,
         ])->filter()->implode(', ');
     }
-
-    // ── Slug helper (kept for compatibility) ─────────────────────────────────
 
     public static function generateSlug(string $name, string $orgNumber): string
     {
@@ -124,6 +119,11 @@ class Company extends Model
         }
 
         return $slug;
+    }
+
+    public function getImagesCountAttribute(): int
+    {
+        return $this->images()->count();
     }
 }
 

@@ -7,7 +7,18 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\CompanyImportController;
+use App\Http\Controllers\Admin\CompanyFinancialController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
+
+// ── Language switch ──────────────────────────────────────────────────────────
+
+Route::get('/language/{locale}', function (string $locale) {
+    if (in_array($locale, ['sv', 'en'], true)) {
+        Session::put('locale', $locale);
+    }
+    return redirect()->back()->fallback(route('companies.index'));
+})->name('language.switch');
 
 // ── Public routes ────────────────────────────────────────────────────────────
 
@@ -16,6 +27,7 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/foretag', [CompanyController::class, 'index'])->name('companies.index');
+Route::get('/foretag-suggest', [CompanyController::class, 'suggest'])->name('companies.suggest');
 Route::get('/foretag/{slug}', [CompanyController::class, 'show'])->name('companies.show');
 
 Route::get('/sida/{slug}', [PageController::class, 'show'])->name('pages.show');
@@ -45,7 +57,15 @@ Route::prefix('admin')
 
         Route::patch('/companies/{company}/toggle',          [AdminCompanyController::class, 'toggle'])->name('companies.toggle');
         Route::post('/companies/{id}/restore',               [AdminCompanyController::class, 'restore'])->name('companies.restore');
+        Route::delete('/companies/{id}/force-delete',         [AdminCompanyController::class, 'forceDelete'])->name('companies.force-delete');
         Route::delete('/companies/{company}/images/{image}', [AdminCompanyController::class, 'destroyImage'])->name('companies.images.destroy');
+
+        // Company Financials (nested under companies)
+        Route::get('/companies/{company}/financials/create',                 [CompanyFinancialController::class, 'create'])->name('companies.financials.create');
+        Route::post('/companies/{company}/financials',                       [CompanyFinancialController::class, 'store'])->name('companies.financials.store');
+        Route::get('/companies/{company}/financials/{financial}/edit',       [CompanyFinancialController::class, 'edit'])->name('companies.financials.edit');
+        Route::put('/companies/{company}/financials/{financial}',            [CompanyFinancialController::class, 'update'])->name('companies.financials.update');
+        Route::delete('/companies/{company}/financials/{financial}',         [CompanyFinancialController::class, 'destroy'])->name('companies.financials.destroy');
 
         // Pages – resource
         Route::resource('pages', AdminPageController::class)

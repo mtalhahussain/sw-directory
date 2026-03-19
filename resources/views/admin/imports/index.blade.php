@@ -1,31 +1,31 @@
 @extends('layouts.admin')
 
-@section('title', 'Company Imports')
+@section('title', __('admin.imports_title'))
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h5 class="mb-0 fw-semibold">Company Imports</h5>
+    <h5 class="mb-0 fw-semibold">{{ __('admin.imports_title') }}</h5>
     <a href="{{ route('admin.imports.create') }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-upload me-1"></i>Upload New File
+        <i class="bi bi-upload me-1"></i>{{ __('admin.imports_upload_new') }}
     </a>
 </div>
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-arrow-repeat me-2 text-primary"></i>Import History
+        <i class="bi bi-arrow-repeat me-2 text-primary"></i>{{ __('admin.imports_history') }}
     </div>
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead class="table-light">
                 <tr>
-                    <th>#</th>
-                    <th>File</th>
-                    <th>Status</th>
-                    <th class="text-end">Total</th>
-                    <th class="text-end">Processed</th>
-                    <th class="text-end">Success</th>
-                    <th class="text-end">Failed</th>
-                    <th>Uploaded</th>
+                    <th>{{ __('admin.import_col_id') }}</th>
+                    <th>{{ __('admin.import_col_file') }}</th>
+                    <th>{{ __('admin.import_col_status') }}</th>
+                    <th class="text-end">{{ __('admin.import_col_total') }}</th>
+                    <th class="text-end">{{ __('admin.import_col_processed') }}</th>
+                    <th class="text-end">{{ __('admin.import_col_success') }}</th>
+                    <th class="text-end">{{ __('admin.import_col_failed') }}</th>
+                    <th>{{ __('admin.import_col_uploaded') }}</th>
                     <th></th>
                 </tr>
             </thead>
@@ -57,7 +57,7 @@
                 <tr>
                     <td colspan="9" class="text-center text-muted py-5">
                         <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                        No imports yet. <a href="{{ route('admin.imports.create') }}">Upload a file</a> to get started.
+                        {{ __('admin.imports_empty') }} <a href="{{ route('admin.imports.create') }}">{{ __('admin.imports_upload_new') }}</a> {{ __('admin.imports_upload_cta') }}
                     </td>
                 </tr>
                 @endforelse

@@ -15,20 +15,19 @@ class DashboardController extends Controller
         // ── Fast single-query aggregates on companies ─────────────────────────
         $companyAgg = DB::selectOne("
             SELECT
-                COUNT(*)                                      AS total,
-                SUM(status = 'active')                        AS active,
-                SUM(deleted_at IS NOT NULL)                   AS archived
+                COUNT(*)                                         AS total,
+                SUM(deleted_at IS NULL AND status = 'active')    AS active,
+                SUM(deleted_at IS NOT NULL)                      AS archived
             FROM companies
         ");
         $totalCompanies    = (int) ($companyAgg->total    ?? 0);
         $activeCompanies   = (int) ($companyAgg->active   ?? 0);
         $archivedCompanies = (int) ($companyAgg->archived ?? 0);
 
-        // ── Simple counts (use information_schema for huge tables) ────────────
+        // ── Simple counts ─────────────────────────────────────────────────────
         $totalFinancials = (int) DB::selectOne(
-            "SELECT table_rows FROM information_schema.tables
-             WHERE table_schema = DATABASE() AND table_name = 'company_financials'"
-        )->table_rows;
+            "SELECT COUNT(*) AS cnt FROM company_financials"
+        )->cnt;
 
         $totalPages   = Page::count();
         $totalImports = Import::count();

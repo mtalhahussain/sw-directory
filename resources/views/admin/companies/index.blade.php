@@ -1,42 +1,60 @@
 @extends('layouts.admin')
 
-@section('title', 'Företag')
+@section('title', __('admin.companies_title'))
 
 @section('content')
 <div class="card border-0 shadow-sm">
 
     {{-- Toolbar --}}
     <div class="card-header bg-white d-flex flex-wrap gap-2 justify-content-between align-items-center">
-        <span class="fw-semibold"><i class="bi bi-buildings me-2 text-primary"></i>Företag</span>
+        <span class="fw-semibold"><i class="bi bi-buildings me-2 text-primary"></i>{{ __('admin.companies_title') }}</span>
         <a href="{{ route('admin.companies.create') }}" class="btn btn-sm btn-primary">
-            <i class="bi bi-plus-lg me-1"></i>Nytt företag
+            <i class="bi bi-plus-lg me-1"></i>{{ __('admin.new_company') }}
         </a>
     </div>
 
-    {{-- Filters --}}
+    {{-- Tab filters --}}
     <div class="card-body border-bottom py-2">
-        <form method="GET" class="row g-2 align-items-end">
-            <div class="col-md-5">
-                <input type="text" name="q" class="form-control form-control-sm"
-                       placeholder="Sök namn, org.nr, ort…" value="{{ request('q') }}">
+        <div class="d-flex flex-wrap gap-2 align-items-center justify-content-between">
+            {{-- Tabs --}}
+            <div class="d-flex gap-1 flex-wrap">
+                @php $f = request('filter',''); @endphp
+                <a href="{{ route('admin.companies.index', array_merge(request()->except('filter','page'), [])) }}"
+                   class="btn btn-sm {{ $f==='' ? 'btn-primary' : 'btn-outline-secondary' }}">
+                    {{ __('admin.filter_all') }}
+                    <span class="badge bg-white text-dark ms-1">{{ $counts['all'] }}</span>
+                </a>
+                <a href="{{ route('admin.companies.index', array_merge(request()->except('filter','page'), ['filter'=>'active'])) }}"
+                   class="btn btn-sm {{ $f==='active' ? 'btn-success' : 'btn-outline-secondary' }}">
+                    <i class="bi bi-check-circle me-1"></i>{{ __('admin.filter_active') }}
+                    <span class="badge bg-white text-dark ms-1">{{ $counts['active'] }}</span>
+                </a>
+                <a href="{{ route('admin.companies.index', array_merge(request()->except('filter','page'), ['filter'=>'inactive'])) }}"
+                   class="btn btn-sm {{ $f==='inactive' ? 'btn-secondary' : 'btn-outline-secondary' }}">
+                    <i class="bi bi-dash-circle me-1"></i>{{ __('admin.filter_inactive') }}
+                    <span class="badge bg-white text-dark ms-1">{{ $counts['inactive'] }}</span>
+                </a>
+                <a href="{{ route('admin.companies.index', array_merge(request()->except('filter','page'), ['filter'=>'trashed'])) }}"
+                   class="btn btn-sm {{ $f==='trashed' ? 'btn-danger' : 'btn-outline-danger' }}">
+                    <i class="bi bi-archive me-1"></i>{{ __('admin.filter_archived') }}
+                    @if($counts['trashed'] > 0)
+                    <span class="badge bg-white text-danger ms-1">{{ $counts['trashed'] }}</span>
+                    @endif
+                </a>
             </div>
-            <div class="col-md-3">
-                <select name="filter" class="form-select form-select-sm">
-                    <option value="">Alla</option>
-                    <option value="premium"     @selected(request('filter')==='premium')>Premium</option>
-                    <option value="highlighted" @selected(request('filter')==='highlighted')>Utvalda</option>
-                    <option value="trashed"     @selected(request('filter')==='trashed')>Arkiverade</option>
-                </select>
-            </div>
-            <div class="col-auto">
+            {{-- Search --}}
+            <form method="GET" class="d-flex gap-2">
+                @if(request('filter'))<input type="hidden" name="filter" value="{{ request('filter') }}">@endif
+                <input type="text" name="q" class="form-control form-control-sm" style="width:220px"
+                       placeholder="{{ __('admin.search_placeholder') }}" value="{{ request('q') }}">
                 <button type="submit" class="btn btn-sm btn-primary">
-                    <i class="bi bi-search me-1"></i>Filtrera
+                    <i class="bi bi-search"></i>
                 </button>
                 @if(request()->hasAny(['q','filter']))
-                <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-outline-secondary ms-1">Rensa</a>
+                <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('admin.btn_clear') }}</a>
                 @endif
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
 
     {{-- Table --}}
@@ -44,15 +62,15 @@
         <table class="table table-hover align-middle mb-0 small">
             <thead class="table-light">
                 <tr>
-                    <th>Företag</th>
-                    <th>Org.nr</th>
-                    <th>Ort</th>
-                    <th class="text-center">Bilder</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-center">Premium</th>
-                    <th class="text-center">Badge</th>
-                    <th class="text-center">Utvald</th>
-                    <th class="text-center">Prio</th>
+                    <th>{{ __('admin.col_company') }}</th>
+                    <th>{{ __('admin.col_orgnr') }}</th>
+                    <th>{{ __('admin.col_city') }}</th>
+                    <th class="text-center">{{ __('admin.col_images') }}</th>
+                    <th class="text-center">{{ __('admin.col_status') }}</th>
+                    <th class="text-center">{{ __('admin.col_premium') }}</th>
+                    <th class="text-center">{{ __('admin.col_badge') }}</th>
+                    <th class="text-center">{{ __('admin.col_highlighted') }}</th>
+                    <th class="text-center">{{ __('admin.col_priority') }}</th>
                     <th style="width:130px;"></th>
                 </tr>
             </thead>
@@ -78,7 +96,7 @@
                     <td class="text-center text-muted">{{ $company->images_count }}</td>
                     <td class="text-center">
                         <span class="badge @if($company->trashed()) bg-danger @elseif($company->status==='active') bg-success @else bg-secondary @endif">
-                            {{ $company->trashed() ? 'arkiverad' : $company->status }}
+                            {{ $company->trashed() ? __('admin.status_archived') : $company->status }}
                         </span>
                     </td>
 
@@ -88,7 +106,7 @@
                             @csrf @method('PATCH')
                             <input type="hidden" name="field" value="is_premium">
                             <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent"
-                                    title="{{ $company->is_premium ? 'Avaktivera premium' : 'Aktivera premium' }}">
+                                    title="{{ $company->is_premium ? __('admin.toggle_premium_on') : __('admin.toggle_premium_off') }}">
                                 <i class="bi bi-star{{ $company->is_premium ? '-fill text-warning' : ' text-muted' }} fs-5"></i>
                             </button>
                         </form>
@@ -100,7 +118,7 @@
                             @csrf @method('PATCH')
                             <input type="hidden" name="field" value="premium_badge">
                             <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent"
-                                    title="{{ $company->premium_badge ? 'Ta bort badge' : 'Lägg till badge' }}">
+                                    title="{{ $company->premium_badge ? __('admin.toggle_badge_on') : __('admin.toggle_badge_off') }}">
                                 <i class="bi bi-award{{ $company->premium_badge ? '-fill text-warning' : ' text-muted' }} fs-5"></i>
                             </button>
                         </form>
@@ -112,7 +130,7 @@
                             @csrf @method('PATCH')
                             <input type="hidden" name="field" value="is_highlighted">
                             <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent"
-                                    title="{{ $company->is_highlighted ? 'Ta bort utvald' : 'Markera som utvald' }}">
+                                    title="{{ $company->is_highlighted ? __('admin.toggle_highlighted_on') : __('admin.toggle_highlighted_off') }}">
                                 <i class="bi bi-lightning{{ $company->is_highlighted ? '-fill text-primary' : ' text-muted' }} fs-5"></i>
                             </button>
                         </form>
@@ -132,23 +150,23 @@
                                 <i class="bi bi-pencil"></i>
                             </a>
                             <form method="POST" action="{{ route('admin.companies.destroy', $company) }}"
-                                  onsubmit="return confirm('Arkivera företaget?')">
+                                  data-confirm="{{ __('admin.confirm_archive') }}">
                                 @csrf @method('DELETE')
-                                <button class="btn btn-sm btn-outline-danger" title="Arkivera">
+                                <button class="btn btn-sm btn-outline-danger" title="{{ __('admin.btn_archive') }}">
                                     <i class="bi bi-archive"></i>
                                 </button>
                             </form>
                             @else
                             <form method="POST" action="{{ route('admin.companies.restore', $company->id) }}">
                                 @csrf
-                                <button class="btn btn-sm btn-outline-success" title="Återställ">
+                                <button class="btn btn-sm btn-outline-success" title="{{ __('admin.btn_restore') }}">
                                     <i class="bi bi-arrow-counterclockwise"></i>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('admin.companies.force-delete', $company->id) }}"
-                                  onsubmit="return confirm('PERMANENT radering – kan ej ångras!')">
+                                  data-confirm="{{ __('admin.confirm_perm_delete') }}">
                                 @csrf @method('DELETE')
-                                <button class="btn btn-sm btn-danger" title="Radera permanent">
+                                <button class="btn btn-sm btn-danger" title="{{ __('admin.confirm_perm_delete') }}">
                                     <i class="bi bi-trash3-fill"></i>
                                 </button>
                             </form>
@@ -159,7 +177,7 @@
                 @empty
                 <tr>
                     <td colspan="11" class="text-center text-muted py-4">
-                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>Inga företag hittades.
+                        <i class="bi bi-inbox fs-3 d-block mb-2"></i>{{ __('admin.no_companies') }}
                     </td>
                 </tr>
                 @endforelse
@@ -169,8 +187,7 @@
 
     <div class="card-footer bg-white d-flex justify-content-between align-items-center flex-wrap gap-2">
         <span class="text-muted small">
-            Visar {{ $companies->firstItem() }}–{{ $companies->lastItem() }}
-            av {{ $companies->total() }} resultat
+            {{ __('admin.pagination_showing', ['first' => $companies->firstItem(), 'last' => $companies->lastItem(), 'total' => $companies->total()]) }}
         </span>
         {{ $companies->links('pagination::bootstrap-5') }}
     </div>

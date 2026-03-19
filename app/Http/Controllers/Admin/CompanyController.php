@@ -40,7 +40,14 @@ class CompanyController extends Controller
 
         $companies = $query->orderBy('company_name')->paginate(30)->withQueryString();
 
-        return view('admin.companies.index', compact('companies'));
+        $counts = [
+            'all'      => Company::withTrashed()->whereNull('deleted_at')->count(),
+            'active'   => Company::whereNull('deleted_at')->where('status', 'active')->count(),
+            'inactive' => Company::whereNull('deleted_at')->where('status', '!=', 'active')->count(),
+            'trashed'  => Company::onlyTrashed()->count(),
+        ];
+
+        return view('admin.companies.index', compact('companies', 'counts'));
     }
 
     // ── Create ───────────────────────────────────────────────────────────────
@@ -111,8 +118,20 @@ class CompanyController extends Controller
         $company = Company::withTrashed()->findOrFail($id);
         $company->restore();
 
-        return redirect()->route('admin.companies.show', $company)
+        return redirect()->route('admin.companies.index', ['filter' => 'trashed'])
                          ->with('success', "Company \"{$company->company_name}\" restored.");
+    }
+
+    // ── Permanently delete ───────────────────────────────────────────────────
+
+    public function forceDelete(int $id): RedirectResponse
+    {
+        $company = Company::withTrashed()->findOrFail($id);
+        $name    = $company->company_name;
+        $company->forceDelete();
+
+        return redirect()->route('admin.companies.index', ['filter' => 'trashed'])
+                         ->with('success', "Company \"{$name}\" permanently deleted.");
     }
 
     // ── Quick-toggle boolean / status fields ─────────────────────────────────

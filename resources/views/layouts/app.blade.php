@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('meta_description', config('app.description', 'Svensk företagskatalog'))">
+    <meta name="description" content="@yield('meta_description', config('app.description', __('companies.meta_desc')))">
     <meta name="keywords"    content="@yield('meta_keywords', 'företag, organisationsnummer, bolag, Sverige')">
-    <title>@yield('title', config('app.name', 'Företagskatalogen')) – Svensk Företagskatalog</title>
+    <title>@yield('title', config('app.name', __('layout.brand'))) – Svensk Företagskatalog</title>
 
     {{-- Bootstrap 5 --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -63,38 +63,35 @@
 <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <i class="bi bi-building me-1"></i>Företagskatalogen
+            <i class="bi bi-building me-1"></i>{{ __('layout.brand') }}
         </a>
 
         <button class="navbar-toggler" type="button"
                 data-bs-toggle="collapse" data-bs-target="#navMain"
-                aria-controls="navMain" aria-expanded="false" aria-label="Meny">
+                aria-controls="navMain" aria-expanded="false" aria-label="{{ __('layout.toggle_menu') }}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                <li class="nav-item">
-                    <a class="nav-link @if(request()->routeIs('companies.*')) active @endif"
-                       href="{{ route('companies.index') }}">
-                        <i class="bi bi-search me-1"></i>Sök Företag
-                    </a>
-                </li>
             </ul>
 
-            {{-- Search bar --}}
-            <form class="d-flex" method="GET" action="{{ route('companies.index') }}" role="search">
-                <div class="input-group input-group-sm">
-                    <input class="form-control"
-                           type="search" name="q"
-                           placeholder="Företagsnamn, org.nr, ort…"
-                           value="{{ request('q') }}"
-                           aria-label="Sök företag">
-                    <button class="btn btn-warning" type="submit">
-                        <i class="bi bi-search"></i>
-                    </button>
-                </div>
-            </form>
+            {{-- Language switcher --}}
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-translate me-1"></i>{{ app()->getLocale() === 'sv' ? 'SV' : 'EN' }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item @if(app()->getLocale()==='sv') active @endif"
+                           href="{{ route('language.switch', 'sv') }}">
+                        🇸🇪 {{ __('layout.lang_sv') }}
+                    </a></li>
+                    <li><a class="dropdown-item @if(app()->getLocale()==='en') active @endif"
+                           href="{{ route('language.switch', 'en') }}">
+                        🇬🇧 {{ __('layout.lang_en') }}
+                    </a></li>
+                </ul>
+            </div>
         </div>
     </div>
 </nav>
@@ -136,17 +133,16 @@
             {{-- Brand column --}}
             <div class="col-lg-4">
                 <h5 class="text-white fw-bold mb-3">
-                    <i class="bi bi-building me-1"></i>Företagskatalogen
+                    <i class="bi bi-building me-1"></i>{{ __('layout.brand') }}
                 </h5>
                 <p class="small">
-                    Sveriges kompletta företagskatalog. Sök bland tusentals företag,
-                    se ekonomisk information och hitta kontaktuppgifter.
+                    {{ __('layout.footer_tagline') }}
                 </p>
             </div>
 
             {{-- Footer pages (CMS) --}}
             <div class="col-lg-4 offset-lg-4">
-                <h6 class="text-white mb-3">Information</h6>
+                <h6 class="text-white mb-3">{{ __('layout.footer_info') }}</h6>
                 <ul class="list-unstyled small">
                     @foreach(\App\Models\Page::published()->footer()->get() as $footerPage)
                     <li class="mb-1">
@@ -155,7 +151,7 @@
                         </a>
                     </li>
                     @endforeach
-                    <li class="mb-1"><a href="{{ route('companies.index') }}">Sök Företag</a></li>
+                    <li class="mb-1"><a href="{{ route('companies.index') }}">{{ __('layout.search_companies') }}</a></li>
                 </ul>
             </div>
         </div>
@@ -163,16 +159,14 @@
         <hr class="border-secondary mt-4">
         <div class="row">
             <div class="col text-center small">
-                &copy; {{ date('Y') }} Företagskatalogen. Alla rättigheter förbehållna.
+                &copy; {{ date('Y') }} {{ __('layout.brand') }}. {{ __('layout.footer_copyright') }}
             </div>
         </div>
     </div>
 </footer>
 
 {{-- Bootstrap 5 JS --}}
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-YvpcrYf0tY3lHB60NNkmXc4s9bIOgUxi8T/jzmZ7BgaKDguf7LFEAke14i1x27Ci"
-        crossorigin="anonymous"></script>
+<script src="/assets/vendor/bootstrap.bundle.min.js"></script>
 
 @stack('scripts')
 </body>

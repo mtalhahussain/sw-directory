@@ -23,7 +23,7 @@
 {{-- ── Stat cards ──────────────────────────────────────────────────────────── --}}
 <div class="row g-3 mb-4">
 
-    <div class="col-6 col-xl-2">
+    <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm stat-card h-100">
             <div class="card-body d-flex align-items-center gap-3 p-3">
                 <div class="stat-icon bg-primary bg-opacity-10">
@@ -31,13 +31,13 @@
                 </div>
                 <div>
                     <div class="fs-4 fw-bold lh-1">{{ number_format($totalCompanies) }}</div>
-                    <div class="small text-muted mt-1">Total Companies</div>
+                    <div class="small text-muted mt-1">{{ __('admin.stat_total') }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-6 col-xl-2">
+    <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm stat-card h-100">
             <div class="card-body d-flex align-items-center gap-3 p-3">
                 <div class="stat-icon bg-success bg-opacity-10">
@@ -45,13 +45,13 @@
                 </div>
                 <div>
                     <div class="fs-4 fw-bold lh-1">{{ number_format($activeCompanies) }}</div>
-                    <div class="small text-muted mt-1">Active</div>
+                    <div class="small text-muted mt-1">{{ __('admin.stat_active') }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-6 col-xl-2">
+    <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm stat-card h-100">
             <div class="card-body d-flex align-items-center gap-3 p-3">
                 <div class="stat-icon bg-secondary bg-opacity-10">
@@ -59,13 +59,13 @@
                 </div>
                 <div>
                     <div class="fs-4 fw-bold lh-1">{{ number_format($archivedCompanies) }}</div>
-                    <div class="small text-muted mt-1">Archived</div>
+                    <div class="small text-muted mt-1">{{ __('admin.stat_archived') }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-6 col-xl-2">
+    <div class="col-6 col-xl-3">
         <div class="card border-0 shadow-sm stat-card h-100">
             <div class="card-body d-flex align-items-center gap-3 p-3">
                 <div class="stat-icon bg-info bg-opacity-10">
@@ -73,39 +73,13 @@
                 </div>
                 <div>
                     <div class="fs-4 fw-bold lh-1">{{ number_format($totalFinancials) }}</div>
-                    <div class="small text-muted mt-1">Financials</div>
+                    <div class="small text-muted mt-1">{{ __('admin.stat_financials') }}</div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="col-6 col-xl-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
-            <div class="card-body d-flex align-items-center gap-3 p-3">
-                <div class="stat-icon bg-warning bg-opacity-10">
-                    <i class="bi bi-upload fs-5 text-warning"></i>
-                </div>
-                <div>
-                    <div class="fs-4 fw-bold lh-1">{{ number_format($totalImports) }}</div>
-                    <div class="small text-muted mt-1">Imports</div>
-                </div>
-            </div>
-        </div>
-    </div>
 
-    <div class="col-6 col-xl-2">
-        <div class="card border-0 shadow-sm stat-card h-100">
-            <div class="card-body d-flex align-items-center gap-3 p-3">
-                <div class="stat-icon bg-danger bg-opacity-10">
-                    <i class="bi bi-file-text fs-5 text-danger"></i>
-                </div>
-                <div>
-                    <div class="fs-4 fw-bold lh-1">{{ number_format($totalPages) }}</div>
-                    <div class="small text-muted mt-1">Pages</div>
-                </div>
-            </div>
-        </div>
-    </div>
 
 </div>
 
@@ -116,11 +90,11 @@
     <div class="col-lg-5">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pb-0">
-                <span class="fw-semibold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>Companies Added (Last 6 Months)</span>
+                <span class="fw-semibold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>{{ __('admin.chart_monthly_title') }}</span>
             </div>
             <div class="card-body pt-3">
                 @if($companiesByMonth->isEmpty())
-                    <div class="text-muted small">No data yet.</div>
+                    <div class="text-muted small">{{ __('admin.chart_no_data') }}</div>
                 @else
                 @php $maxVal = $companiesByMonth->max() ?: 1; @endphp
                 <div class="d-flex align-items-end gap-2" style="height:120px;">
@@ -141,7 +115,7 @@
     <div class="col-lg-3">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pb-0">
-                <span class="fw-semibold"><i class="bi bi-geo-alt me-2 text-success"></i>Top Counties</span>
+                <span class="fw-semibold"><i class="bi bi-geo-alt me-2 text-success"></i>{{ __('admin.top_counties') }}</span>
             </div>
             <div class="card-body pt-3 d-flex flex-column gap-2">
                 @forelse($topCounties as $county => $count)
@@ -156,7 +130,7 @@
                     <div class="bar-count">{{ number_format($count) }}</div>
                 </div>
                 @empty
-                <div class="text-muted small">No data yet.</div>
+                <div class="text-muted small">{{ __('admin.chart_no_data') }}</div>
                 @endforelse
             </div>
         </div>
@@ -166,7 +140,7 @@
     <div class="col-lg-4">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pb-0">
-                <span class="fw-semibold"><i class="bi bi-building me-2 text-info"></i>Top Cities</span>
+                <span class="fw-semibold"><i class="bi bi-building me-2 text-info"></i>{{ __('admin.top_cities') }}</span>
             </div>
             <div class="card-body pt-3 d-flex flex-column gap-2">
                 @forelse($topCities as $city => $count)
@@ -181,7 +155,7 @@
                     <div class="bar-count">{{ number_format($count) }}</div>
                 </div>
                 @empty
-                <div class="text-muted small">No data yet.</div>
+                <div class="text-muted small">{{ __('admin.chart_no_data') }}</div>
                 @endforelse
             </div>
         </div>
@@ -196,8 +170,8 @@
     <div class="col-lg-7">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>Recently Added Companies</span>
-                <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+                <span class="fw-semibold"><i class="bi bi-clock-history me-2 text-primary"></i>{{ __('admin.recent_companies') }}</span>
+                <a href="{{ route('admin.companies.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('admin.view_all') }}</a>
             </div>
             <div class="list-group list-group-flush">
                 @forelse($recentCompanies as $co)
@@ -221,7 +195,7 @@
                     </a>
                 </div>
                 @empty
-                <div class="list-group-item text-muted small py-3">No companies yet.</div>
+                <div class="list-group-item text-muted small py-3">{{ __('admin.no_companies_yet') }}</div>
                 @endforelse
             </div>
         </div>
@@ -233,22 +207,22 @@
         {{-- Import status breakdown --}}
         <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white border-0 pb-0">
-                <span class="fw-semibold"><i class="bi bi-pie-chart me-2 text-warning"></i>Import Status</span>
+                <span class="fw-semibold"><i class="bi bi-pie-chart me-2 text-warning"></i>{{ __('admin.import_status_title') }}</span>
             </div>
             <div class="card-body pt-3 d-flex gap-3 justify-content-around text-center">
                 <div>
                     <div class="fs-3 fw-bold text-success">{{ $importStats['completed'] }}</div>
-                    <div class="small text-muted">Completed</div>
+                    <div class="small text-muted">{{ __('admin.import_completed') }}</div>
                 </div>
                 <div class="border-start"></div>
                 <div>
                     <div class="fs-3 fw-bold text-warning">{{ $importStats['processing'] }}</div>
-                    <div class="small text-muted">Pending</div>
+                    <div class="small text-muted">{{ __('admin.import_processing') }}</div>
                 </div>
                 <div class="border-start"></div>
                 <div>
                     <div class="fs-3 fw-bold text-danger">{{ $importStats['failed'] }}</div>
-                    <div class="small text-muted">Failed</div>
+                    <div class="small text-muted">{{ __('admin.import_failed') }}</div>
                 </div>
             </div>
         </div>
@@ -256,17 +230,17 @@
         {{-- Recent imports table --}}
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-semibold"><i class="bi bi-arrow-repeat me-2 text-primary"></i>Recent Imports</span>
-                <a href="{{ route('admin.imports.index') }}" class="btn btn-sm btn-outline-secondary">View All</a>
+                <span class="fw-semibold"><i class="bi bi-arrow-repeat me-2 text-primary"></i>{{ __('admin.recent_imports') }}</span>
+                <a href="{{ route('admin.imports.index') }}" class="btn btn-sm btn-outline-secondary">{{ __('admin.view_all') }}</a>
             </div>
             @if($recentImports->count())
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 small">
                     <thead class="table-light">
                         <tr>
-                            <th>File</th>
-                            <th class="text-end">Success</th>
-                            <th>Status</th>
+                            <th>{{ __('admin.dash_import_file') }}</th>
+                            <th class="text-end">{{ __('admin.dash_import_success') }}</th>
+                            <th>{{ __('admin.col_status') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -291,7 +265,7 @@
                 </table>
             </div>
             @else
-            <div class="card-body text-muted small">No imports yet.</div>
+            <div class="card-body text-muted small">{{ __('admin.no_imports_yet') }}</div>
             @endif
         </div>
 

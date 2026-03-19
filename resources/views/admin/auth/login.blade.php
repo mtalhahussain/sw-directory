@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login – Företagskatalogen</title>
+    <title>{{ __('auth.page_title') }}</title>
 
     <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons.min.css">
@@ -249,22 +249,22 @@
 {{-- Left decorative panel --}}
 <div class="left-panel">
     <div class="brand-logo"><i class="bi bi-buildings"></i> Företags<span>katalogen</span></div>
-    <div class="brand-tagline">Company directory management platform</div>
+    <div class="brand-tagline">{{ __('auth.platform_tag') }}</div>
 
     <div class="left-stats mt-4">
         <div class="stat-box">
             <div class="num"><i class="bi bi-shield-check" style="font-size:1.4rem"></i></div>
-            <div class="lbl">Secure</div>
+            <div class="lbl">{{ __('auth.secure') }}</div>
         </div>
         <div class="divider-v"></div>
         <div class="stat-box">
             <div class="num"><i class="bi bi-speedometer2" style="font-size:1.4rem"></i></div>
-            <div class="lbl">Fast</div>
+            <div class="lbl">{{ __('auth.fast') }}</div>
         </div>
         <div class="divider-v"></div>
         <div class="stat-box">
             <div class="num"><i class="bi bi-database" style="font-size:1.4rem"></i></div>
-            <div class="lbl">Data</div>
+            <div class="lbl">{{ __('auth.data') }}</div>
         </div>
     </div>
 </div>
@@ -274,11 +274,11 @@
     <div class="login-card">
 
         <div class="admin-badge">
-            <i class="bi bi-shield-lock-fill"></i> Admin Portal
+            <i class="bi bi-shield-lock-fill"></i> {{ __('auth.portal_badge') }}
         </div>
 
-        <h1>Welcome back</h1>
-        <p class="subtitle">Sign in to your admin account to continue</p>
+        <h1>{{ __('auth.welcome') }}</h1>
+        <p class="subtitle">{{ __('auth.subtitle') }}</p>
 
         @if(session('error'))
         <div class="alert alert-danger d-flex align-items-center gap-2 mb-3" role="alert">
@@ -299,7 +299,7 @@
 
             {{-- Email --}}
             <div class="mb-3">
-                <label for="email" class="form-label">Email address</label>
+                <label for="email" class="form-label">{{ __('auth.email') }}</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                     <input
@@ -317,7 +317,7 @@
 
             {{-- Password --}}
             <div class="mb-3">
-                <label for="password" class="form-label">Password</label>
+                <label for="password" class="form-label">{{ __('auth.password') }}</label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-lock"></i></span>
                     <input
@@ -335,12 +335,12 @@
             <div class="remember-row">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="remember" id="remember">
-                    <label class="form-check-label" for="remember">Remember me</label>
+                    <label class="form-check-label" for="remember">{{ __('auth.remember_me') }}</label>
                 </div>
             </div>
 
             <button type="submit" class="btn-login">
-                Sign in <span class="arrow">→</span>
+                {{ __('auth.sign_in') }} <span class="arrow">→</span>
             </button>
         </form>
 

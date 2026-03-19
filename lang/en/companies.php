@@ -1,0 +1,51 @@
+<?php
+
+return [
+    // Index page
+    'page_title'         => 'Search Companies',
+    'meta_desc'          => 'Search among Swedish companies – find contact details, financial information and more.',
+    'hero_title'         => 'Search Companies',
+    'hero_subtitle'      => 'Find information about Swedish companies quickly and easily.',
+    'search_label'       => 'Search',
+    'search_placeholder' => 'Name, org.nr, city…',
+    'county_label'       => 'County',
+    'county_all'         => 'All counties',
+    'industry_label'     => 'Industry',
+    'industry_all'       => 'All industries',
+    'search_btn'         => 'Search',
+    'showing_results'    => 'Showing :first–:last of :total companies',
+    'no_results'         => 'No companies found for your search.',
+    'badge_premium'      => 'Premium',
+
+    // Landing (no search)
+    'stat_total'         => 'Registered Companies',
+    'stat_counties'      => 'Counties Covered',
+    'stat_with_fin'      => 'Companies with Financial Data',
+    'how_title'          => 'How It Works',
+    'how_search_title'   => 'Search Companies',
+    'how_search_desc'    => 'Search by name, organisation number or city and find the right company instantly.',
+    'how_finance_title'  => 'View Financial Data',
+    'how_finance_desc'   => 'Review revenue, operating profit, equity ratio and more for hundreds of thousands of companies.',
+    'how_contact_title'  => 'Find Contacts',
+    'how_contact_desc'   => 'Addresses, phone numbers and industry codes – all in one place.',
+    'browse_county'      => 'Browse by County',
+    'badge_highlighted'  => 'Featured',
+
+    // Show page
+    'breadcrumb'         => 'Companies',
+    'section_financials' => 'Financials',
+    'fin_latest'         => 'Latest year',
+    'fin_history'        => 'Historical data',
+    'fin_year'           => 'Year',
+    'fin_revenue'        => 'Net Revenue',
+    'fin_operating'      => 'Operating Profit',
+    'fin_net'            => 'Net Profit',
+    'fin_equity'         => 'Equity Ratio',
+    'fin_total_assets'   => 'Total Assets',
+    'fin_total_equity'   => 'Total Equity',
+    'fin_profit_margin'  => 'Profit Margin',
+    'fin_employees'      => 'Employees',
+    'section_gallery'    => 'Gallery',
+    'section_info'       => 'Information',
+    'registered'         => 'Registered:',
+];

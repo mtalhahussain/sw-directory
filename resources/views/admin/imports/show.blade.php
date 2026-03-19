@@ -17,10 +17,10 @@
 
     @if(in_array($import->status, ['pending', 'failed']))
     <form action="{{ route('admin.imports.retry', $import) }}" method="POST" class="ms-auto"
-          onsubmit="return confirm('Re-dispatch this import job?')">
+          data-confirm="{{ __('admin.import_show_confirm_retry') }}">
         @csrf
         <button type="submit" class="btn btn-sm btn-warning">
-            <i class="bi bi-arrow-clockwise me-1"></i>Retry / Re-dispatch
+            <i class="bi bi-arrow-clockwise me-1"></i>{{ __('admin.import_show_retry') }}
         </button>
     </form>
     @endif
@@ -44,25 +44,25 @@
     <div class="col-6 col-lg">
         <div class="card border-0 shadow-sm text-center py-3">
             <div id="stat-total" class="fs-2 fw-bold">{{ number_format($import->total_rows) }}</div>
-            <div class="small text-muted">Total Rows</div>
+            <div class="small text-muted">{{ __('admin.import_show_total_rows') }}</div>
         </div>
     </div>
     <div class="col-6 col-lg">
         <div class="card border-0 shadow-sm text-center py-3">
             <div id="stat-success" class="fs-2 fw-bold text-success">{{ number_format($import->success_rows) }}</div>
-            <div class="small text-muted">Success</div>
+            <div class="small text-muted">{{ __('admin.import_show_success') }}</div>
         </div>
     </div>
     <div class="col-6 col-lg">
         <div class="card border-0 shadow-sm text-center py-3">
             <div id="stat-duplicates" class="fs-2 fw-bold text-warning">{{ number_format($import->duplicate_rows) }}</div>
-            <div class="small text-muted">Duplicates</div>
+            <div class="small text-muted">{{ __('admin.import_show_duplicates') }}</div>
         </div>
     </div>
     <div class="col-6 col-lg">
         <div class="card border-0 shadow-sm text-center py-3">
             <div id="stat-failed" class="fs-2 fw-bold {{ $import->failed_rows ? 'text-danger' : 'text-muted' }}">{{ number_format($import->failed_rows) }}</div>
-            <div class="small text-muted">Failed</div>
+            <div class="small text-muted">{{ __('admin.import_show_failed') }}</div>
         </div>
     </div>
 </div>
@@ -71,7 +71,7 @@
 <div id="progress-wrap" class="card border-0 shadow-sm mb-4{{ in_array($import->status, ['pending','processing']) ? '' : ' d-none' }}">
     <div class="card-body">
         <div class="d-flex justify-content-between small mb-1">
-            <span>Progress</span>
+            <span>{{ __('admin.import_show_progress') }}</span>
             <span id="progress-pct">{{ $import->progress_percentage }}%</span>
         </div>
         <div class="progress" style="height:12px">
@@ -83,35 +83,35 @@
 
 {{-- Details --}}
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white fw-semibold">Import Details</div>
+    <div class="card-header bg-white fw-semibold">{{ __('admin.import_show_details') }}</div>
     <div class="card-body">
         <table class="table table-sm mb-0">
             <tr>
-                <th class="text-muted" style="width:180px">File</th>
+                <th class="text-muted" style="width:180px">{{ __('admin.import_show_file') }}</th>
                 <td>{{ $import->original_filename ?? basename($import->file_path) }}</td>
             </tr>
             <tr>
-                <th class="text-muted">File Path</th>
+                <th class="text-muted">{{ __('admin.import_show_file_path') }}</th>
                 <td class="small text-muted">{{ $import->file_path }}</td>
             </tr>
             <tr>
-                <th class="text-muted">Uploaded At</th>
+                <th class="text-muted">{{ __('admin.import_show_uploaded') }}</th>
                 <td>{{ $import->created_at->format('Y-m-d H:i:s') }}</td>
             </tr>
             <tr>
-                <th class="text-muted">Started At</th>
+                <th class="text-muted">{{ __('admin.import_show_started') }}</th>
                 <td id="detail-started">{{ $import->started_at?->format('Y-m-d H:i:s') ?? '–' }}</td>
             </tr>
             <tr>
-                <th class="text-muted">Completed At</th>
+                <th class="text-muted">{{ __('admin.import_show_completed') }}</th>
                 <td id="detail-completed">{{ $import->completed_at?->format('Y-m-d H:i:s') ?? '–' }}</td>
             </tr>
             <tr>
-                <th class="text-muted">Duration</th>
+                <th class="text-muted">{{ __('admin.import_show_duration') }}</th>
                 <td id="detail-duration">{{ $import->duration ?? '–' }}</td>
             </tr>
             <tr id="error-row" class="{{ $import->error_message ? '' : 'd-none' }}">
-                <th class="text-muted">Error</th>
+                <th class="text-muted">{{ __('admin.import_show_error') }}</th>
                 <td id="detail-error" class="text-danger">{{ $import->error_message }}</td>
             </tr>
         </table>
