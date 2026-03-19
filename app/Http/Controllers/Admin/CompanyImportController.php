@@ -35,11 +35,11 @@ class CompanyImportController extends Controller
     public function store(Request $request): JsonResponse
     {
         $request->validate([
-            'file'        => ['required', 'file', 'mimes:xlsx,xls,csv'],
+            'file'        => ['required', 'file'],   // raw chunk — no mime sniff on partials
             'upload_uuid' => ['required', 'string', 'regex:/^[0-9a-f\-]{36}$/i'],
             'chunk'       => ['required', 'integer', 'min:0'],
             'chunks'      => ['required', 'integer', 'min:1', 'max:10000'],
-            'filename'    => ['required', 'string', 'max:255'],
+            'filename'    => ['required', 'string', 'max:255', 'regex:/\.(xlsx|xls|csv)$/i'],
         ]);
 
         $uuid        = $request->input('upload_uuid');
@@ -50,6 +50,12 @@ class CompanyImportController extends Controller
         // Security: prevent path traversal in UUID
         if (! preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $uuid)) {
             return response()->json(['message' => 'Invalid upload session.'], 422);
+        }
+
+        // Validate extension from original filename (mime sniffing fails on partial chunks)
+        $ext = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
+        if (! in_array($ext, ['xlsx', 'xls', 'csv'], true)) {
+            return response()->json(['message' => 'File must be xlsx, xls, or csv.'], 422);
         }
 
         $tmpDir  = storage_path('app/private/imports/tmp');
@@ -72,7 +78,6 @@ class CompanyImportController extends Controller
         }
 
         // ── Last slice: finalize ──────────────────────────────────────────────
-        $ext       = strtolower(pathinfo($origName, PATHINFO_EXTENSION));
         $finalRel  = 'imports/' . $uuid . '.' . $ext;          // relative to storage/app/private/
         $finalAbs  = storage_path('app/private/' . $finalRel);
 
