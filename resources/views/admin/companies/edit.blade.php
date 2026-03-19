@@ -8,7 +8,7 @@
         <i class="bi bi-arrow-left me-1"></i>{{ __('admin.btn_back') }}
     </a>
     <div>
-        <span class="text-muted small me-3">{{ $company->org_number }}</span>
+        <span class="text-muted small me-3">{{ $company->organization_number }}</span>
         <a href="{{ route('companies.show', $company->slug) }}" target="_blank"
            class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-box-arrow-up-right me-1"></i>{{ __('admin.btn_view_public') }}

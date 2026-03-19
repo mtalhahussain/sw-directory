@@ -37,7 +37,7 @@
                         <div>
                             <h1 class="h3 mb-1 fw-bold">{{ $company->company_name }}</h1>
                             <div class="text-muted small mb-2">
-                                <span class="me-3"><i class="bi bi-hash me-1"></i>{{ $company->org_number }}</span>
+                                <span class="me-3"><i class="bi bi-hash me-1"></i>{{ $company->organization_number }}</span>
                                 <span><i class="bi bi-tag me-1"></i>{{ $company->legal_form ?? '–' }}</span>
                             </div>
                             <div>
