@@ -76,6 +76,16 @@
                         {!! __('admin.upload_background') !!}
                     </div>
 
+                    <div id="chunkProgressWrap" class="d-none mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span id="chunkLabel">{{ __('admin.uploading_chunk') }}</span>
+                            <span id="chunkPct">0%</span>
+                        </div>
+                        <div class="progress" style="height:8px;border-radius:4px;background:#e9ecef;">
+                            <div id="chunkBar" class="progress-bar bg-primary" style="width:0%;border-radius:4px;transition:width .15s;"></div>
+                        </div>
+                    </div>
+
                     <div class="d-grid">
                         <button type="submit" class="btn btn-primary btn-lg" id="uploadBtn" disabled>
                             <i class="bi bi-upload me-2"></i>{{ __('admin.upload_btn') }}
@@ -138,44 +148,42 @@
 @push('scripts')
 <script>
 (function () {
+    const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB per slice — safe for any shared hosting timeout
+
     const i18n = {
-        uploading:       @json(__('admin.upload_modal_title')),
-        pleaseWait:      @json(__('admin.upload_modal_sub')),
-        complete:        @json(__('admin.upload_complete')),
-        redirecting:     @json(__('admin.upload_redirecting')),
-        failed:          @json(__('admin.upload_failed')),
-        unexpected:      @json(__('admin.upload_unexpected')),
-        networkError:    @json(__('admin.upload_network_error')),
+        uploading:    @json(__('admin.upload_modal_title')),
+        pleaseWait:   @json(__('admin.upload_modal_sub')),
+        complete:     @json(__('admin.upload_complete')),
+        redirecting:  @json(__('admin.upload_redirecting')),
+        failed:       @json(__('admin.upload_failed')),
+        unexpected:   @json(__('admin.upload_unexpected')),
+        networkError: @json(__('admin.upload_network_error')),
+        chunkLabel:   @json(__('admin.uploading_chunk')),
     };
-    try {
-    const dropZone   = document.getElementById('dropZone');
-    const fileInput  = document.getElementById('fileInput');
-    const fileName   = document.getElementById('fileName');
-    const dropText   = document.getElementById('dropText');
-    const dropIcon   = document.getElementById('dropIcon');
-    const uploadBtn  = document.getElementById('uploadBtn');
-    const uploadForm = document.getElementById('uploadForm');
-    // lazy-init modal to avoid early-init errors
+
+    const dropZone  = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    const fileName  = document.getElementById('fileName');
+    const dropText  = document.getElementById('dropText');
+    const dropIcon  = document.getElementById('dropIcon');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadForm= document.getElementById('uploadForm');
+    const chunkWrap = document.getElementById('chunkProgressWrap');
+    const chunkBar  = document.getElementById('chunkBar');
+    const chunkPct  = document.getElementById('chunkPct');
+    const chunkLbl  = document.getElementById('chunkLabel');
+
     let modal = null;
     function getModal() {
         if (!modal) modal = new bootstrap.Modal(document.getElementById('uploadModal'));
         return modal;
     }
 
-    console.log('[Init] dropZone:', dropZone);
-    console.log('[Init] fileInput:', fileInput);
-    console.log('[Init] uploadBtn:', uploadBtn);
-    console.log('[Init] uploadForm:', uploadForm);
-    console.log('[Init] uploadModal el:', document.getElementById('uploadModal'));
-
     // ── File selection ──────────────────────────────────────────────────────
-    // Click is handled natively by <label for="fileInput"> — no JS needed
     fileInput.addEventListener('change', function () {
-        console.log('[FileInput] change fired, files:', fileInput.files.length);
         if (fileInput.files.length) onFileSelected(fileInput.files[0]);
     });
-
-    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragover'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
     dropZone.addEventListener('drop', e => {
         e.preventDefault();
@@ -186,122 +194,138 @@
         }
     });
 
-
-
     function onFileSelected(file) {
-        console.log('[onFileSelected] file:', file.name, formatBytes(file.size));
         dropZone.classList.add('has-file');
         dropIcon.className = 'bi bi-file-earmark-spreadsheet';
         dropText.textContent = file.name;
         fileName.textContent = formatBytes(file.size);
         fileName.classList.remove('d-none');
         uploadBtn.disabled = false;
-        console.log('[onFileSelected] uploadBtn disabled:', uploadBtn.disabled);
     }
 
-    // ── Form submit → XHR ───────────────────────────────────────────────────
+    // ── UUID v4 helper ─────────────────────────────────────────────────────
+    function uuidv4() {
+        return ([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g, c =>
+            (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+    }
+
+    // ── Chunked upload ─────────────────────────────────────────────────────
     uploadForm.addEventListener('submit', function (e) {
         e.preventDefault();
-        console.log('[Submit] fired');
-
         const file = fileInput.files[0];
-        if (!file) { console.warn('[Submit] no file selected'); return; }
+        if (!file) return;
 
-        // Reset modal state
-        setProgress(0);
-        document.getElementById('uploadDone').classList.add('d-none');
-        document.getElementById('uploadError').classList.add('d-none');
-        document.getElementById('modalTitle').textContent = i18n.uploading;
-        document.getElementById('modalSubtitle').textContent = i18n.pleaseWait;
-        document.getElementById('modalIcon').innerHTML = '<i class="bi bi-cloud-arrow-up text-primary"></i>';
-        document.getElementById('uploadTotal').textContent = formatBytes(file.size);
-        document.getElementById('progressBar').classList.remove('bg-success', 'bg-danger');
-        document.getElementById('progressBar').classList.add('bg-primary');
         uploadBtn.disabled = true;
+        chunkWrap.classList.remove('d-none');
 
-        console.log('[Submit] opening modal');
+        const uuid        = uuidv4();
+        const totalChunks = Math.ceil(file.size / CHUNK_SIZE);
+        let   chunkIndex  = 0;
+
+        // Show modal
+        resetModal();
+        document.getElementById('uploadTotal').textContent = formatBytes(file.size);
         getModal().show();
 
-        const formData = new FormData(uploadForm);
-        let startTime  = Date.now();
-        let lastLoaded = 0;
-        let lastTime   = startTime;
+        function uploadNextChunk() {
+            const start  = chunkIndex * CHUNK_SIZE;
+            const end    = Math.min(start + CHUNK_SIZE, file.size);
+            const blob   = file.slice(start, end);
 
-        const xhr = new XMLHttpRequest();
+            const fd = new FormData();
+            fd.append('_token',      '{{ csrf_token() }}');
+            fd.append('file',        blob, file.name);
+            fd.append('upload_uuid', uuid);
+            fd.append('chunk',       chunkIndex);
+            fd.append('chunks',      totalChunks);
+            fd.append('filename',    file.name);
 
-        xhr.upload.onprogress = function (evt) {
-            if (!evt.lengthComputable) return;
+            // Update inline progress bar
+            const overallPct = Math.round((chunkIndex / totalChunks) * 100);
+            setChunkProgress(overallPct, chunkIndex + 1, totalChunks);
+            setModalProgress(overallPct);
+            document.getElementById('uploadedSize').textContent = formatBytes(start);
 
-            const pct     = Math.round((evt.loaded / evt.total) * 100);
-            const now     = Date.now();
-            const elapsed = (now - lastTime) / 1000;
-            const speed   = elapsed > 0 ? (evt.loaded - lastLoaded) / elapsed : 0;
+            const xhr = new XMLHttpRequest();
 
-            lastLoaded = evt.loaded;
-            lastTime   = now;
+            xhr.upload.onprogress = function (evt) {
+                if (!evt.lengthComputable) return;
+                const p = Math.round(((start + evt.loaded) / file.size) * 100);
+                setChunkProgress(p, chunkIndex + 1, totalChunks);
+                setModalProgress(p);
+                document.getElementById('uploadedSize').textContent = formatBytes(start + evt.loaded);
+            };
 
-            setProgress(pct);
-            document.getElementById('uploadedSize').textContent  = formatBytes(evt.loaded);
-            document.getElementById('uploadSpeed').textContent   = formatBytes(speed) + '/s';
-        };
-
-        xhr.onload = function () {
-            if (xhr.status === 200 || xhr.status === 201) {
-                try {
-                    const res = JSON.parse(xhr.responseText);
-                    setProgress(100);
-                    document.getElementById('progressBar').classList.remove('bg-primary');
-                    document.getElementById('progressBar').classList.add('bg-success');
-                    document.getElementById('modalIcon').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
-                    document.getElementById('modalTitle').textContent   = i18n.complete;
-                    document.getElementById('modalSubtitle').textContent = i18n.redirecting;
-                    document.getElementById('doneMessage').textContent  = res.message;
-                    document.getElementById('uploadDone').classList.remove('d-none');
-                    document.getElementById('uploadSpeed').textContent  = '–';
-
-                    setTimeout(() => { window.location.href = res.redirect; }, 1800);
-                } catch (err) {
-                    showError(i18n.unexpected);
+            xhr.onload = function () {
+                if (xhr.status === 200 || xhr.status === 201) {
+                    chunkIndex++;
+                    if (chunkIndex < totalChunks) {
+                        uploadNextChunk();
+                    } else {
+                        // All chunks sent — handle final JSON
+                        try {
+                            const res = JSON.parse(xhr.responseText);
+                            setChunkProgress(100, totalChunks, totalChunks);
+                            setModalProgress(100);
+                            document.getElementById('progressBar').classList.replace('bg-primary','bg-success');
+                            document.getElementById('modalIcon').innerHTML = '<i class="bi bi-check-circle-fill text-success"></i>';
+                            document.getElementById('modalTitle').textContent    = i18n.complete;
+                            document.getElementById('modalSubtitle').textContent = i18n.redirecting;
+                            document.getElementById('doneMessage').textContent   = res.message;
+                            document.getElementById('uploadDone').classList.remove('d-none');
+                            document.getElementById('uploadSpeed').textContent   = '–';
+                            setTimeout(() => { window.location.href = res.redirect; }, 1800);
+                        } catch { showModalError(i18n.unexpected); }
+                    }
+                } else {
+                    try {
+                        const res = JSON.parse(xhr.responseText);
+                        const msg = res.message || (res.errors ? Object.values(res.errors).flat().join(' ') : i18n.failed);
+                        showModalError(msg);
+                    } catch { showModalError('Server error: ' + xhr.status); }
                 }
-            } else {
-                try {
-                    const res = JSON.parse(xhr.responseText);
-                    const msg = res.message || (res.errors ? Object.values(res.errors).flat().join(' ') : i18n.failed);
-                    showError(msg);
-                } catch {
-                    showError('Server error: ' + xhr.status);
-                }
-            }
-        };
+            };
 
-        xhr.onerror = function () {
-        showError(i18n.networkError);
-        };
+            xhr.onerror = () => showModalError(i18n.networkError);
 
-        xhr.open('POST', '{{ route("admin.imports.store") }}');
-        xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
-        xhr.setRequestHeader('Accept', 'application/json');
-        xhr.send(formData);
+            xhr.open('POST', '{{ route("admin.imports.store") }}');
+            xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+            xhr.setRequestHeader('Accept', 'application/json');
+            xhr.send(fd);
+        }
+
+        uploadNextChunk();
     });
 
     // ── Helpers ─────────────────────────────────────────────────────────────
-    function setProgress(pct) {
-        const bar = document.getElementById('progressBar');
-        bar.style.width = pct + '%';
-        bar.textContent = pct + '%';
+    function setChunkProgress(pct, current, total) {
+        chunkBar.style.width = pct + '%';
+        chunkPct.textContent = pct + '%';
+        chunkLbl.textContent = i18n.chunkLabel + ' ' + current + ' / ' + total;
     }
-
-    function showError(msg) {
-        document.getElementById('progressBar').classList.remove('bg-primary');
-        document.getElementById('progressBar').classList.add('bg-danger');
-        document.getElementById('modalIcon').innerHTML = '<i class="bi bi-exclamation-circle-fill text-danger"></i>';
-        document.getElementById('modalTitle').textContent = i18n.failed;
+    function setModalProgress(pct) {
+        const bar = document.getElementById('progressBar');
+        bar.style.width  = pct + '%';
+        bar.textContent  = pct + '%';
+    }
+    function resetModal() {
+        setModalProgress(0);
+        document.getElementById('uploadDone').classList.add('d-none');
+        document.getElementById('uploadError').classList.add('d-none');
+        document.getElementById('modalTitle').textContent    = i18n.uploading;
+        document.getElementById('modalSubtitle').textContent = i18n.pleaseWait;
+        document.getElementById('modalIcon').innerHTML       = '<i class="bi bi-cloud-arrow-up text-primary"></i>';
+        document.getElementById('progressBar').className     = 'progress-bar-upload bg-primary';
+    }
+    function showModalError(msg) {
+        document.getElementById('progressBar').classList.replace('bg-primary','bg-danger');
+        document.getElementById('modalIcon').innerHTML       = '<i class="bi bi-exclamation-circle-fill text-danger"></i>';
+        document.getElementById('modalTitle').textContent    = i18n.failed;
         document.getElementById('modalSubtitle').textContent = '';
-        document.getElementById('errorMessage').textContent = msg;
+        document.getElementById('errorMessage').textContent  = msg;
         document.getElementById('uploadError').classList.remove('d-none');
         uploadBtn.disabled = false;
     }
-
     function formatBytes(bytes) {
         if (bytes === 0) return '0 B';
         const k = 1024, sizes = ['B','KB','MB','GB'];
@@ -309,14 +333,9 @@
         return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
     }
 
-    // Re-enable button if modal dismissed without upload completing
     document.getElementById('uploadModal').addEventListener('hidden.bs.modal', function () {
         if (fileInput.files.length) uploadBtn.disabled = false;
     });
-
-    } catch (err) {
-        console.error('[INIT ERROR]', err);
-    }
 })();
 </script>
 @endpush

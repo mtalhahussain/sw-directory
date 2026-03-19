@@ -215,6 +215,9 @@ return [
     'upload_failed'       => 'Upload failed.',
     'upload_unexpected'   => 'Unexpected server response.',
     'upload_network_error'=> 'Network error. Please check your connection and try again.',
+    'uploading_chunk'     => 'Uploading chunk',
+    'import_run_now'      => 'Run Now',
+    'import_run_started'  => 'Processing started…',
 
     // ── Pages ─────────────────────────────────────────────────────────────
     'pages_title'         => 'Pages',

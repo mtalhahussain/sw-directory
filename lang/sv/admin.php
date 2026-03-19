@@ -217,6 +217,9 @@ return [
     'upload_failed'       => 'Uppladdning misslyckades.',
     'upload_unexpected'   => 'Oväntat serversvar.',
     'upload_network_error'=> 'Nätverksfel. Kontrollera din anslutning och försök igen.',
+    'uploading_chunk'     => 'Laddar upp del',
+    'import_run_now'      => 'Kör nu',
+    'import_run_started'  => 'Bearbetning startad…',
 
     // ── Pages ─────────────────────────────────────────────────────────────
     'pages_title'         => 'Sidor',

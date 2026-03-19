@@ -85,4 +85,5 @@ Route::prefix('admin')
         Route::get('/imports/{import}',             [CompanyImportController::class, 'show'])->name('imports.show');
         Route::get('/imports/{import}/status',       [CompanyImportController::class, 'statusJson'])->name('imports.status');
         Route::post('/imports/{import}/retry',       [CompanyImportController::class, 'retry'])->name('imports.retry');
+        Route::post('/imports/{import}/process-now', [CompanyImportController::class, 'processNow'])->name('imports.process-now');
     });

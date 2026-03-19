@@ -16,13 +16,21 @@
     <span id="status-badge" class="badge bg-{{ $colour }} ms-1">{{ ucfirst($import->status) }}</span>
 
     @if(in_array($import->status, ['pending', 'failed']))
-    <form action="{{ route('admin.imports.retry', $import) }}" method="POST" class="ms-auto"
-          data-confirm="{{ __('admin.import_show_confirm_retry') }}">
-        @csrf
-        <button type="submit" class="btn btn-sm btn-warning">
-            <i class="bi bi-arrow-clockwise me-1"></i>{{ __('admin.import_show_retry') }}
+    <div class="ms-auto d-flex gap-2">
+        {{-- Re-queue (via queue worker / database queue) --}}
+        <form action="{{ route('admin.imports.retry', $import) }}" method="POST"
+              data-confirm="{{ __('admin.import_show_confirm_retry') }}">
+            @csrf
+            <button type="submit" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-arrow-clockwise me-1"></i>{{ __('admin.import_show_retry') }}
+            </button>
+        </form>
+        {{-- Run Now: spawns artisan import:process in background — no queue worker needed --}}
+        <button type="button" class="btn btn-sm btn-primary" id="runNowBtn"
+                data-url="{{ route('admin.imports.process-now', $import) }}">
+            <i class="bi bi-play-fill me-1"></i>{{ __('admin.import_run_now') }}
         </button>
-    </form>
+    </div>
     @endif
 </div>
 
@@ -192,6 +200,39 @@
 
     setTimeout(poll, 3000);
 })();
+
+// ── "Run Now" button ─────────────────────────────────────────────────────────
+const runNowBtn = document.getElementById('runNowBtn');
+if (runNowBtn) {
+    runNowBtn.addEventListener('click', function () {
+        runNowBtn.disabled = true;
+        runNowBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Starting…';
+
+        fetch(runNowBtn.dataset.url, {
+            method:  'POST',
+            headers: {
+                'X-CSRF-TOKEN':  document.querySelector('meta[name=csrf-token]')?.content
+                              || '{{ csrf_token() }}',
+                'Accept':        'application/json',
+                'Content-Type':  'application/json',
+            },
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                runNowBtn.innerHTML = '<i class="bi bi-check-circle me-1"></i>{{ __("admin.import_run_started") }}';
+            } else {
+                runNowBtn.disabled  = false;
+                runNowBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>{{ __("admin.import_run_now") }}';
+                alert(data.message || 'Error starting import.');
+            }
+        })
+        .catch(() => {
+            runNowBtn.disabled  = false;
+            runNowBtn.innerHTML = '<i class="bi bi-play-fill me-1"></i>{{ __("admin.import_run_now") }}';
+        });
+    });
+}
 </script>
 @endpush
 @endsection
