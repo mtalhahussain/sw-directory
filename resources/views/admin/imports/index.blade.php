@@ -22,7 +22,6 @@
                     <th>{{ __('admin.import_col_file') }}</th>
                     <th>{{ __('admin.import_col_status') }}</th>
                     <th class="text-end">{{ __('admin.import_col_total') }}</th>
-                    <th class="text-end">{{ __('admin.import_col_processed') }}</th>
                     <th class="text-end">{{ __('admin.import_col_success') }}</th>
                     <th class="text-end">{{ __('admin.import_col_failed') }}</th>
                     <th>{{ __('admin.import_col_uploaded') }}</th>
@@ -43,7 +42,6 @@
                         </span>
                     </td>
                     <td class="text-end">{{ number_format($import->total_rows) }}</td>
-                    <td class="text-end">{{ number_format($import->processed_rows) }}</td>
                     <td class="text-end text-success fw-semibold">{{ number_format($import->success_rows) }}</td>
                     <td class="text-end @if($import->failed_rows) text-danger fw-semibold @endif">{{ $import->failed_rows }}</td>
                     <td class="small text-muted">{{ $import->created_at->format('Y-m-d H:i') }}</td>
