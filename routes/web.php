@@ -18,7 +18,7 @@ Route::get('/language/{locale}', function (string $locale) {
     if (in_array($locale, ['sv', 'en'], true)) {
         Session::put('locale', $locale);
     }
-    return redirect()->back()->fallback(route('companies.index'));
+    return redirect(url()->previous(route('companies.index')));
 })->name('language.switch');
 
 // ── Public routes ────────────────────────────────────────────────────────────
