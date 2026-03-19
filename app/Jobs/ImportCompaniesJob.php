@@ -112,6 +112,12 @@ class ImportCompaniesJob implements ShouldQueue
         $mapper    = new CompanyRowMapper();
         $chunkSize = 500;
 
+        // If this is a forced restart of a stuck 'processing' import, success_rows
+        // already holds the rows inserted in the previous partial run (controller
+        // preserved it instead of resetting to 0). We capture it here BEFORE any
+        // incrementProcessed() calls modify it during this run.
+        $baseSuccess = (int) ($this->importRecord->success_rows ?? 0);
+
         // Snapshot DB count before we start — used for final reconciliation
         $countBefore = CompanyFinancial::count();
 
@@ -188,15 +194,16 @@ class ImportCompaniesJob implements ShouldQueue
         }
 
         // ── Final reconciliation: set ground-truth values ─────────────────────
-        // success   = records actually written to DB during this run
-        // duplicate = every file row that was NOT inserted and NOT a hard failure
-        // processed = exactly the number of rows read from the file
+        // $baseSuccess = rows already in DB from a previous partial run (0 for fresh imports)
+        // $actualInserted = rows newly written to DB during THIS run
+        // Total success = both combined; duplicate = rows in file not inserted by either run
         $actualInserted = CompanyFinancial::count() - $countBefore;
+        $totalSuccess   = $baseSuccess + max(0, $actualInserted);
         $this->importRecord->update([
             'total_rows'     => $totalRows,
             'processed_rows' => $totalRows,
-            'success_rows'   => max(0, $actualInserted),
-            'duplicate_rows' => max(0, $totalRows - $actualInserted - $totalFailed),
+            'success_rows'   => $totalSuccess,
+            'duplicate_rows' => max(0, $totalRows - $totalSuccess - $totalFailed),
             'failed_rows'    => $totalFailed,
         ]);
     }
@@ -207,6 +214,9 @@ class ImportCompaniesJob implements ShouldQueue
     {
         $mapper    = new CompanyRowMapper();
         $chunkSize = 500;
+
+        // Capture baseline from any previous partial run (see processXlsxRows comment)
+        $baseSuccess = (int) ($this->importRecord->success_rows ?? 0);
 
         $file = new \SplFileObject($filePath, 'r');
         $file->setFlags(\SplFileObject::READ_CSV | \SplFileObject::SKIP_EMPTY | \SplFileObject::DROP_NEW_LINE);
@@ -297,10 +307,11 @@ class ImportCompaniesJob implements ShouldQueue
 
         // ── Final reconciliation: set ground-truth values ─────────────────────
         $actualInserted = CompanyFinancial::count() - $countBefore;
+        $totalSuccess   = $baseSuccess + max(0, $actualInserted);
         $this->importRecord->update([
             'processed_rows' => $totalRows,
-            'success_rows'   => max(0, $actualInserted),
-            'duplicate_rows' => max(0, $totalRows - $actualInserted - $totalFailed),
+            'success_rows'   => $totalSuccess,
+            'duplicate_rows' => max(0, $totalRows - $totalSuccess - $totalFailed),
             'failed_rows'    => $totalFailed,
         ]);
     }

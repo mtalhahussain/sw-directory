@@ -15,8 +15,11 @@
     <h5 class="mb-0 fw-semibold">Import #{{ $import->id }}</h5>
     <span id="status-badge" class="badge bg-{{ $colour }} ms-1">{{ ucfirst($import->status) }}</span>
 
-    @if(in_array($import->status, ['pending', 'failed']))
-    <div class="ms-auto d-flex gap-2">
+    @if(in_array($import->status, ['pending', 'failed', 'processing']))
+    <div class="ms-auto d-flex gap-2 align-items-center">
+        @if($import->status === 'processing')
+        <span class="small text-warning"><i class="bi bi-exclamation-triangle me-1"></i>Stuck? Force restart:</span>
+        @endif
         {{-- Re-queue (via queue worker / database queue) --}}
         <form action="{{ route('admin.imports.retry', $import) }}" method="POST"
               data-confirm="{{ __('admin.import_show_confirm_retry') }}">

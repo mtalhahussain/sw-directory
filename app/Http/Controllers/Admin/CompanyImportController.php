@@ -130,20 +130,30 @@ class CompanyImportController extends Controller
 
     public function retry(Import $import): RedirectResponse
     {
+        if ($import->status === 'completed') {
+            return back()->with('error', 'This import already completed successfully.');
+        }
+
         if (! Storage::exists($import->file_path)) {
             return back()->with('error', 'File no longer exists on disk. Please upload again.');
         }
 
-        $import->update([
+        // For a stuck 'processing' restart, keep success_rows as a baseline so the
+        // job knows how many rows were already written in the previous partial run.
+        $resetData = [
             'status'         => 'pending',
             'processed_rows' => 0,
-            'success_rows'   => 0,
             'failed_rows'    => 0,
             'duplicate_rows' => 0,
             'error_message'  => null,
             'started_at'     => null,
             'completed_at'   => null,
-        ]);
+        ];
+        if ($import->status !== 'processing') {
+            $resetData['success_rows'] = 0;
+            $resetData['total_rows']   = 0;
+        }
+        $import->update($resetData);
 
         ImportCompaniesJob::dispatch($import);
 
@@ -157,7 +167,7 @@ class CompanyImportController extends Controller
 
     public function processNow(Import $import): JsonResponse
     {
-        if (! in_array($import->status, ['pending', 'failed'])) {
+        if (! in_array($import->status, ['pending', 'failed', 'processing'])) {
             return response()->json(['message' => 'Import is already ' . $import->status . '.'], 422);
         }
 
@@ -165,17 +175,22 @@ class CompanyImportController extends Controller
             return response()->json(['message' => 'Import file not found on disk.'], 422);
         }
 
-        // Reset counters so progress bar works correctly
-        $import->update([
+        // For a stuck 'processing' restart, keep success_rows as a baseline so the
+        // job knows how many rows were already written in the previous partial run.
+        $resetData = [
             'status'         => 'pending',
             'processed_rows' => 0,
-            'success_rows'   => 0,
             'failed_rows'    => 0,
             'duplicate_rows' => 0,
             'error_message'  => null,
             'started_at'     => null,
             'completed_at'   => null,
-        ]);
+        ];
+        if ($import->status !== 'processing') {
+            $resetData['success_rows'] = 0;
+            $resetData['total_rows']   = 0;
+        }
+        $import->update($resetData);
 
         $artisan = PHP_BINARY . ' ' . escapeshellarg(base_path('artisan'));
         $cmd     = $artisan . ' import:process --id=' . (int) $import->id;
