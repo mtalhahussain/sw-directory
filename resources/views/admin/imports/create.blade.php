@@ -112,8 +112,9 @@
                     <div class="text-muted small mt-1" id="modalSubtitle">{{ __('admin.upload_modal_sub') }}</div>
                 </div>
 
-                <div class="progress-upload mb-2">
-                    <div class="progress-bar-upload bg-success" id="progressBar" style="width:0%; color:white">0%</div>
+                <div class="progress-upload mb-2" style="position:relative;">
+                    <div class="progress-bar-upload bg-success" id="progressBar" style="width:0%;"></div>
+                    <span id="modalPct" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:600;color:#555;">0%</span>
                 </div>
 
                 <div class="d-flex justify-content-between" id="uploadStatus">
@@ -305,8 +306,10 @@
     }
     function setModalProgress(pct) {
         const bar = document.getElementById('progressBar');
-        bar.style.width  = pct + '%';
-        bar.textContent  = pct + '%';
+        bar.style.width = pct + '%';
+        const lbl = document.getElementById('modalPct');
+        lbl.textContent  = pct + '%';
+        lbl.style.color  = pct > 45 ? '#fff' : '#555';
     }
     function resetModal() {
         setModalProgress(0);
@@ -316,6 +319,9 @@
         document.getElementById('modalSubtitle').textContent = i18n.pleaseWait;
         document.getElementById('modalIcon').innerHTML       = '<i class="bi bi-cloud-arrow-up text-primary"></i>';
         document.getElementById('progressBar').className     = 'progress-bar-upload bg-primary';
+        const lbl = document.getElementById('modalPct');
+        lbl.textContent = '0%';
+        lbl.style.color = '#555';
     }
     function showModalError(msg) {
         document.getElementById('progressBar').classList.replace('bg-primary','bg-danger');

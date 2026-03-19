@@ -12,7 +12,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use OpenSpout\Reader\XLSX\Reader as XlsxReader;
+
 
 class ImportCompaniesJob implements ShouldQueue
 {
@@ -66,90 +66,112 @@ class ImportCompaniesJob implements ShouldQueue
         }
     }
 
-    // ── True streaming XLSX reader via openspout (SAX / XMLReader) ─────────────
-    //    Reads the file row-by-row using PHP's XMLReader extension.
-    //    No full XML string is ever held in memory.
+    // ── XLSX reader: uses OpenSpout (streaming) when available on the server,
+    // falls back to PhpSpreadsheet (bundled with maatwebsite/excel) on shared
+    // hosts where OpenSpout is not installed.
 
     private function importXlsx(string $filePath): void
     {
+        if (class_exists(\OpenSpout\Reader\XLSX\Reader::class)) {
+            // Streaming SAX reader — O(1) memory
+            $reader = new \OpenSpout\Reader\XLSX\Reader();
+            $reader->open($filePath);
+            $rows = (static function () use ($reader) {
+                foreach ($reader->getSheetIterator() as $sheet) {
+                    foreach ($sheet->getRowIterator() as $rowObj) {
+                        yield array_map(fn ($cell) => $cell->getValue(), $rowObj->getCells());
+                    }
+                    break; // first sheet only
+                }
+                $reader->close();
+            })();
+        } else {
+            // Fallback: PhpSpreadsheet ships with maatwebsite/excel (always required)
+            $spreadsheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($filePath);
+            $worksheet   = $spreadsheet->getActiveSheet();
+            $rows = (static function () use ($worksheet, &$spreadsheet) {
+                foreach ($worksheet->getRowIterator() as $rowObj) {
+                    $iter = $rowObj->getCellIterator();
+                    $iter->setIterateOnlyExistingCells(false);
+                    $cells = [];
+                    foreach ($iter as $cell) {
+                        $cells[] = $cell->getValue();
+                    }
+                    yield $cells;
+                }
+                $spreadsheet->disconnectWorksheets();
+                unset($spreadsheet);
+            })();
+        }
+
+        $this->processXlsxRows($rows);
+    }
+
+    private function processXlsxRows(\Generator $rows): void
+    {
         $mapper    = new CompanyRowMapper();
         $chunkSize = 500;
-
-        $reader = new XlsxReader();
-        $reader->open($filePath);
 
         // Snapshot DB count before we start — used for final reconciliation
         $countBefore = CompanyFinancial::count();
 
         $headers        = null;
         $upsertData     = [];
-        $skippedCount   = 0;  // mapRow returned null (no name + no org)
+        $skippedCount   = 0;
         $failedCount    = 0;
         $totalFailed    = 0;  // accumulated across all chunks
         $totalRows      = 0;
 
         DB::disableQueryLog();
 
-        foreach ($reader->getSheetIterator() as $sheet) {
-            foreach ($sheet->getRowIterator() as $rowObj) {
-                $cells = array_map(
-                    fn ($cell) => $cell->getValue(),
-                    $rowObj->getCells()
-                );
-
-                // First row → headers
-                if ($headers === null) {
-                    $headers = $cells;
-                    // Strip UTF-8 BOM from first header
-                    if (! empty($headers[0])) {
-                        $headers[0] = ltrim((string) $headers[0], "\xEF\xBB\xBF");
-                    }
-                    continue;
+        foreach ($rows as $cells) {
+            // First row → headers
+            if ($headers === null) {
+                $headers = $cells;
+                // Strip UTF-8 BOM from first header
+                if (! empty($headers[0])) {
+                    $headers[0] = ltrim((string) $headers[0], "\xEF\xBB\xBF");
                 }
-
-                $totalRows++;
-
-                // Pad / trim to header count so array_combine never fails
-                $cells = array_slice(
-                    array_pad($cells, count($headers), null),
-                    0,
-                    count($headers)
-                );
-
-                $row = array_combine($headers, $cells);
-
-                try {
-                    $mapped = $mapper->mapRow($row);
-                    if ($mapped !== null) {
-                        $upsertData[] = $mapped;
-                    } else {
-                        $skippedCount++;
-                    }
-                } catch (\Throwable $e) {
-                    $failedCount++;
-                    Log::warning('XLSX import: row skipped', ['error' => $e->getMessage()]);
-                }
-
-                // Flush chunk to DB
-                if (count($upsertData) >= $chunkSize) {
-                    $result = $mapper->bulkUpsert($upsertData);
-                    // inserted = actual new rows in DB
-                    // duplicates = skipped by bulkUpsert + skipped by mapRow
-                    $this->importRecord->incrementProcessed(
-                        $result['inserted'],
-                        $failedCount,
-                        $result['duplicates'] + $skippedCount
-                    );
-                    $totalFailed  += $failedCount;
-                    $upsertData   = [];
-                    $skippedCount = 0;
-                    $failedCount  = 0;
-                }
+                continue;
             }
-            break; // Only first sheet
-        }
 
-        $reader->close();
+            $totalRows++;
+
+            // Pad / trim to header count so array_combine never fails
+            $cells = array_slice(
+                array_pad($cells, count($headers), null),
+                0,
+                count($headers)
+            );
+
+            $row = array_combine($headers, $cells);
+
+            try {
+                $mapped = $mapper->mapRow($row);
+                if ($mapped !== null) {
+                    $upsertData[] = $mapped;
+                } else {
+                    $skippedCount++;
+                }
+            } catch (\Throwable $e) {
+                $failedCount++;
+                Log::warning('XLSX import: row skipped', ['error' => $e->getMessage()]);
+            }
+
+            // Flush chunk to DB
+            if (count($upsertData) >= $chunkSize) {
+                $result = $mapper->bulkUpsert($upsertData);
+                $this->importRecord->incrementProcessed(
+                    $result['inserted'],
+                    $failedCount,
+                    $result['duplicates'] + $skippedCount
+                );
+                $totalFailed  += $failedCount;
+                $upsertData   = [];
+                $skippedCount = 0;
+                $failedCount  = 0;
+            }
+        }
 
         // Flush remaining rows
         if (! empty($upsertData)) {
