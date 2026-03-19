@@ -101,13 +101,6 @@
         <div class="px-3 mb-1 small text-white-50">
             <i class="bi bi-person-circle me-1"></i>{{ Auth::user()->name }}
         </div>
-        <form method="POST" action="{{ route('admin.logout') }}">
-            @csrf
-            <button type="submit" class="nav-link w-100 text-start border-0 bg-transparent"
-                    style="color:rgba(255,100,100,.8)">
-                <i class="bi bi-box-arrow-right me-2"></i>{{ __('layout.admin_logout') }}
-            </button>
-        </form>
     </nav>
 </aside>
 
@@ -133,7 +126,25 @@
                     </a></li>
                 </ul>
             </div>
-            <span class="badge bg-warning text-dark"><i class="bi bi-shield-lock me-1"></i>{{ Auth::user()->email }}</span>
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-secondary dropdown-toggle d-flex align-items-center gap-1" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-circle"></i>
+                    <span>{{ Auth::user()->name }}</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end" style="min-width:180px">
+                    <li><span class="dropdown-item-text small text-muted">{{ Auth::user()->email }}</span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item @if(request()->routeIs('admin.profile')) active @endif" href="{{ route('admin.profile') }}"><i class="bi bi-person me-2"></i>{{ __('layout.admin_profile') }}</a></li>
+                    <li>
+                        <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="dropdown-item text-danger">
+                                <i class="bi bi-box-arrow-right me-2"></i>{{ __('layout.admin_logout') }}
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
         </div>
     </div>
 

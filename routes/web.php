@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\CompanyImportController;
 use App\Http\Controllers\Admin\CompanyFinancialController;
+use App\Http\Controllers\Admin\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -49,6 +50,11 @@ Route::prefix('admin')
 
         // Dashboard
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Profile
+        Route::get('/profile',                    [ProfileController::class, 'show'])->name('profile');
+        Route::put('/profile/info',               [ProfileController::class, 'updateInfo'])->name('profile.info');
+        Route::put('/profile/password',           [ProfileController::class, 'updatePassword'])->name('profile.password');
 
         // Companies – resource + extras
         Route::resource('companies', AdminCompanyController::class)

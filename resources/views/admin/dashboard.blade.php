@@ -83,11 +83,11 @@
 
 </div>
 
-{{-- ── Middle row: Chart + Top Counties + Top Cities ───────────────────────── --}}
+{{-- ── Middle row: Chart + Top Counties ───────────────────────────────────── --}}
 <div class="row g-3 mb-4">
 
     {{-- Companies added per month (bar chart) --}}
-    <div class="col-lg-5">
+    <div class="col-lg-7">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pb-0">
                 <span class="fw-semibold"><i class="bi bi-bar-chart-line me-2 text-primary"></i>{{ __('admin.chart_monthly_title') }}</span>
@@ -112,7 +112,7 @@
     </div>
 
     {{-- Top Counties --}}
-    <div class="col-lg-3">
+    <div class="col-lg-5">
         <div class="card border-0 shadow-sm h-100">
             <div class="card-header bg-white border-0 pb-0">
                 <span class="fw-semibold"><i class="bi bi-geo-alt me-2 text-success"></i>{{ __('admin.top_counties') }}</span>
@@ -125,31 +125,6 @@
                     <div class="flex-grow-1">
                         <div class="progress">
                             <div class="progress-bar bg-success" style="width:{{ $pct }}%"></div>
-                        </div>
-                    </div>
-                    <div class="bar-count">{{ number_format($count) }}</div>
-                </div>
-                @empty
-                <div class="text-muted small">{{ __('admin.chart_no_data') }}</div>
-                @endforelse
-            </div>
-        </div>
-    </div>
-
-    {{-- Top Cities --}}
-    <div class="col-lg-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-header bg-white border-0 pb-0">
-                <span class="fw-semibold"><i class="bi bi-building me-2 text-info"></i>{{ __('admin.top_cities') }}</span>
-            </div>
-            <div class="card-body pt-3 d-flex flex-column gap-2">
-                @forelse($topCities as $city => $count)
-                @php $pct = $topCities->max() ? round(($count / $topCities->max()) * 100) : 0; @endphp
-                <div class="bar-row">
-                    <div class="bar-label">{{ $city }}</div>
-                    <div class="flex-grow-1">
-                        <div class="progress">
-                            <div class="progress-bar bg-info" style="width:{{ $pct }}%"></div>
                         </div>
                     </div>
                     <div class="bar-count">{{ number_format($count) }}</div>

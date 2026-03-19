@@ -153,70 +153,64 @@
     @else
     {{-- ── LANDING CONTENT (no search active) ────────────────────────── --}}
 
-    {{-- Stats bar --}}
-    <div class="row g-3 mb-5">
-        <div class="col-6 col-md-4">
-            <div class="card border-0 shadow-sm text-center py-4">
-                <div class="fw-bold fs-2" style="color:var(--brand-blue)">
-                    {{ number_format($stats['total'], 0, ',', ' ') }}
-                </div>
-                <div class="text-muted small mt-1">{{ __('companies.stat_total') }}</div>
-            </div>
-        </div>
-        <div class="col-6 col-md-4">
-            <div class="card border-0 shadow-sm text-center py-4">
-                <div class="fw-bold fs-2" style="color:var(--brand-blue)">
-                    {{ $stats['counties'] }}
-                </div>
-                <div class="text-muted small mt-1">{{ __('companies.stat_counties') }}</div>
-            </div>
-        </div>
-        <div class="col-12 col-md-4">
-            <div class="card border-0 shadow-sm text-center py-4">
-                <div class="fw-bold fs-2" style="color:var(--brand-blue)">
-                    {{ number_format($stats['with_fin'], 0, ',', ' ') }}
-                </div>
-                <div class="text-muted small mt-1">{{ __('companies.stat_with_fin') }}</div>
-            </div>
-        </div>
-    </div>
-
-    {{-- How it works --}}
-    <h5 class="fw-semibold mb-3">{{ __('companies.how_title') }}</h5>
+    {{-- Quick-start intent cards --}}
     <div class="row g-3 mb-5">
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+            <div class="card border-0 shadow-sm h-100" style="border-left:4px solid var(--brand-blue) !important;">
                 <div class="card-body p-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                         style="width:48px;height:48px;background:rgba(0,91,154,.1)">
-                        <i class="bi bi-search fs-5" style="color:var(--brand-blue)"></i>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:40px;height:40px;background:rgba(0,91,154,.1)">
+                            <i class="bi bi-building-check" style="color:var(--brand-blue);font-size:1.1rem;"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">{{ __('companies.intent_lookup_title') }}</h6>
                     </div>
-                    <h6 class="fw-semibold">{{ __('companies.how_search_title') }}</h6>
-                    <p class="text-muted small mb-0">{{ __('companies.how_search_desc') }}</p>
+                    <p class="text-muted small mb-3">{{ __('companies.intent_lookup_desc') }}</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="{{ route('companies.index', ['q' => 'IKEA']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(0,91,154,.1);color:var(--brand-blue);">IKEA</a>
+                        <a href="{{ route('companies.index', ['q' => 'Volvo']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(0,91,154,.1);color:var(--brand-blue);">Volvo</a>
+                        <a href="{{ route('companies.index', ['q' => 'Ericsson']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(0,91,154,.1);color:var(--brand-blue);">Ericsson</a>
+                        <a href="{{ route('companies.index', ['q' => 'H&M']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(0,91,154,.1);color:var(--brand-blue);">H&amp;M</a>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+            <div class="card border-0 shadow-sm h-100" style="border-left:4px solid #198754 !important;">
                 <div class="card-body p-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                         style="width:48px;height:48px;background:rgba(0,91,154,.1)">
-                        <i class="bi bi-graph-up fs-5" style="color:var(--brand-blue)"></i>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:40px;height:40px;background:rgba(25,135,84,.1)">
+                            <i class="bi bi-graph-up-arrow" style="color:#198754;font-size:1.1rem;"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">{{ __('companies.intent_finance_title') }}</h6>
                     </div>
-                    <h6 class="fw-semibold">{{ __('companies.how_finance_title') }}</h6>
-                    <p class="text-muted small mb-0">{{ __('companies.how_finance_desc') }}</p>
+                    <p class="text-muted small mb-3">{{ __('companies.intent_finance_desc') }}</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="{{ route('companies.index', ['q' => 'Volvo']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(25,135,84,.1);color:#198754;">{{ __('companies.fin_tag_revenue') }}</a>
+                        <a href="{{ route('companies.index', ['q' => 'Scania']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(25,135,84,.1);color:#198754;">{{ __('companies.fin_tag_profit') }}</a>
+                        <a href="{{ route('companies.index', ['q' => 'Ericsson']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(25,135,84,.1);color:#198754;">{{ __('companies.fin_tag_equity') }}</a>
+                        <a href="{{ route('companies.index', ['q' => 'Skanska']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(25,135,84,.1);color:#198754;">{{ __('companies.fin_tag_employees') }}</a>
+                    </div>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm h-100">
+            <div class="card border-0 shadow-sm h-100" style="border-left:4px solid var(--brand-yellow) !important;">
                 <div class="card-body p-4">
-                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3"
-                         style="width:48px;height:48px;background:rgba(0,91,154,.1)">
-                        <i class="bi bi-person-lines-fill fs-5" style="color:var(--brand-blue)"></i>
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                             style="width:40px;height:40px;background:rgba(255,205,0,.15)">
+                            <i class="bi bi-map" style="color:#b8960a;font-size:1.1rem;"></i>
+                        </div>
+                        <h6 class="fw-bold mb-0">{{ __('companies.intent_local_title') }}</h6>
                     </div>
-                    <h6 class="fw-semibold">{{ __('companies.how_contact_title') }}</h6>
-                    <p class="text-muted small mb-0">{{ __('companies.how_contact_desc') }}</p>
+                    <p class="text-muted small mb-3">{{ __('companies.intent_local_desc') }}</p>
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="{{ route('companies.index', ['county' => 'Stockholms län']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(255,205,0,.15);color:#b8960a;">Stockholm</a>
+                        <a href="{{ route('companies.index', ['county' => 'Västra Götalands län']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(255,205,0,.15);color:#b8960a;">Göteborg</a>
+                        <a href="{{ route('companies.index', ['county' => 'Skåne län']) }}" class="badge rounded-pill text-decoration-none" style="background:rgba(255,205,0,.15);color:#b8960a;">Skåne</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -229,6 +223,18 @@
         <a href="{{ route('companies.index', ['county' => $c]) }}"
            class="btn btn-sm btn-outline-secondary rounded-pill">
             <i class="bi bi-geo-alt me-1"></i>{{ $c }}
+        </a>
+        @endforeach
+    </div>
+
+    {{-- Popular industries --}}
+    <h5 class="fw-semibold mb-3">{{ __('companies.browse_industry') }}</h5>
+    <div class="d-flex flex-wrap gap-2 mb-5">
+        @foreach($industries->take(20) as $sni => $label)
+        <a href="{{ route('companies.index', ['industry' => $sni]) }}"
+           class="btn btn-sm rounded-pill"
+           style="background:var(--brand-blue);color:#fff;border:none;">
+            <i class="bi bi-briefcase me-1"></i>{{ $label }}
         </a>
         @endforeach
     </div>

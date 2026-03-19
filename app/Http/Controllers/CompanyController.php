@@ -26,13 +26,6 @@ class CompanyController extends Controller
                    ->pluck('industry_classification', 'sni_code')->filter()
         );
 
-        // Landing page stats (cached)
-        $stats = Cache::remember('companies:stats', 3600, fn() => [
-            'total'    => Company::active()->count(),
-            'counties' => Company::active()->distinct()->whereNotNull('county')->count('county'),
-            'with_fin' => \App\Models\CompanyFinancial::distinct()->count('company_id'),
-        ]);
-
         $companies = null;
 
         if ($isSearching) {
@@ -70,7 +63,7 @@ class CompanyController extends Controller
             $companies = $query->prioritised()->paginate(20)->withQueryString();
         }
 
-        return view('companies.index', compact('companies', 'counties', 'industries', 'stats', 'isSearching'));
+        return view('companies.index', compact('companies', 'counties', 'industries', 'isSearching'));
     }
 
     // ── Live search suggestions ────────────────────────────────────────────
