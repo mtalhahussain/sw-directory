@@ -29,9 +29,11 @@ class CompanyRowMapper
         
         // ── Address fields ────────────────────────────────────────────────────
         $rawGeo      = $this->cleanStr($this->val($row, ['address_geography', 'Address & geography']));
-        $rawStreet   = $this->cleanStr($this->val($row, ['street_address', 'Street Address']));
-        $rawPostal   = $this->cleanStr($this->val($row, ['postal_code', 'Postal Code']));
-        $rawCity     = $this->cleanStr($this->val($row, ['city', 'City']));
+        // Column H in the client's Excel is "Registered Address" — use it as the street address
+        // when no explicit Street Address column is present.
+        $rawStreet   = $this->cleanStr($this->val($row, ['street_address', 'Street Address', 'Registered Address', 'Adress', 'Gatuadress', 'Besöksadress']));
+        $rawPostal   = $this->cleanStr($this->val($row, ['postal_code', 'Postal Code', 'Postnummer']));
+        $rawCity     = $this->cleanStr($this->val($row, ['city', 'City', 'Ort', 'Stad']));
 
         // Fall back to parsing Address & geography only when explicit columns are absent
         if ($rawStreet === null || $rawPostal === null || $rawCity === null) {

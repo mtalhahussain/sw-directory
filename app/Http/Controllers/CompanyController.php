@@ -40,14 +40,23 @@ class CompanyController extends Controller
                         $q->where('organization_number', 'like', $search . '%')
                           ->orWhere('organization_number', 'like', $plain . '%');
                     } else {
-                        // Build a safe FULLTEXT boolean-mode query: "+word1* +word2* ..."
-                        $words    = preg_split('/\s+/', $search);
-                        $safeTerm = implode(' ', array_map(
-                            fn($w) => '+' . preg_replace('/[+\-><()*~"@]+/', '', $w) . '*',
-                            array_filter($words)
-                        ));
-                        // FULLTEXT on company_name only — OR conditions kill the index
-                        $q->whereRaw('MATCH(company_name) AGAINST(? IN BOOLEAN MODE)', [$safeTerm]);
+                        $words = preg_split('/\s+/', $search);
+                        // MySQL FULLTEXT ignores tokens shorter than innodb_ft_min_token_size (default 3).
+                        // Names like "S.B Kungsbacka AB" have short tokens (S, B, AB) that never get
+                        // indexed, causing zero results. Fall back to LIKE when any word is ≤ 2 chars.
+                        $hasShortWord = collect($words)->contains(fn($w) => mb_strlen($w) <= 2);
+
+                        if ($hasShortWord) {
+                            $q->where('company_name', 'like', '%' . $search . '%');
+                        } else {
+                            // Build a safe FULLTEXT boolean-mode query: "+word1* +word2* ..."
+                            $safeTerm = implode(' ', array_map(
+                                fn($w) => '+' . preg_replace('/[+\-><()*~"@]+/', '', $w) . '*',
+                                array_filter($words)
+                            ));
+                            // FULLTEXT on company_name only — OR conditions kill the index
+                            $q->whereRaw('MATCH(company_name) AGAINST(? IN BOOLEAN MODE)', [$safeTerm]);
+                        }
                     }
                 });
             }
@@ -94,10 +103,13 @@ class CompanyController extends Controller
                 array_filter($words)
             ));
 
-            $firstWord = $words[0] ?? '';
-            if (preg_match('/^\d/', $firstWord)) {
-                // Name starts with digit — FULLTEXT skips numeric tokens, use LIKE
-                $query->where('company_name', 'like', $q . '%');
+            $firstWord    = $words[0] ?? '';
+            $hasShortWord = collect($words)->contains(fn($w) => mb_strlen($w) <= 2);
+
+            if (preg_match('/^\d/', $firstWord) || $hasShortWord) {
+                // Fall back to LIKE when name starts with digit OR contains short tokens
+                // (MySQL FULLTEXT ignores tokens ≤ 2 chars by default)
+                $query->where('company_name', 'like', '%' . $q . '%');
             } else {
                 $query->whereRaw('MATCH(company_name) AGAINST(? IN BOOLEAN MODE)', [$safeTerm]);
             }
