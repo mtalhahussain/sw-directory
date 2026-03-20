@@ -97,11 +97,18 @@ class Company extends Model
 
     public function getFullAddressAttribute(): string
     {
-        return collect([
+        $parts = collect([
             $this->street_address,
             trim(($this->postal_code_formatted ?? $this->postal_code) . ' ' . $this->city),
             $this->county,
-        ])->filter()->implode(', ');
+        ])->filter();
+
+        // Fall back to registered_address when structured fields are all empty
+        if ($parts->isEmpty() && $this->registered_address) {
+            return $this->registered_address;
+        }
+
+        return $parts->implode(', ');
     }
 
     public static function generateSlug(string $name, string $orgNumber): string

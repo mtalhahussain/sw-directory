@@ -128,6 +128,8 @@
                         <div class="small text-muted">
                             @if($company->city)
                             <i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif<br>
+                            @elseif($company->registered_address)
+                            <i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}<br>
                             @endif
                             @if($company->industry_description)
                             <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 50) }}

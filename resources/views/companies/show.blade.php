@@ -234,6 +234,11 @@
                             @if($company->municipality)<small class="text-muted">{{ $company->municipality }}, {{ $company->county }}</small>@endif
                         </div>
                     </li>
+                    @elseif($company->registered_address)
+                    <li class="list-group-item d-flex gap-2">
+                        <i class="bi bi-geo-alt text-muted mt-1"></i>
+                        <div>{{ $company->registered_address }}</div>
+                    </li>
                     @endif
                     @if($company->phone)
                     <li class="list-group-item">
