@@ -8,7 +8,6 @@ use App\Models\CompanyImage;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -167,13 +166,10 @@ class CompanyController extends Controller
 
     private function validateCompany(Request $request, ?Company $company = null): array
     {
-        $orgRule = Rule::unique('companies', 'organization_number')
-            ->when($company, fn ($r) => $r->ignoreModel($company));
-
         $data = $request->validate([
             // Identity
             'company_name'         => 'required|string|max:255',
-            'organization_number'  => ['nullable', 'string', 'max:30', $orgRule],
+            'organization_number'  => 'nullable|string|max:30',
             'legal_form'           => 'nullable|string|max:100',
             'registration_date'    => 'nullable|date',
             'status'               => 'nullable|string|max:50',
