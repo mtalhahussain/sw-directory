@@ -36,6 +36,8 @@ class Company extends Model
         'postal_code_formatted',
         'city',
         'county',
+        'phone',
+        'website_url',
 
         // Industry
         'industry_classification',

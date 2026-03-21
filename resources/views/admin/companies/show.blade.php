@@ -30,9 +30,12 @@
         </a>
         @if(!$company->trashed())
         <form method="POST" action="{{ route('admin.companies.destroy', $company) }}"
-              data-confirm="{{ __('admin.confirm_archive') }}">
+              id="js-archive-company-form">
             @csrf @method('DELETE')
-            <button class="btn btn-sm btn-outline-danger">
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    data-archive-name="{{ $company->company_name }}"
+                    onclick="confirmArchiveCompany(this)">
                 <i class="bi bi-archive me-1"></i>{{ __('admin.btn_archive') }}
             </button>
         </form>
@@ -288,3 +291,32 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+function confirmArchiveCompany(btn) {
+    var companyName = btn.getAttribute('data-archive-name');
+    Swal.fire({
+        title: '{{ __('admin.confirm_archive') }}',
+        html: 'Type <strong>' + companyName + '</strong> to confirm',
+        input: 'text',
+        inputPlaceholder: companyName,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('admin.btn_archive') }}',
+        cancelButtonText: '{{ __('admin.swal_cancel') }}',
+        preConfirm: function (value) {
+            if (value !== companyName) {
+                Swal.showValidationMessage('{{ __('admin.swal_name_mismatch') }}');
+            }
+        }
+    }).then(function (result) {
+        if (result.isConfirmed) {
+            document.getElementById('js-archive-company-form').submit();
+        }
+    });
+}
+</script>
+@endpush

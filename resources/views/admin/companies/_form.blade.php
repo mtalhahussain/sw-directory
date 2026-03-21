@@ -94,6 +94,20 @@
                            value="{{ old('registered_address', $company->registered_address ?? '') }}"
                            placeholder="c/o Namn, Gatuadress, Postnummer Ort">
                 </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-medium">{{ __('admin.form_phone') }}</label>
+                    <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror"
+                           value="{{ old('phone', $company->phone ?? '') }}"
+                           placeholder="+46 70 000 00 00">
+                    @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label small fw-medium">{{ __('admin.form_website') }}</label>
+                    <input type="url" name="website_url" class="form-control @error('website_url') is-invalid @enderror"
+                           value="{{ old('website_url', $company->website_url ?? '') }}"
+                           placeholder="https://www.example.se">
+                    @error('website_url')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
             </div>
         </div>
     </div>

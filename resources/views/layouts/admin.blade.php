@@ -56,6 +56,15 @@
             padding: .75rem 1.5rem;
             margin: -1.5rem -1.5rem 1.5rem;
         }
+        .badge-premium {
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+        .badge-highlighted {
+            background: #0d6efd;
+            color: #fff;
+        }
     </style>
 
     @stack('styles')

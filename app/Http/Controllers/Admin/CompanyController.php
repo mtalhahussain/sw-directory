@@ -194,6 +194,8 @@ class CompanyController extends Controller
             'city'                 => 'nullable|string|max:100',
             'county'               => 'nullable|string|max:100',
             'registered_address'   => 'nullable|string|max:500',
+            'phone'                => 'nullable|string|max:50',
+            'website_url'          => 'nullable|url|max:500',
 
             // Industry
             'sni_code'             => 'nullable|string|max:20',
@@ -208,6 +210,10 @@ class CompanyController extends Controller
             'ceo'                  => 'nullable|string|max:255',
             'company_signatories'  => 'nullable|string',
             'auditors'             => 'nullable|string|max:255',
+
+            // Media uploads
+            'logo'                 => 'nullable|file|mimes:jpg,jpeg,png,webp,svg|max:4096',
+            'gallery.*'            => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
         // Normalise checkboxes (unchecked = not present in POST → treat as false)
