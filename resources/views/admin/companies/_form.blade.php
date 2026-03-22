@@ -204,7 +204,6 @@
                 <div class="col-12">
                     <label class="form-label small fw-medium">
                         {{ __('admin.form_extended_desc') }}
-                        <span class="badge badge-premium ms-1">Premium</span>
                     </label>
                     <textarea name="extended_description" rows="6" class="form-control">{{ old('extended_description', $company->extended_description ?? '') }}</textarea>
                     <div class="form-text">{{ __('admin.form_extended_hint') }}</div>
