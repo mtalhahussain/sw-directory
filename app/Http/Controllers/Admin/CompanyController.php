@@ -8,6 +8,7 @@ use App\Models\CompanyImage;
 use App\Services\ImageUploadService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class CompanyController extends Controller
@@ -59,6 +60,12 @@ class CompanyController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateCompany($request);
+
+        // Remove phone/website if columns don't exist yet (pre-migration safety)
+        if (!Schema::hasColumn('companies', 'phone')) {
+            unset($validated['phone'], $validated['website_url']);
+        }
+
         $company   = Company::create($validated);
 
         $this->handleLogoUpload($request, $company);
@@ -85,6 +92,12 @@ class CompanyController extends Controller
     public function update(Request $request, Company $company): RedirectResponse
     {
         $validated = $this->validateCompany($request, $company);
+
+        // Remove phone/website if columns don't exist yet (pre-migration safety)
+        if (!Schema::hasColumn('companies', 'phone')) {
+            unset($validated['phone'], $validated['website_url']);
+        }
+
         $company->update($validated);
 
         // Remove logo if requested (and no replacement is being uploaded)

@@ -62,7 +62,7 @@
                     <p class="mb-0">{{ $company->description }}</p>
                     @endif
 
-                    @if($company->is_premium && $company->extended_description)
+                    @if($company->extended_description)
                     <hr>
                     <div class="text-body">{!! nl2br(e($company->extended_description)) !!}</div>
                     @endif
