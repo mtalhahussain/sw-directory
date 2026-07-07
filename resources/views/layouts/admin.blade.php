@@ -74,7 +74,7 @@
 {{-- ── Sidebar ─────────────────────────────────────────────────────────── --}}
 <aside class="sidebar">
     <div class="brand">
-        <i class="bi bi-building me-2"></i>Admin
+        <img src="/images/logo2.png" alt="Logo" style="height:45px; width:auto;">
     </div>
 
     <nav class="mt-2">

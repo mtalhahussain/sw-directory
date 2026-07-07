@@ -248,8 +248,7 @@
 
 {{-- Left decorative panel --}}
 <div class="left-panel">
-    <div class="brand-logo"><i class="bi bi-buildings"></i> Företags<span>katalogen</span></div>
-    <div class="brand-tagline">{{ __('auth.platform_tag') }}</div>
+    <img src="/images/logo2.png" alt="Logo" style="height:130px; width:auto; position:relative; z-index:1;">
 
     <div class="left-stats mt-4">
         <div class="stat-box">

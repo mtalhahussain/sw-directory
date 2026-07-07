@@ -54,8 +54,7 @@
     {{-- Hero / search --}}
     <div class="row justify-content-center mb-4">
         <div class="col-lg-8 text-center py-4">
-            <h1 class="fw-bold">{{ __('companies.hero_title') }}</h1>
-            <p class="text-muted">{{ __('companies.hero_subtitle') }}</p>
+            <img src="{{ asset('images/logo1.png') }}" alt="Logo" style="height:130px; width:auto;">
         </div>
     </div>
 

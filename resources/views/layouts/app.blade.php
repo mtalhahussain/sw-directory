@@ -63,7 +63,7 @@
 <nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <i class="bi bi-building me-1"></i>{{ __('layout.brand') }}
+            <img src="{{ asset('images/logo2.png') }}" alt="{{ __('layout.brand') }}" style="height:65px; width:auto;">
         </a>
 
         <button class="navbar-toggler" type="button"

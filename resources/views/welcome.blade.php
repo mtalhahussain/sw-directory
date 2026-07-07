@@ -46,28 +46,6 @@
 		</div><!-- display-table-cell -->
 	</div><!-- main-area -->
 	<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
-	<script>
-function run() {
-  $.ajax({
-    url: "https://admin.aidechoice.com/api/login",
-    type: "POST",
-    dataType: "json",
-    contentType: "application/json",
-    data: JSON.stringify({
-      email: "rs.caesar32@gmail.com",
-      password: "Aidechoice25!",
-      role: "Caretaker"
-    }),
-    success: function (response) {
-      console.log("Response:", response);
-    },
-    error: function (xhr, status, error) {
-      console.error("Error:", xhr.responseJSON || xhr.responseText || error);
-    }
-  });
-}
 
-run();
-</script>
 </body>
 </html>
