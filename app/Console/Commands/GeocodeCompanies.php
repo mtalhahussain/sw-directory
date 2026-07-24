@@ -19,10 +19,19 @@ class GeocodeCompanies extends Command
         Company::whereNull('latitude')
             ->whereNotNull('postal_code')
             ->chunkById(500, function ($companies) use (&$count) {
-                foreach ($companies as $company) {
-                    $normalized = preg_replace('/\D/', '', (string) $company->postal_code);
+                // Normalize postal codes once and batch the lookup into a single query per chunk
+                $normalizedByCompanyId = $companies->mapWithKeys(
+                    fn ($company) => [$company->id => preg_replace('/\D/', '', (string) $company->postal_code)]
+                );
 
-                    $coordinate = PostalCodeCoordinate::where('postal_code', $normalized)->first();
+                $coordinatesByPostalCode = PostalCodeCoordinate::whereIn('postal_code', $normalizedByCompanyId->unique()->values())
+                    ->get()
+                    ->keyBy('postal_code');
+
+                foreach ($companies as $company) {
+                    $normalized = $normalizedByCompanyId[$company->id];
+
+                    $coordinate = $coordinatesByPostalCode->get($normalized);
 
                     if (! $coordinate) {
                         continue;

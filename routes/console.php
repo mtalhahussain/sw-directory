@@ -11,4 +11,4 @@ Artisan::command('inspire', function () {
 // ── Shared-hosting cron: runs every 5 minutes, picks up any pending import ──
 // Set up ONE cron job on your host pointing to:  php artisan schedule:run
 Schedule::command('import:process')->everyFiveMinutes()->withoutOverlapping();
-Schedule::command('companies:geocode')->daily();
+Schedule::command('companies:geocode')->daily()->withoutOverlapping();
