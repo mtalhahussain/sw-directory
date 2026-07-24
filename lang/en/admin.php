@@ -286,4 +286,20 @@ return [
     'section_faqs'       => 'FAQ',
     'faq_add_btn'        => 'Add FAQ',
     'faq_empty'          => 'No FAQs yet.',
+
+    // Certification CRUD
+    'cert_created'        => 'Certification added.',
+    'cert_updated'        => 'Certification updated.',
+    'cert_deleted'        => 'Certification deleted.',
+    'cert_add_title'      => 'Add Certification',
+    'cert_add_heading'    => 'Add Certification',
+    'cert_edit_title'     => 'Edit Certification',
+    'cert_edit_heading'   => 'Edit Certification',
+    'cert_title'          => 'Title',
+    'cert_icon'           => 'Icon (Bootstrap Icons class)',
+    'cert_sort_order'     => 'Sort order',
+    'cert_confirm_delete' => 'Delete this certification?',
+    'section_certifications' => 'Certifications',
+    'cert_add_btn'        => 'Add Certification',
+    'cert_empty'          => 'No certifications yet.',
 ];

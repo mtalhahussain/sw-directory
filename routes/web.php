@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\CompanyImportController;
 use App\Http\Controllers\Admin\CompanyFinancialController;
 use App\Http\Controllers\Admin\CompanyFaqController;
+use App\Http\Controllers\Admin\CompanyCertificationController;
 use App\Http\Controllers\Admin\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -80,6 +81,13 @@ Route::prefix('admin')
         Route::get('/companies/{company}/faqs/{faq}/edit',     [CompanyFaqController::class, 'edit'])->name('companies.faqs.edit');
         Route::put('/companies/{company}/faqs/{faq}',          [CompanyFaqController::class, 'update'])->name('companies.faqs.update');
         Route::delete('/companies/{company}/faqs/{faq}',       [CompanyFaqController::class, 'destroy'])->name('companies.faqs.destroy');
+
+        // Company Certifications (nested under companies)
+        Route::get('/companies/{company}/certifications/create',            [CompanyCertificationController::class, 'create'])->name('companies.certifications.create');
+        Route::post('/companies/{company}/certifications',                   [CompanyCertificationController::class, 'store'])->name('companies.certifications.store');
+        Route::get('/companies/{company}/certifications/{certification}/edit', [CompanyCertificationController::class, 'edit'])->name('companies.certifications.edit');
+        Route::put('/companies/{company}/certifications/{certification}',    [CompanyCertificationController::class, 'update'])->name('companies.certifications.update');
+        Route::delete('/companies/{company}/certifications/{certification}', [CompanyCertificationController::class, 'destroy'])->name('companies.certifications.destroy');
 
         // Pages – resource
         Route::resource('pages', AdminPageController::class)

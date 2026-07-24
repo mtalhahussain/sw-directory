@@ -288,4 +288,20 @@ return [
     'section_faqs'       => 'FAQ',
     'faq_add_btn'        => 'Lägg till FAQ',
     'faq_empty'          => 'Inga FAQ ännu.',
+
+    // Certification CRUD
+    'cert_created'        => 'Certifiering tillagd.',
+    'cert_updated'        => 'Certifiering uppdaterad.',
+    'cert_deleted'        => 'Certifiering borttagen.',
+    'cert_add_title'      => 'Lägg till certifiering',
+    'cert_add_heading'    => 'Lägg till certifiering',
+    'cert_edit_title'     => 'Redigera certifiering',
+    'cert_edit_heading'   => 'Redigera certifiering',
+    'cert_title'          => 'Titel',
+    'cert_icon'           => 'Ikon (Bootstrap Icons-klass)',
+    'cert_sort_order'     => 'Sorteringsordning',
+    'cert_confirm_delete' => 'Ta bort denna certifiering?',
+    'section_certifications' => 'Certifieringar',
+    'cert_add_btn'        => 'Lägg till certifiering',
+    'cert_empty'          => 'Inga certifieringar ännu.',
 ];
