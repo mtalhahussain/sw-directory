@@ -251,8 +251,17 @@ class CompanySearchServiceTest extends TestCase
             'longitude'    => 16.5448,
         ]);
 
-        // Same industry, different city, but never geocoded
-        Company::factory()->create([
+        // Geocoded, within range — should genuinely populate the nearby tier
+        $geocodedNearby = Company::factory()->create([
+            'company_name' => 'Hallsta Måleri AB',
+            'city'         => 'Hallstahammar',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6167,
+            'longitude'    => 16.2167,
+        ]);
+
+        // Same industry, different city, but never geocoded — must not appear anywhere, must not error
+        $ungeocoded = Company::factory()->create([
             'company_name' => 'Okänd Placering Måleri AB',
             'city'         => 'Enköping',
             'sni_code'     => '43341',
@@ -262,13 +271,82 @@ class CompanySearchServiceTest extends TestCase
 
         $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
 
-        // Should not throw, and the ungeocoded company should not appear in "nearby"
         $nearbyTier = collect($result['tiers'])->firstWhere('key', 'nearby');
-        if ($nearbyTier) {
-            $this->assertFalse($nearbyTier['companies']->contains('company_name', 'Okänd Placering Måleri AB'));
-        } else {
-            $this->assertTrue(true); // no nearby tier at all is also correct here
-        }
+        $this->assertNotNull($nearbyTier, 'nearby tier should be populated by the geocoded company');
+        $this->assertTrue($nearbyTier['companies']->contains('id', $geocodedNearby->id));
+        $this->assertFalse($nearbyTier['companies']->contains('id', $ungeocoded->id));
+    }
+
+    public function test_full_cascade_reaches_county_tier_through_genuine_insufficiency_and_preserves_tier_order(): void
+    {
+        // Tier 1 (exact): 1 match — well under BROADEN_THRESHOLD (10), so cascade continues.
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6099,
+            'longitude'    => 16.5448,
+        ]);
+
+        // Tier 2 (same_city): 2 companies, same city + industry but different name so they
+        // don't land in the exact tier. Running total (1 + 2 = 3) still under 10.
+        $sameCity1 = Company::factory()->create([
+            'company_name' => 'Västerås Måleri & Tapetsering AB',
+            'city'         => 'Västerås',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+        ]);
+
+        $sameCity2 = Company::factory()->create([
+            'company_name' => 'Västerås Färg AB',
+            'city'         => 'Västerås',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+        ]);
+
+        // Tier 3 (premium): 1 nationwide premium company, different city. Running total 3 + 1 = 4.
+        $premium = Company::factory()->premium()->create([
+            'company_name' => 'Rikstäckande Måleri AB',
+            'city'         => 'Malmö',
+            'county'       => 'Skåne län',
+            'sni_code'     => '43341',
+        ]);
+
+        // Tier 4 (nearby): 1 geocoded company within 25km of the Västerås centroid,
+        // in a different city. Running total 4 + 1 = 5.
+        $nearby = Company::factory()->create([
+            'company_name' => 'Hallsta Måleri AB',
+            'city'         => 'Hallstahammar',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6167,
+            'longitude'    => 16.2167,
+        ]);
+
+        // Tier 5 (county): 1 same-county, different-city company. Running total stays at 5,
+        // well under 10 at every gate, so the cascade must genuinely reach county.
+        $county = Company::factory()->create([
+            'company_name' => 'Sala Måleri AB',
+            'city'         => 'Sala',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        // Issue 3: tier order must match the exact relative order produced by the cascade.
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertEquals(['exact', 'same_city', 'premium', 'nearby', 'county'], $keys);
+
+        // Issue 2: every tier must genuinely contain the company placed there.
+        $tiersByKey = collect($result['tiers'])->keyBy('key');
+
+        $this->assertTrue($tiersByKey['same_city']['companies']->contains('id', $sameCity1->id));
+        $this->assertTrue($tiersByKey['same_city']['companies']->contains('id', $sameCity2->id));
+        $this->assertTrue($tiersByKey['premium']['companies']->contains('id', $premium->id));
+        $this->assertTrue($tiersByKey['nearby']['companies']->contains('id', $nearby->id));
+        $this->assertTrue($tiersByKey['county']['companies']->contains('id', $county->id));
     }
 
     public function test_searched_city_with_no_geocoded_companies_skips_nearby_tier(): void
