@@ -10,7 +10,11 @@ return new class extends Migration
     {
         Schema::table('companies', function (Blueprint $table) {
             // Full-text index for fast company name search (replaces LIKE '%q%')
-            $table->fullText('company_name', 'companies_company_name_fulltext');
+            if ($this->isMysql()) {
+                $table->fullText('company_name', 'companies_company_name_fulltext');
+            } else {
+                $table->index('company_name', 'companies_company_name_fulltext');
+            }
 
             // Industry filter (sni_code) — no index existed
             $table->index('sni_code', 'companies_sni_code_index');
@@ -26,10 +30,19 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('companies', function (Blueprint $table) {
-            $table->dropFullText('companies_company_name_fulltext');
+            if ($this->isMysql()) {
+                $table->dropFullText('companies_company_name_fulltext');
+            } else {
+                $table->dropIndex('companies_company_name_fulltext');
+            }
             $table->dropIndex('companies_sni_code_index');
             $table->dropIndex('companies_status_deleted_at_index');
             $table->dropIndex('companies_priority_index');
         });
+    }
+
+    private function isMysql(): bool
+    {
+        return Schema::getConnection()->getDriverName() === 'mysql';
     }
 };
