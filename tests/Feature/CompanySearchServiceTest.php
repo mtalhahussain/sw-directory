@@ -113,4 +113,25 @@ class CompanySearchServiceTest extends TestCase
         $keys = array_column($result['tiers'], 'key');
         $this->assertNotContains('same_city', $keys);
     }
+
+    public function test_broadens_to_premium_companies_nationwide(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $premiumElsewhere = Company::factory()->premium()->create([
+            'company_name' => 'Rikstäckande Måleri AB',
+            'city'         => 'Malmö',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $premiumTier = collect($result['tiers'])->firstWhere('key', 'premium');
+        $this->assertNotNull($premiumTier);
+        $this->assertTrue($premiumTier['companies']->contains('id', $premiumElsewhere->id));
+    }
 }

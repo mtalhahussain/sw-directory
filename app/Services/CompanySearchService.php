@@ -51,6 +51,27 @@ class CompanySearchService
             }
         }
 
+        if ($this->hasEnough($exact->total()) || ! $sniCode) {
+            return ['tiers' => $tiers];
+        }
+
+        $premium = Company::active()
+            ->where('sni_code', $sniCode)
+            ->where('is_premium', true)
+            ->whereNotIn('id', array_keys($seenIds))
+            ->prioritised()
+            ->limit(self::TIER_LIMIT)
+            ->get();
+
+        if ($premium->isNotEmpty()) {
+            $this->markSeen($seenIds, $premium);
+            $tiers[] = [
+                'key'       => 'premium',
+                'title'     => 'Premium-företag',
+                'companies' => $premium,
+            ];
+        }
+
         return ['tiers' => $tiers];
     }
 
