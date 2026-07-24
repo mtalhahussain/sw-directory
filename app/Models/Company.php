@@ -88,6 +88,41 @@ class Company extends Model
         return $this->hasMany(CompanyImage::class)->orderBy('sort_order');
     }
 
+    public function openingHours()
+    {
+        return $this->hasMany(CompanyOpeningHour::class)->orderBy('day_of_week');
+    }
+
+    public function socials()
+    {
+        return $this->hasMany(CompanySocial::class);
+    }
+
+    public function faqs()
+    {
+        return $this->hasMany(CompanyFaq::class)->orderBy('sort_order');
+    }
+
+    public function certifications()
+    {
+        return $this->hasMany(CompanyCertification::class)->orderBy('sort_order');
+    }
+
+    public function services()
+    {
+        return $this->hasMany(CompanyService::class)->orderBy('sort_order');
+    }
+
+    public function reviews()
+    {
+        return $this->hasMany(CompanyReview::class);
+    }
+
+    public function approvedReviews()
+    {
+        return $this->hasMany(CompanyReview::class)->where('is_approved', true);
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');
@@ -120,6 +155,18 @@ class Company extends Model
         }
 
         return $parts->implode(', ');
+    }
+
+    public function getAverageRatingAttribute(): ?float
+    {
+        $avg = $this->approvedReviews()->avg('rating');
+
+        return $avg !== null ? round((float) $avg, 1) : null;
+    }
+
+    public function getReviewsCountAttribute(): int
+    {
+        return $this->approvedReviews()->count();
     }
 
     public static function generateSlug(string $name, string $orgNumber): string
