@@ -98,7 +98,6 @@ class Company extends Model
         return $query->whereNotNull('latitude')->whereNotNull('longitude');
     }
 
-
     public function scopePrioritised($query)
     {
         return $query
