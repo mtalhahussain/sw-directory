@@ -35,13 +35,7 @@ class CompanySearchService
         }
 
         if ($city) {
-            $sameCity = Company::active()
-                ->where('sni_code', $sniCode)
-                ->where('city', $city)
-                ->whereNotIn('id', array_keys($seenIds))
-                ->prioritised()
-                ->limit(self::TIER_LIMIT)
-                ->get();
+            $sameCity = $this->broadenByColumn($sniCode, 'city', $city, $seenIds);
 
             if ($sameCity->isNotEmpty()) {
                 $this->markSeen($seenIds, $sameCity);
@@ -57,13 +51,7 @@ class CompanySearchService
             return ['tiers' => $tiers];
         }
 
-        $premium = Company::active()
-            ->where('sni_code', $sniCode)
-            ->where('is_premium', true)
-            ->whereNotIn('id', array_keys($seenIds))
-            ->prioritised()
-            ->limit(self::TIER_LIMIT)
-            ->get();
+        $premium = $this->broadenByColumn($sniCode, 'is_premium', true, $seenIds);
 
         if ($premium->isNotEmpty()) {
             $this->markSeen($seenIds, $premium);
@@ -122,16 +110,10 @@ class CompanySearchService
         }
 
         if ($city) {
-            $county = Company::where('city', $city)->whereNotNull('county')->value('county');
+            $county = Company::active()->where('city', $city)->whereNotNull('county')->orderBy('county')->value('county');
 
             if ($county) {
-                $broader = Company::active()
-                    ->where('sni_code', $sniCode)
-                    ->where('county', $county)
-                    ->whereNotIn('id', array_keys($seenIds))
-                    ->prioritised()
-                    ->limit(self::TIER_LIMIT)
-                    ->get();
+                $broader = $this->broadenByColumn($sniCode, 'county', $county, $seenIds);
 
                 if ($broader->isNotEmpty()) {
                     $this->markSeen($seenIds, $broader);
@@ -150,6 +132,17 @@ class CompanySearchService
     private function hasEnough(int $totalMatched): bool
     {
         return $totalMatched >= self::BROADEN_THRESHOLD;
+    }
+
+    private function broadenByColumn(string $sniCode, string $column, mixed $value, array $seenIds): \Illuminate\Support\Collection
+    {
+        return Company::active()
+            ->where('sni_code', $sniCode)
+            ->where($column, $value)
+            ->whereNotIn('id', array_keys($seenIds))
+            ->prioritised()
+            ->limit(self::TIER_LIMIT)
+            ->get();
     }
 
     private function cityCentroid(string $city): ?array
