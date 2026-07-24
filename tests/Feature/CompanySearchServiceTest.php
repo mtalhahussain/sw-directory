@@ -216,4 +216,74 @@ class CompanySearchServiceTest extends TestCase
         $this->assertNotNull($countyTier);
         $this->assertTrue($countyTier['companies']->contains('id', $sameCounty->id));
     }
+
+    public function test_plain_name_search_without_industry_skips_all_broadening_tiers(): void
+    {
+        Company::factory()->create(['company_name' => 'Unikt Företagsnamn AB']);
+
+        $result = $this->service->search('Unikt Företagsnamn', null, null);
+
+        $this->assertCount(1, $result['tiers']);
+        $this->assertEquals('exact', $result['tiers'][0]['key']);
+    }
+
+    public function test_search_without_city_skips_same_city_and_nearby_tiers(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', null, '43341');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertNotContains('same_city', $keys);
+        $this->assertNotContains('nearby', $keys);
+    }
+
+    public function test_ungeocoded_company_is_excluded_from_nearby_tier_without_error(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6099,
+            'longitude'    => 16.5448,
+        ]);
+
+        // Same industry, different city, but never geocoded
+        Company::factory()->create([
+            'company_name' => 'Okänd Placering Måleri AB',
+            'city'         => 'Enköping',
+            'sni_code'     => '43341',
+            'latitude'     => null,
+            'longitude'    => null,
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        // Should not throw, and the ungeocoded company should not appear in "nearby"
+        $nearbyTier = collect($result['tiers'])->firstWhere('key', 'nearby');
+        if ($nearbyTier) {
+            $this->assertFalse($nearbyTier['companies']->contains('company_name', 'Okänd Placering Måleri AB'));
+        } else {
+            $this->assertTrue(true); // no nearby tier at all is also correct here
+        }
+    }
+
+    public function test_searched_city_with_no_geocoded_companies_skips_nearby_tier(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+            'latitude'     => null,
+            'longitude'    => null,
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertNotContains('nearby', $keys);
+    }
 }
