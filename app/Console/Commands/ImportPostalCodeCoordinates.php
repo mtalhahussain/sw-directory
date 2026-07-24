@@ -11,6 +11,11 @@ class ImportPostalCodeCoordinates extends Command
 
     protected $description = 'Import Swedish postal code centroid coordinates from a GeoNames-format file';
 
+    private const MIN_LAT = 54.0;
+    private const MAX_LAT = 70.0;
+    private const MIN_LNG = 9.0;
+    private const MAX_LNG = 25.0;
+
     public function handle(): int
     {
         $path = $this->argument('path');
@@ -23,6 +28,11 @@ class ImportPostalCodeCoordinates extends Command
         $grouped = [];
         $handle  = fopen($path, 'r');
 
+        if ($handle === false) {
+            $this->error("Unable to open file: {$path}");
+            return self::FAILURE;
+        }
+
         while (($line = fgets($handle)) !== false) {
             $cols = explode("\t", rtrim($line, "\n"));
             if (count($cols) < 11) {
@@ -34,6 +44,10 @@ class ImportPostalCodeCoordinates extends Command
             $lng        = (float) $cols[10];
 
             if ($postalCode === '' || $lat === 0.0 || $lng === 0.0) {
+                continue;
+            }
+
+            if ($lat < self::MIN_LAT || $lat > self::MAX_LAT || $lng < self::MIN_LNG || $lng > self::MAX_LNG) {
                 continue;
             }
 
