@@ -51,10 +51,6 @@ class CompanySearchService
             }
         }
 
-        if ($this->hasEnough($exact->total()) || ! $sniCode) {
-            return ['tiers' => $tiers];
-        }
-
         $premium = Company::active()
             ->where('sni_code', $sniCode)
             ->where('is_premium', true)
