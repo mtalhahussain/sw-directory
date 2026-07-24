@@ -38,6 +38,9 @@ class Company extends Model
         'county',
         'phone',
         'website_url',
+        'email',
+        'latitude',
+        'longitude',
 
         // Industry
         'industry_classification',
@@ -61,6 +64,8 @@ class Company extends Model
         'premium_badge'     => 'boolean',
         'is_highlighted'    => 'boolean',
         'priority_order'    => 'integer',
+        'latitude'          => 'decimal:7',
+        'longitude'         => 'decimal:7',
     ];
 
     public function getRouteKeyName(): string
@@ -88,7 +93,12 @@ class Company extends Model
         return $query->where('status', 'active');
     }
 
-   
+    public function scopeGeocoded($query)
+    {
+        return $query->whereNotNull('latitude')->whereNotNull('longitude');
+    }
+
+
     public function scopePrioritised($query)
     {
         return $query
