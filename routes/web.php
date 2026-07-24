@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
 use App\Http\Controllers\Admin\PageController as AdminPageController;
 use App\Http\Controllers\Admin\CompanyImportController;
 use App\Http\Controllers\Admin\CompanyFinancialController;
+use App\Http\Controllers\Admin\CompanyFaqController;
 use App\Http\Controllers\Admin\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -72,6 +73,13 @@ Route::prefix('admin')
         Route::get('/companies/{company}/financials/{financial}/edit',       [CompanyFinancialController::class, 'edit'])->name('companies.financials.edit');
         Route::put('/companies/{company}/financials/{financial}',            [CompanyFinancialController::class, 'update'])->name('companies.financials.update');
         Route::delete('/companies/{company}/financials/{financial}',         [CompanyFinancialController::class, 'destroy'])->name('companies.financials.destroy');
+
+        // Company FAQs (nested under companies)
+        Route::get('/companies/{company}/faqs/create',        [CompanyFaqController::class, 'create'])->name('companies.faqs.create');
+        Route::post('/companies/{company}/faqs',               [CompanyFaqController::class, 'store'])->name('companies.faqs.store');
+        Route::get('/companies/{company}/faqs/{faq}/edit',     [CompanyFaqController::class, 'edit'])->name('companies.faqs.edit');
+        Route::put('/companies/{company}/faqs/{faq}',          [CompanyFaqController::class, 'update'])->name('companies.faqs.update');
+        Route::delete('/companies/{company}/faqs/{faq}',       [CompanyFaqController::class, 'destroy'])->name('companies.faqs.destroy');
 
         // Pages – resource
         Route::resource('pages', AdminPageController::class)

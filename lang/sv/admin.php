@@ -272,4 +272,20 @@ return [
     'change_logo'               => 'Byt logotyp',
     'logo_alt'                  => 'Logotyp',
     'confirm_delete_image'      => 'Ta bort bilden?',
+
+    // FAQ CRUD
+    'faq_created'        => 'FAQ tillagd.',
+    'faq_updated'        => 'FAQ uppdaterad.',
+    'faq_deleted'        => 'FAQ borttagen.',
+    'faq_add_title'      => 'Lägg till FAQ',
+    'faq_add_heading'    => 'Lägg till FAQ',
+    'faq_edit_title'     => 'Redigera FAQ',
+    'faq_edit_heading'   => 'Redigera FAQ',
+    'faq_question'       => 'Fråga',
+    'faq_answer'         => 'Svar',
+    'faq_sort_order'     => 'Sorteringsordning',
+    'faq_confirm_delete' => 'Ta bort denna FAQ?',
+    'section_faqs'       => 'FAQ',
+    'faq_add_btn'        => 'Lägg till FAQ',
+    'faq_empty'          => 'Inga FAQ ännu.',
 ];

@@ -270,4 +270,20 @@ return [
     'change_logo'               => 'Change logo',
     'logo_alt'                  => 'Logo',
     'confirm_delete_image'      => 'Delete this image?',
+
+    // FAQ CRUD
+    'faq_created'        => 'FAQ added.',
+    'faq_updated'        => 'FAQ updated.',
+    'faq_deleted'        => 'FAQ deleted.',
+    'faq_add_title'      => 'Add FAQ',
+    'faq_add_heading'    => 'Add FAQ',
+    'faq_edit_title'     => 'Edit FAQ',
+    'faq_edit_heading'   => 'Edit FAQ',
+    'faq_question'       => 'Question',
+    'faq_answer'         => 'Answer',
+    'faq_sort_order'     => 'Sort order',
+    'faq_confirm_delete' => 'Delete this FAQ?',
+    'section_faqs'       => 'FAQ',
+    'faq_add_btn'        => 'Add FAQ',
+    'faq_empty'          => 'No FAQs yet.',
 ];
