@@ -31,7 +31,7 @@ class CompanyController extends Controller
         $tiers = [];
 
         if ($isSearching) {
-            if ($county !== null && $city === null && $industry === null) {
+            if ($county !== null && $city === null && $industry === null && $search === '') {
                 // Plain "browse by county" pill click — no smart search involved.
                 $query = Company::active()->where('county', $county);
 
