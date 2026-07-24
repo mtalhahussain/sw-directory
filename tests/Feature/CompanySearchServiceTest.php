@@ -1,0 +1,62 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Company;
+use App\Services\CompanySearchService;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CompanySearchServiceTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private CompanySearchService $service;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->service = new CompanySearchService();
+    }
+
+    public function test_exact_tier_matches_by_name_city_and_industry(): void
+    {
+        $match = Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Uppsala',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $this->assertCount(1, $result['tiers'][0]['companies']);
+        $this->assertEquals($match->id, $result['tiers'][0]['companies']->first()->id);
+        $this->assertEquals('exact', $result['tiers'][0]['key']);
+    }
+
+    public function test_org_number_search_still_works(): void
+    {
+        $company = Company::factory()->create(['organization_number' => '5567891234']);
+
+        $result = $this->service->search('5567891234', null, null);
+
+        $this->assertCount(1, $result['tiers'][0]['companies']);
+        $this->assertEquals($company->id, $result['tiers'][0]['companies']->first()->id);
+    }
+
+    public function test_short_word_names_fall_back_to_like_match(): void
+    {
+        $company = Company::factory()->create(['company_name' => 'S.B Kungsbacka AB']);
+
+        $result = $this->service->search('S.B Kungsbacka', null, null);
+
+        $this->assertCount(1, $result['tiers'][0]['companies']);
+        $this->assertEquals($company->id, $result['tiers'][0]['companies']->first()->id);
+    }
+}
