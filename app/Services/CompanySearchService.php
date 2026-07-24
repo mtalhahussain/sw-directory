@@ -28,7 +28,7 @@ class CompanySearchService
             'companies' => $exact,
         ];
 
-        if ($this->hasEnough($seenIds) || ! $sniCode) {
+        if ($this->hasEnough($exact->total()) || ! $sniCode) {
             return ['tiers' => $tiers];
         }
 
@@ -54,9 +54,9 @@ class CompanySearchService
         return ['tiers' => $tiers];
     }
 
-    private function hasEnough(array $seenIds): bool
+    private function hasEnough(int $totalMatched): bool
     {
-        return count($seenIds) >= self::BROADEN_THRESHOLD;
+        return $totalMatched >= self::BROADEN_THRESHOLD;
     }
 
     private function baseQuery(string $term, ?string $city, ?string $sniCode): Builder

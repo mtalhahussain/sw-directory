@@ -96,4 +96,21 @@ class CompanySearchServiceTest extends TestCase
         $keys = array_column($result['tiers'], 'key');
         $this->assertNotContains('same_city', $keys);
     }
+
+    public function test_does_not_broaden_on_later_page_when_total_exact_matches_meet_threshold(): void
+    {
+        Company::factory()->count(25)->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341', page: 2);
+
+        $this->assertCount(5, $result['tiers'][0]['companies']->items());
+        $this->assertEquals(25, $result['tiers'][0]['companies']->total());
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertNotContains('same_city', $keys);
+    }
 }
