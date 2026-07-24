@@ -319,4 +319,20 @@ return [
     'section_services'       => 'Services',
     'service_add_btn'        => 'Add Service',
     'service_empty'          => 'No services yet.',
+
+    // Opening Hours
+    'hours_updated'      => 'Opening hours updated.',
+    'hours_edit_title'   => 'Opening Hours',
+    'hours_edit_heading' => 'Opening Hours',
+    'hours_day_0'        => 'Monday',
+    'hours_day_1'        => 'Tuesday',
+    'hours_day_2'        => 'Wednesday',
+    'hours_day_3'        => 'Thursday',
+    'hours_day_4'        => 'Friday',
+    'hours_day_5'        => 'Saturday',
+    'hours_day_6'        => 'Sunday',
+    'hours_closed'       => 'Closed',
+    'hours_open_time'    => 'Opens',
+    'hours_close_time'   => 'Closes',
+    'section_hours'      => 'Opening Hours',
 ];

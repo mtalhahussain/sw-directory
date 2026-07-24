@@ -321,4 +321,20 @@ return [
     'section_services'       => 'Tjänster',
     'service_add_btn'        => 'Lägg till tjänst',
     'service_empty'          => 'Inga tjänster ännu.',
+
+    // Opening Hours
+    'hours_updated'      => 'Öppettider uppdaterade.',
+    'hours_edit_title'   => 'Öppettider',
+    'hours_edit_heading' => 'Öppettider',
+    'hours_day_0'        => 'Måndag',
+    'hours_day_1'        => 'Tisdag',
+    'hours_day_2'        => 'Onsdag',
+    'hours_day_3'        => 'Torsdag',
+    'hours_day_4'        => 'Fredag',
+    'hours_day_5'        => 'Lördag',
+    'hours_day_6'        => 'Söndag',
+    'hours_closed'       => 'Stängt',
+    'hours_open_time'    => 'Öppnar',
+    'hours_close_time'   => 'Stänger',
+    'section_hours'      => 'Öppettider',
 ];
