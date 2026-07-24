@@ -87,69 +87,86 @@
     </form>
 
     @if($isSearching)
-    {{-- ── SEARCH RESULTS ─────────────────────────────────────────────── --}}
+    {{-- ── SEARCH RESULTS (tiered) ───────────────────────────────────── --}}
 
-    <p class="text-muted small mb-3">
-        {{ __('companies.showing_results', ['first' => $companies->firstItem(), 'last' => $companies->lastItem(), 'total' => number_format($companies->total(), 0, ',', ' ')]) }}
-    </p>
+    @php $anyResults = false; @endphp
 
-    <div class="row g-3">
-        @forelse($companies as $company)
-        <div class="col-md-6 col-lg-4">
-            <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
-                <div class="card h-100 shadow-sm border-0 @if($company->is_highlighted) border-start border-4 border-primary @endif">
-                    <div class="card-body">
-                        <div class="d-flex align-items-start gap-2">
-                            @if($company->logo_path)
-                            <img src="{{ asset('storage/' . $company->logo_path) }}"
-                                 alt="{{ $company->company_name }}"
-                                 class="rounded" style="width:48px;height:48px;object-fit:contain;">
-                            @else
-                            <div class="rounded bg-light d-flex align-items-center justify-content-center"
-                                 style="width:48px;height:48px;flex-shrink:0;">
-                                <i class="bi bi-building text-muted fs-5"></i>
-                            </div>
-                            @endif
-                            <div class="overflow-hidden">
-                                <h6 class="mb-0 text-dark fw-semibold text-truncate">{{ $company->company_name }}</h6>
-                                <small class="text-muted">{{ $company->organization_number }}</small>
-                                <div class="mt-1">
-                                    @if($company->premium_badge)
-                                    <span class="badge badge-premium me-1"><i class="bi bi-star-fill me-1"></i>{{ __('companies.badge_premium') }}</span>
-                                    @endif
-                                    @if($company->is_highlighted)
-                                    <span class="badge badge-highlighted"><i class="bi bi-lightning me-1"></i>{{ __('companies.badge_highlighted') }}</span>
-                                    @endif
+    @foreach($tiers as $tier)
+        @continue($tier['companies']->isEmpty())
+        @php $anyResults = true; @endphp
+
+        <h5 class="fw-semibold mb-3">{{ $tier['title'] }}</h5>
+
+        @if($tier['key'] === 'exact')
+        <p class="text-muted small mb-3">
+            {{ __('companies.showing_results', ['first' => $tier['companies']->firstItem(), 'last' => $tier['companies']->lastItem(), 'total' => number_format($tier['companies']->total(), 0, ',', ' ')]) }}
+        </p>
+        @endif
+
+        <div class="row g-3 mb-5">
+            @foreach($tier['companies'] as $company)
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
+                    <div class="card h-100 shadow-sm border-0 @if($company->is_highlighted) border-start border-4 border-primary @endif">
+                        <div class="card-body">
+                            <div class="d-flex align-items-start gap-2">
+                                @if($company->logo_path)
+                                <img src="{{ asset('storage/' . $company->logo_path) }}"
+                                     alt="{{ $company->company_name }}"
+                                     class="rounded" style="width:48px;height:48px;object-fit:contain;">
+                                @else
+                                <div class="rounded bg-light d-flex align-items-center justify-content-center"
+                                     style="width:48px;height:48px;flex-shrink:0;">
+                                    <i class="bi bi-building text-muted fs-5"></i>
+                                </div>
+                                @endif
+                                <div class="overflow-hidden">
+                                    <h6 class="mb-0 text-dark fw-semibold text-truncate">{{ $company->company_name }}</h6>
+                                    <small class="text-muted">{{ $company->organization_number }}</small>
+                                    <div class="mt-1">
+                                        @if($company->premium_badge)
+                                        <span class="badge badge-premium me-1"><i class="bi bi-star-fill me-1"></i>{{ __('companies.badge_premium') }}</span>
+                                        @endif
+                                        @if($company->is_highlighted)
+                                        <span class="badge badge-highlighted"><i class="bi bi-lightning me-1"></i>{{ __('companies.badge_highlighted') }}</span>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <hr class="my-2">
-                        <div class="small text-muted">
-                            @if($company->city)
-                            <i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif<br>
-                            @elseif($company->registered_address)
-                            <i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}<br>
-                            @endif
-                            @if($company->industry_description)
-                            <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 50) }}
-                            @endif
+                            <hr class="my-2">
+                            <div class="small text-muted">
+                                @if($company->city)
+                                <i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif<br>
+                                @elseif($company->registered_address)
+                                <i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}<br>
+                                @endif
+                                @if($company->industry_description)
+                                <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 50) }}
+                                @endif
+                            </div>
                         </div>
                     </div>
-                </div>
-            </a>
+                </a>
+            </div>
+            @endforeach
         </div>
-        @empty
+    @endforeach
+
+    @unless($anyResults)
+    <div class="row g-3">
         <div class="col-12">
             <div class="alert alert-info">
                 <i class="bi bi-info-circle me-2"></i>{{ __('companies.no_results') }}
             </div>
         </div>
-        @endforelse
     </div>
+    @endunless
 
+    @if(count($tiers) && $tiers[0]['companies'] instanceof \Illuminate\Contracts\Pagination\Paginator)
     <div class="mt-4 d-flex justify-content-center">
-        {{ $companies->links('pagination::bootstrap-5') }}
+        {{ $tiers[0]['companies']->links('pagination::bootstrap-5') }}
     </div>
+    @endif
 
     @else
     {{-- ── LANDING CONTENT (no search active) ────────────────────────── --}}

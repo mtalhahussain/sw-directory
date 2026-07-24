@@ -3,18 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Services\CompanySearchService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
 class CompanyController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, CompanySearchService $searchService)
     {
         $search   = trim($request->input('q', ''));
         $county   = $request->input('county');
         $industry = $request->input('industry');
+        $city     = $request->input('city');
 
-        $isSearching = $search !== '' || $county !== null || $industry !== null;
+        $isSearching = $search !== '' || $county !== null || $industry !== null || $city !== null;
 
         // Cache dropdown data — scans 575K rows, changes only on import
         $counties = Cache::remember('companies:counties', 3600, fn() =>
@@ -26,53 +28,29 @@ class CompanyController extends Controller
                    ->pluck('industry_classification', 'sni_code')->filter()
         );
 
-        $companies = null;
+        $tiers = [];
 
         if ($isSearching) {
-            $query = Company::active();
+            if ($county !== null && $city === null && $industry === null) {
+                // Plain "browse by county" pill click — no smart search involved.
+                $query = Company::active()->where('county', $county);
 
-            if ($search !== '') {
-                $query->where(function ($q) use ($search) {
-                    // Detect org-number pattern: only digits, dashes, spaces
-                    if (preg_match('/^[\d\s\-]{5,15}$/', $search)) {
-                        // Exact / prefix lookup — uses the organization_number B-tree index
-                        $plain = preg_replace('/[\s\-]/', '', $search);
-                        $q->where('organization_number', 'like', $search . '%')
-                          ->orWhere('organization_number', 'like', $plain . '%');
-                    } else {
-                        $words = preg_split('/\s+/', $search);
-                        // MySQL FULLTEXT ignores tokens shorter than innodb_ft_min_token_size (default 3).
-                        // Names like "S.B Kungsbacka AB" have short tokens (S, B, AB) that never get
-                        // indexed, causing zero results. Fall back to LIKE when any word is ≤ 2 chars.
-                        $hasShortWord = collect($words)->contains(fn($w) => mb_strlen($w) <= 2);
+                $companies = $query->prioritised()->paginate(20)->withQueryString();
 
-                        if ($hasShortWord) {
-                            $q->where('company_name', 'like', '%' . $search . '%');
-                        } else {
-                            // Build a safe FULLTEXT boolean-mode query: "+word1* +word2* ..."
-                            $safeTerm = implode(' ', array_map(
-                                fn($w) => '+' . preg_replace('/[+\-><()*~"@]+/', '', $w) . '*',
-                                array_filter($words)
-                            ));
-                            // FULLTEXT on company_name only — OR conditions kill the index
-                            $q->whereRaw('MATCH(company_name) AGAINST(? IN BOOLEAN MODE)', [$safeTerm]);
-                        }
-                    }
-                });
+                $tiers = [[
+                    'key'       => 'exact',
+                    'title'     => "Företag i {$county}",
+                    'companies' => $companies,
+                ]];
+            } else {
+                $result = $searchService->search($search, $city, $industry, (int) $request->input('page', 1));
+                $tiers  = $result['tiers'];
+
+                $tiers[0]['companies']->withQueryString();
             }
-
-            if ($county) {
-                $query->where('county', $county);
-            }
-
-            if ($industry) {
-                $query->where('sni_code', $industry);
-            }
-
-            $companies = $query->prioritised()->paginate(20)->withQueryString();
         }
 
-        return view('companies.index', compact('companies', 'counties', 'industries', 'isSearching'));
+        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching'));
     }
 
     // ── Live search suggestions ────────────────────────────────────────────
