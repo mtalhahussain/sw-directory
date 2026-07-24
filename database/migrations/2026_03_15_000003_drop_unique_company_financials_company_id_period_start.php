@@ -19,7 +19,7 @@ return new class extends Migration
     {
         // MySQL requires the FK to be dropped before its backing index can be changed.
         Schema::table('company_financials', function (Blueprint $table) {
-            $table->dropForeign('company_financials_company_id_foreign');
+            $table->dropForeign(['company_id']);
             $table->dropUnique('company_financials_company_id_period_start_unique');
             // Plain composite index satisfies the FK requirement
             $table->index(['company_id', 'period_start'], 'company_financials_company_id_period_start_index');
@@ -37,7 +37,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('company_financials', function (Blueprint $table) {
-            $table->dropForeign('company_financials_company_id_foreign');
+            $table->dropForeign(['company_id']);
             $table->dropIndex('company_financials_company_id_period_start_index');
             $table->unique(['company_id', 'period_start'], 'company_financials_company_id_period_start_unique');
             $table->foreign('company_id', 'company_financials_company_id_foreign')
