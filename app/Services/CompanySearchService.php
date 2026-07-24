@@ -117,6 +117,33 @@ class CompanySearchService
             }
         }
 
+        if ($this->hasEnough(count($seenIds))) {
+            return ['tiers' => $tiers];
+        }
+
+        if ($city) {
+            $county = Company::where('city', $city)->whereNotNull('county')->value('county');
+
+            if ($county) {
+                $broader = Company::active()
+                    ->where('sni_code', $sniCode)
+                    ->where('county', $county)
+                    ->whereNotIn('id', array_keys($seenIds))
+                    ->prioritised()
+                    ->limit(self::TIER_LIMIT)
+                    ->get();
+
+                if ($broader->isNotEmpty()) {
+                    $this->markSeen($seenIds, $broader);
+                    $tiers[] = [
+                        'key'       => 'county',
+                        'title'     => "Företag i {$county}",
+                        'companies' => $broader,
+                    ];
+                }
+            }
+        }
+
         return ['tiers' => $tiers];
     }
 

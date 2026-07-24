@@ -193,4 +193,27 @@ class CompanySearchServiceTest extends TestCase
         $this->assertTrue($nearbyTier['companies']->contains('id', $nearby->id));
         $this->assertFalse($nearbyTier['companies']->contains('id', $farAway->id));
     }
+
+    public function test_broadens_to_same_county_as_last_resort(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+        ]);
+
+        $sameCounty = Company::factory()->create([
+            'company_name' => 'Sala Måleri AB',
+            'city'         => 'Sala',
+            'county'       => 'Västmanlands län',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $countyTier = collect($result['tiers'])->firstWhere('key', 'county');
+        $this->assertNotNull($countyTier);
+        $this->assertTrue($countyTier['companies']->contains('id', $sameCounty->id));
+    }
 }
