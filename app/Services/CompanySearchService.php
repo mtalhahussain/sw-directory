@@ -9,6 +9,7 @@ class CompanySearchService
 {
     private const BROADEN_THRESHOLD = 10;
     private const TIER_LIMIT = 12;
+    private const NEARBY_RADIUS_KM = 25;
 
     public function search(string $term = '', ?string $city = null, ?string $sniCode = null, int $page = 1): array
     {
@@ -68,12 +69,83 @@ class CompanySearchService
             ];
         }
 
+        if ($city) {
+            $centroid = $this->cityCentroid($city);
+
+            if ($centroid) {
+                [$latMin, $latMax, $lngMin, $lngMax] = $this->boundingBox(
+                    $centroid['lat'],
+                    $centroid['lng'],
+                    self::NEARBY_RADIUS_KM
+                );
+
+                $nearby = Company::active()
+                    ->where('sni_code', $sniCode)
+                    ->where('city', '!=', $city)
+                    ->whereNotIn('id', array_keys($seenIds))
+                    ->whereBetween('latitude', [$latMin, $latMax])
+                    ->whereBetween('longitude', [$lngMin, $lngMax])
+                    ->prioritised()
+                    ->get()
+                    ->filter(fn ($c) => $this->distanceKm(
+                        $centroid['lat'],
+                        $centroid['lng'],
+                        (float) $c->latitude,
+                        (float) $c->longitude
+                    ) <= self::NEARBY_RADIUS_KM)
+                    ->take(self::TIER_LIMIT)
+                    ->values();
+
+                if ($nearby->isNotEmpty()) {
+                    $this->markSeen($seenIds, $nearby);
+                    $tiers[] = [
+                        'key'       => 'nearby',
+                        'title'     => 'Företag i närheten',
+                        'companies' => $nearby,
+                    ];
+                }
+            }
+        }
+
         return ['tiers' => $tiers];
     }
 
     private function hasEnough(int $totalMatched): bool
     {
         return $totalMatched >= self::BROADEN_THRESHOLD;
+    }
+
+    private function cityCentroid(string $city): ?array
+    {
+        $row = Company::where('city', $city)->geocoded()
+            ->selectRaw('AVG(latitude) as lat, AVG(longitude) as lng')
+            ->first();
+
+        if (! $row || $row->lat === null) {
+            return null;
+        }
+
+        return ['lat' => (float) $row->lat, 'lng' => (float) $row->lng];
+    }
+
+    private function boundingBox(float $lat, float $lng, float $radiusKm): array
+    {
+        $latDelta = $radiusKm / 111.0;
+        $lngDelta = $radiusKm / (111.0 * max(cos(deg2rad($lat)), 0.000001));
+
+        return [$lat - $latDelta, $lat + $latDelta, $lng - $lngDelta, $lng + $lngDelta];
+    }
+
+    private function distanceKm(float $lat1, float $lng1, float $lat2, float $lng2): float
+    {
+        $earthRadiusKm = 6371;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLng = deg2rad($lng2 - $lng1);
+
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
+        return $earthRadiusKm * (2 * atan2(sqrt($a), sqrt(1 - $a)));
     }
 
     private function baseQuery(string $term, ?string $city, ?string $sniCode): Builder

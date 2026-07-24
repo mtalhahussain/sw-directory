@@ -134,4 +134,41 @@ class CompanySearchServiceTest extends TestCase
         $this->assertNotNull($premiumTier);
         $this->assertTrue($premiumTier['companies']->contains('id', $premiumElsewhere->id));
     }
+
+    public function test_broadens_to_nearby_cities_within_25km(): void
+    {
+        // Västerås centroid ~ (59.6099, 16.5448)
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6099,
+            'longitude'    => 16.5448,
+        ]);
+
+        // Hallstahammar is ~15km from Västerås — should appear
+        $nearby = Company::factory()->create([
+            'company_name' => 'Hallsta Måleri AB',
+            'city'         => 'Hallstahammar',
+            'sni_code'     => '43341',
+            'latitude'     => 59.6167,
+            'longitude'    => 16.2167,
+        ]);
+
+        // Stockholm is ~100km from Västerås — should NOT appear
+        $farAway = Company::factory()->create([
+            'company_name' => 'Stockholms Måleri AB',
+            'city'         => 'Stockholm',
+            'sni_code'     => '43341',
+            'latitude'     => 59.3293,
+            'longitude'    => 18.0686,
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $nearbyTier = collect($result['tiers'])->firstWhere('key', 'nearby');
+        $this->assertNotNull($nearbyTier);
+        $this->assertTrue($nearbyTier['companies']->contains('id', $nearby->id));
+        $this->assertFalse($nearbyTier['companies']->contains('id', $farAway->id));
+    }
 }
