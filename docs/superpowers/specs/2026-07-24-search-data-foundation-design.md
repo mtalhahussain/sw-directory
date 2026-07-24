@@ -43,9 +43,10 @@ against `postal_code_coordinates` and fills `latitude`/`longitude`. Companies wh
 postal code isn't in the lookup table are left with `null` coordinates (handled as
 an edge case below, not an error).
 
-`App\Imports\CompanyRowMapper` gets the same lookup added so future imports are
-geocoded automatically, keeping the backfill a one-time job rather than a recurring
-maintenance task.
+`companies:geocode` is idempotent (only fills rows where `latitude` is still
+`null`), so rather than hooking the lookup into `App\Imports\CompanyRowMapper`
+itself, it is scheduled to run daily (`routes/console.php`). Future imports get
+geocoded automatically within a day without touching the import pipeline.
 
 No per-row geocoding API calls — this keeps the approach free and safe to run
 against the full dataset regardless of size.
