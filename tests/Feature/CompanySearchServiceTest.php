@@ -59,4 +59,41 @@ class CompanySearchServiceTest extends TestCase
         $this->assertCount(1, $result['tiers'][0]['companies']);
         $this->assertEquals($company->id, $result['tiers'][0]['companies']->first()->id);
     }
+
+    public function test_broadens_to_same_industry_and_city_when_exact_tier_is_thin(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $sameCityDifferentName = Company::factory()->create([
+            'company_name' => 'Västerås Måleri & Tapetsering AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertContains('same_city', $keys);
+
+        $sameCityTier = collect($result['tiers'])->firstWhere('key', 'same_city');
+        $this->assertTrue($sameCityTier['companies']->contains('id', $sameCityDifferentName->id));
+    }
+
+    public function test_does_not_broaden_when_exact_tier_already_meets_threshold(): void
+    {
+        Company::factory()->count(10)->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertNotContains('same_city', $keys);
+    }
 }

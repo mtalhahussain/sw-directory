@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 class CompanySearchService
 {
     private const BROADEN_THRESHOLD = 10;
+    private const TIER_LIMIT = 12;
 
     public function search(string $term = '', ?string $city = null, ?string $sniCode = null, int $page = 1): array
     {
-        $term = trim($term);
+        $term    = trim($term);
         $seenIds = [];
         $tiers   = [];
 
@@ -27,7 +28,35 @@ class CompanySearchService
             'companies' => $exact,
         ];
 
+        if ($this->hasEnough($seenIds) || ! $sniCode) {
+            return ['tiers' => $tiers];
+        }
+
+        if ($city) {
+            $sameCity = Company::active()
+                ->where('sni_code', $sniCode)
+                ->where('city', $city)
+                ->whereNotIn('id', array_keys($seenIds))
+                ->prioritised()
+                ->limit(self::TIER_LIMIT)
+                ->get();
+
+            if ($sameCity->isNotEmpty()) {
+                $this->markSeen($seenIds, $sameCity);
+                $tiers[] = [
+                    'key'       => 'same_city',
+                    'title'     => "Fler företag i {$city}",
+                    'companies' => $sameCity,
+                ];
+            }
+        }
+
         return ['tiers' => $tiers];
+    }
+
+    private function hasEnough(array $seenIds): bool
+    {
+        return count($seenIds) >= self::BROADEN_THRESHOLD;
     }
 
     private function baseQuery(string $term, ?string $city, ?string $sniCode): Builder
