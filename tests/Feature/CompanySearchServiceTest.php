@@ -364,4 +364,23 @@ class CompanySearchServiceTest extends TestCase
         $keys = array_column($result['tiers'], 'key');
         $this->assertNotContains('nearby', $keys);
     }
+
+    public function test_county_parameter_scopes_results_to_that_county(): void
+    {
+        $inCounty = Company::factory()->create([
+            'company_name' => 'Alpha Bygg AB',
+            'county'       => 'Stockholms län',
+        ]);
+
+        $outsideCounty = Company::factory()->create([
+            'company_name' => 'Alpha Bygg Norr AB',
+            'county'       => 'Norrbottens län',
+        ]);
+
+        $result = $this->service->search('Alpha', null, null, 1, 'Stockholms län');
+
+        $ids = $result['tiers'][0]['companies']->pluck('id');
+        $this->assertTrue($ids->contains($inCounty->id));
+        $this->assertFalse($ids->contains($outsideCounty->id));
+    }
 }

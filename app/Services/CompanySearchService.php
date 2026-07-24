@@ -12,13 +12,13 @@ class CompanySearchService
     private const TIER_LIMIT = 12;
     private const NEARBY_RADIUS_KM = 25;
 
-    public function search(string $term = '', ?string $city = null, ?string $sniCode = null, int $page = 1): array
+    public function search(string $term = '', ?string $city = null, ?string $sniCode = null, int $page = 1, ?string $county = null): array
     {
         $term    = trim($term);
         $seenIds = [];
         $tiers   = [];
 
-        $exact = $this->baseQuery($term, $city, $sniCode)
+        $exact = $this->baseQuery($term, $city, $sniCode, $county)
             ->prioritised()
             ->paginate(20, ['*'], 'page', $page);
 
@@ -35,7 +35,7 @@ class CompanySearchService
         }
 
         if ($city) {
-            $sameCity = $this->broadenByColumn($sniCode, 'city', $city, $seenIds);
+            $sameCity = $this->broadenByColumn($sniCode, 'city', $city, $seenIds, $county);
 
             if ($sameCity->isNotEmpty()) {
                 $this->markSeen($seenIds, $sameCity);
@@ -51,7 +51,7 @@ class CompanySearchService
             return ['tiers' => $tiers];
         }
 
-        $premium = $this->broadenByColumn($sniCode, 'is_premium', true, $seenIds);
+        $premium = $this->broadenByColumn($sniCode, 'is_premium', true, $seenIds, $county);
 
         if ($premium->isNotEmpty()) {
             $this->markSeen($seenIds, $premium);
@@ -76,12 +76,18 @@ class CompanySearchService
                     self::NEARBY_RADIUS_KM
                 );
 
-                $nearby = Company::active()
+                $nearbyQuery = Company::active()
                     ->where('sni_code', $sniCode)
                     ->where('city', '!=', $city)
                     ->whereNotIn('id', array_keys($seenIds))
                     ->whereBetween('latitude', [$latMin, $latMax])
-                    ->whereBetween('longitude', [$lngMin, $lngMax])
+                    ->whereBetween('longitude', [$lngMin, $lngMax]);
+
+                if ($county) {
+                    $nearbyQuery->where('county', $county);
+                }
+
+                $nearby = $nearbyQuery
                     ->prioritised()
                     ->limit(500)
                     ->get()
@@ -109,17 +115,17 @@ class CompanySearchService
             return ['tiers' => $tiers];
         }
 
-        if ($city) {
-            $county = Company::active()->where('city', $city)->whereNotNull('county')->orderBy('county')->value('county');
+        if ($city && ! $county) {
+            $broaderCounty = Company::active()->where('city', $city)->whereNotNull('county')->orderBy('county')->value('county');
 
-            if ($county) {
-                $broader = $this->broadenByColumn($sniCode, 'county', $county, $seenIds);
+            if ($broaderCounty) {
+                $broader = $this->broadenByColumn($sniCode, 'county', $broaderCounty, $seenIds);
 
                 if ($broader->isNotEmpty()) {
                     $this->markSeen($seenIds, $broader);
                     $tiers[] = [
                         'key'       => 'county',
-                        'title'     => "Företag i {$county}",
+                        'title'     => "Företag i {$broaderCounty}",
                         'companies' => $broader,
                     ];
                 }
@@ -134,12 +140,18 @@ class CompanySearchService
         return $totalMatched >= self::BROADEN_THRESHOLD;
     }
 
-    private function broadenByColumn(string $sniCode, string $column, mixed $value, array $seenIds): \Illuminate\Support\Collection
+    private function broadenByColumn(string $sniCode, string $column, mixed $value, array $seenIds, ?string $county = null): \Illuminate\Support\Collection
     {
-        return Company::active()
+        $query = Company::active()
             ->where('sni_code', $sniCode)
             ->where($column, $value)
-            ->whereNotIn('id', array_keys($seenIds))
+            ->whereNotIn('id', array_keys($seenIds));
+
+        if ($county) {
+            $query->where('county', $county);
+        }
+
+        return $query
             ->prioritised()
             ->limit(self::TIER_LIMIT)
             ->get();
@@ -180,7 +192,7 @@ class CompanySearchService
         return $earthRadiusKm * (2 * atan2(sqrt($a), sqrt(1 - $a)));
     }
 
-    private function baseQuery(string $term, ?string $city, ?string $sniCode): Builder
+    private function baseQuery(string $term, ?string $city, ?string $sniCode, ?string $county = null): Builder
     {
         $query = Company::active();
 
@@ -202,6 +214,10 @@ class CompanySearchService
 
         if ($sniCode) {
             $query->where('sni_code', $sniCode);
+        }
+
+        if ($county) {
+            $query->where('county', $county);
         }
 
         return $query;

@@ -55,7 +55,7 @@ class CompanySearchControllerTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_search_term_is_not_dropped_when_combined_with_county(): void
+    public function test_county_filter_is_honored_when_combined_with_search_term(): void
     {
         Company::factory()->create([
             'company_name' => 'Alpha Bygg AB',
@@ -63,8 +63,8 @@ class CompanySearchControllerTest extends TestCase
         ]);
 
         Company::factory()->create([
-            'company_name' => 'Beta Städ AB',
-            'county'       => 'Stockholms län',
+            'company_name' => 'Alpha Bygg Norr AB',
+            'county'       => 'Norrbottens län',
         ]);
 
         $response = $this->get('/foretag?' . http_build_query([
@@ -74,6 +74,6 @@ class CompanySearchControllerTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Alpha Bygg AB');
-        $response->assertDontSee('Beta Städ AB');
+        $response->assertDontSee('Alpha Bygg Norr AB');
     }
 }

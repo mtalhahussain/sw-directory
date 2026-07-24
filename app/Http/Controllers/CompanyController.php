@@ -43,7 +43,7 @@ class CompanyController extends Controller
                     'companies' => $companies,
                 ]];
             } else {
-                $result = $searchService->search($search, $city, $industry, (int) $request->input('page', 1));
+                $result = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
                 $tiers  = $result['tiers'];
 
                 $tiers[0]['companies']->withQueryString();
