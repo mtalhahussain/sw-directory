@@ -857,7 +857,7 @@ class CompanyFaqControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->post(
+        $response = $this->actingAs($this->admin())->post(
             route('admin.companies.faqs.store', $company),
             ['question' => 'Vad kostar det?', 'answer' => 'Det beror på.', 'sort_order' => 1]
         );
@@ -874,7 +874,7 @@ class CompanyFaqControllerTest extends TestCase
         $company = Company::factory()->create();
         $faq = CompanyFaq::factory()->create(['company_id' => $company->id, 'question' => 'Old?']);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.faqs.update', [$company, $faq]),
             ['question' => 'New?', 'answer' => $faq->answer, 'sort_order' => 0]
         );
@@ -888,7 +888,7 @@ class CompanyFaqControllerTest extends TestCase
         $company = Company::factory()->create();
         $faq = CompanyFaq::factory()->create(['company_id' => $company->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->delete(
+        $response = $this->actingAs($this->admin())->delete(
             route('admin.companies.faqs.destroy', [$company, $faq])
         );
 
@@ -902,7 +902,7 @@ class CompanyFaqControllerTest extends TestCase
         $otherCompany = Company::factory()->create();
         $faq = CompanyFaq::factory()->create(['company_id' => $otherCompany->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.faqs.update', [$company, $faq]),
             ['question' => 'Hacked?', 'answer' => 'x', 'sort_order' => 0]
         );
@@ -912,7 +912,7 @@ class CompanyFaqControllerTest extends TestCase
 }
 ```
 
-Check first how the existing `Admin\CompanyController` tests (if any exist) authenticate — search for `'admin'` guard usage or an `admin` middleware check in `app/Http/Middleware/`. If no `User` factory / admin guard test precedent exists yet, read `app/Http/Middleware/*Admin*.php` and `config/auth.php` to find the correct guard name and adjust `actingAs($this->admin(), 'admin')` to match (it might just be the default `web` guard with a `role` column, or a dedicated `admin` guard — use whatever the existing `Admin\AuthController`/middleware actually checks).
+Check first how the existing `Admin\CompanyController` tests (if any exist) authenticate — search for `'admin'` guard usage or an `admin` middleware check in `app/Http/Middleware/`. If no `User` factory / admin guard test precedent exists yet, read `app/Http/Middleware/*Admin*.php` and `config/auth.php` to find the correct guard name and adjust `actingAs($this->admin())` to match (it might just be the default `web` guard with a `role` column, or a dedicated `admin` guard — use whatever the existing `Admin\AuthController`/middleware actually checks).
 
 - [ ] **Step 2: Run it to verify it fails**
 
@@ -1212,7 +1212,7 @@ class CompanyCertificationControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->post(
+        $response = $this->actingAs($this->admin())->post(
             route('admin.companies.certifications.store', $company),
             ['title' => 'ISO 9001', 'icon' => 'bi-patch-check-fill', 'sort_order' => 1]
         );
@@ -1229,7 +1229,7 @@ class CompanyCertificationControllerTest extends TestCase
         $company = Company::factory()->create();
         $cert = CompanyCertification::factory()->create(['company_id' => $company->id, 'title' => 'Old']);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.certifications.update', [$company, $cert]),
             ['title' => 'New', 'icon' => $cert->icon, 'sort_order' => 0]
         );
@@ -1243,7 +1243,7 @@ class CompanyCertificationControllerTest extends TestCase
         $company = Company::factory()->create();
         $cert = CompanyCertification::factory()->create(['company_id' => $company->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->delete(
+        $response = $this->actingAs($this->admin())->delete(
             route('admin.companies.certifications.destroy', [$company, $cert])
         );
 
@@ -1257,7 +1257,7 @@ class CompanyCertificationControllerTest extends TestCase
         $otherCompany = Company::factory()->create();
         $cert = CompanyCertification::factory()->create(['company_id' => $otherCompany->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.certifications.update', [$company, $cert]),
             ['title' => 'Hacked', 'icon' => 'x', 'sort_order' => 0]
         );
@@ -1564,7 +1564,7 @@ class CompanyServiceControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->post(
+        $response = $this->actingAs($this->admin())->post(
             route('admin.companies.services.store', $company),
             ['title' => 'Avloppsspolning', 'description' => 'Högtrycksspolning', 'icon' => 'bi-droplet', 'sort_order' => 1]
         );
@@ -1581,7 +1581,7 @@ class CompanyServiceControllerTest extends TestCase
         $company = Company::factory()->create();
         $service = CompanyService::factory()->create(['company_id' => $company->id, 'title' => 'Old']);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.services.update', [$company, $service]),
             ['title' => 'New', 'description' => $service->description, 'icon' => $service->icon, 'sort_order' => 0]
         );
@@ -1595,7 +1595,7 @@ class CompanyServiceControllerTest extends TestCase
         $company = Company::factory()->create();
         $service = CompanyService::factory()->create(['company_id' => $company->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->delete(
+        $response = $this->actingAs($this->admin())->delete(
             route('admin.companies.services.destroy', [$company, $service])
         );
 
@@ -1609,7 +1609,7 @@ class CompanyServiceControllerTest extends TestCase
         $otherCompany = Company::factory()->create();
         $service = CompanyService::factory()->create(['company_id' => $otherCompany->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.services.update', [$company, $service]),
             ['title' => 'Hacked', 'description' => 'x', 'icon' => 'x', 'sort_order' => 0]
         );
@@ -1918,7 +1918,7 @@ class CompanyOpeningHourControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->get(route('admin.companies.opening-hours.edit', $company));
+        $response = $this->actingAs($this->admin())->get(route('admin.companies.opening-hours.edit', $company));
 
         $response->assertOk();
         $this->assertCount(7, $company->openingHours()->get());
@@ -1937,7 +1937,7 @@ class CompanyOpeningHourControllerTest extends TestCase
             ];
         }
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.opening-hours.update', $company),
             ['days' => $days]
         );
@@ -1966,8 +1966,8 @@ class CompanyOpeningHourControllerTest extends TestCase
             $days[$i] = ['is_closed' => true, 'open_time' => null, 'close_time' => null];
         }
 
-        $this->actingAs($this->admin(), 'admin')->put(route('admin.companies.opening-hours.update', $company), ['days' => $days]);
-        $this->actingAs($this->admin(), 'admin')->put(route('admin.companies.opening-hours.update', $company), ['days' => $days]);
+        $this->actingAs($this->admin())->put(route('admin.companies.opening-hours.update', $company), ['days' => $days]);
+        $this->actingAs($this->admin())->put(route('admin.companies.opening-hours.update', $company), ['days' => $days]);
 
         $this->assertCount(7, $company->openingHours()->get());
     }
@@ -2237,7 +2237,7 @@ class CompanySocialControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->get(route('admin.companies.socials.edit', $company));
+        $response = $this->actingAs($this->admin())->get(route('admin.companies.socials.edit', $company));
 
         $response->assertOk();
         $this->assertCount(4, $company->socials()->get());
@@ -2247,7 +2247,7 @@ class CompanySocialControllerTest extends TestCase
     {
         $company = Company::factory()->create();
 
-        $response = $this->actingAs($this->admin(), 'admin')->put(
+        $response = $this->actingAs($this->admin())->put(
             route('admin.companies.socials.update', $company),
             ['urls' => [
                 'facebook'  => 'https://facebook.com/test',
@@ -2273,8 +2273,8 @@ class CompanySocialControllerTest extends TestCase
 
         $urls = ['facebook' => '', 'instagram' => '', 'linkedin' => '', 'google' => ''];
 
-        $this->actingAs($this->admin(), 'admin')->put(route('admin.companies.socials.update', $company), ['urls' => $urls]);
-        $this->actingAs($this->admin(), 'admin')->put(route('admin.companies.socials.update', $company), ['urls' => $urls]);
+        $this->actingAs($this->admin())->put(route('admin.companies.socials.update', $company), ['urls' => $urls]);
+        $this->actingAs($this->admin())->put(route('admin.companies.socials.update', $company), ['urls' => $urls]);
 
         $this->assertCount(4, $company->socials()->get());
     }
@@ -2499,7 +2499,7 @@ class ReviewControllerTest extends TestCase
         $pending = CompanyReview::factory()->create(['company_id' => $company->id, 'author_name' => 'Pending Person']);
         CompanyReview::factory()->approved()->create(['company_id' => $company->id, 'author_name' => 'Approved Person']);
 
-        $response = $this->actingAs($this->admin(), 'admin')->get(route('admin.reviews.index'));
+        $response = $this->actingAs($this->admin())->get(route('admin.reviews.index'));
 
         $response->assertOk();
         $response->assertSee('Pending Person');
@@ -2512,7 +2512,7 @@ class ReviewControllerTest extends TestCase
         CompanyReview::factory()->create(['company_id' => $company->id, 'author_name' => 'Pending Person']);
         CompanyReview::factory()->approved()->create(['company_id' => $company->id, 'author_name' => 'Approved Person']);
 
-        $response = $this->actingAs($this->admin(), 'admin')->get(route('admin.reviews.index', ['filter' => 'approved']));
+        $response = $this->actingAs($this->admin())->get(route('admin.reviews.index', ['filter' => 'approved']));
 
         $response->assertOk();
         $response->assertSee('Approved Person');
@@ -2524,7 +2524,7 @@ class ReviewControllerTest extends TestCase
         $company = Company::factory()->create();
         $review = CompanyReview::factory()->create(['company_id' => $company->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->patch(route('admin.reviews.approve', $review));
+        $response = $this->actingAs($this->admin())->patch(route('admin.reviews.approve', $review));
 
         $response->assertRedirect();
         $this->assertDatabaseHas('company_reviews', ['id' => $review->id, 'is_approved' => true]);
@@ -2535,7 +2535,7 @@ class ReviewControllerTest extends TestCase
         $company = Company::factory()->create();
         $review = CompanyReview::factory()->create(['company_id' => $company->id]);
 
-        $response = $this->actingAs($this->admin(), 'admin')->delete(route('admin.reviews.destroy', $review));
+        $response = $this->actingAs($this->admin())->delete(route('admin.reviews.destroy', $review));
 
         $response->assertRedirect();
         $this->assertDatabaseMissing('company_reviews', ['id' => $review->id]);
