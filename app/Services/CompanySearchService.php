@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Cache;
 
 class CompanySearchService
 {
@@ -52,6 +53,10 @@ class CompanySearchService
             }
         }
 
+        if ($this->hasEnough(count($seenIds))) {
+            return ['tiers' => $tiers];
+        }
+
         $premium = Company::active()
             ->where('sni_code', $sniCode)
             ->where('is_premium', true)
@@ -67,6 +72,10 @@ class CompanySearchService
                 'title'     => 'Premium-företag',
                 'companies' => $premium,
             ];
+        }
+
+        if ($this->hasEnough(count($seenIds))) {
+            return ['tiers' => $tiers];
         }
 
         if ($city) {
@@ -86,6 +95,7 @@ class CompanySearchService
                     ->whereBetween('latitude', [$latMin, $latMax])
                     ->whereBetween('longitude', [$lngMin, $lngMax])
                     ->prioritised()
+                    ->limit(500)
                     ->get()
                     ->filter(fn ($c) => $this->distanceKm(
                         $centroid['lat'],
@@ -117,15 +127,17 @@ class CompanySearchService
 
     private function cityCentroid(string $city): ?array
     {
-        $row = Company::where('city', $city)->geocoded()
-            ->selectRaw('AVG(latitude) as lat, AVG(longitude) as lng')
-            ->first();
+        return Cache::remember("companies:city-centroid:{$city}", 3600, function () use ($city) {
+            $row = Company::where('city', $city)->geocoded()
+                ->selectRaw('AVG(latitude) as lat, AVG(longitude) as lng')
+                ->first();
 
-        if (! $row || $row->lat === null) {
-            return null;
-        }
+            if (! $row || $row->lat === null) {
+                return null;
+            }
 
-        return ['lat' => (float) $row->lat, 'lng' => (float) $row->lng];
+            return ['lat' => (float) $row->lat, 'lng' => (float) $row->lng];
+        });
     }
 
     private function boundingBox(float $lat, float $lng, float $radiusKm): array

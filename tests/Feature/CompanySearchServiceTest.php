@@ -135,6 +135,28 @@ class CompanySearchServiceTest extends TestCase
         $this->assertTrue($premiumTier['companies']->contains('id', $premiumElsewhere->id));
     }
 
+    public function test_stops_broadening_after_same_city_tier_meets_threshold(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        Company::factory()->count(10)->create([
+            'company_name' => 'Västerås Måleri & Tapetsering AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertContains('same_city', $keys);
+        $this->assertNotContains('premium', $keys);
+        $this->assertNotContains('nearby', $keys);
+    }
+
     public function test_broadens_to_nearby_cities_within_25km(): void
     {
         // Västerås centroid ~ (59.6099, 16.5448)
