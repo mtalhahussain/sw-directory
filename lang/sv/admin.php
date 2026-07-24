@@ -304,4 +304,21 @@ return [
     'section_certifications' => 'Certifieringar',
     'cert_add_btn'        => 'Lägg till certifiering',
     'cert_empty'          => 'Inga certifieringar ännu.',
+
+    // Service CRUD
+    'service_created'        => 'Tjänst tillagd.',
+    'service_updated'        => 'Tjänst uppdaterad.',
+    'service_deleted'        => 'Tjänst borttagen.',
+    'service_add_title'      => 'Lägg till tjänst',
+    'service_add_heading'    => 'Lägg till tjänst',
+    'service_edit_title'     => 'Redigera tjänst',
+    'service_edit_heading'   => 'Redigera tjänst',
+    'service_title'          => 'Titel',
+    'service_description'    => 'Beskrivning',
+    'service_icon'           => 'Ikon (Bootstrap Icons-klass)',
+    'service_sort_order'     => 'Sorteringsordning',
+    'service_confirm_delete' => 'Ta bort denna tjänst?',
+    'section_services'       => 'Tjänster',
+    'service_add_btn'        => 'Lägg till tjänst',
+    'service_empty'          => 'Inga tjänster ännu.',
 ];

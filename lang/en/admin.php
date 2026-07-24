@@ -302,4 +302,21 @@ return [
     'section_certifications' => 'Certifications',
     'cert_add_btn'        => 'Add Certification',
     'cert_empty'          => 'No certifications yet.',
+
+    // Service CRUD
+    'service_created'        => 'Service added.',
+    'service_updated'        => 'Service updated.',
+    'service_deleted'        => 'Service deleted.',
+    'service_add_title'      => 'Add Service',
+    'service_add_heading'    => 'Add Service',
+    'service_edit_title'     => 'Edit Service',
+    'service_edit_heading'   => 'Edit Service',
+    'service_title'          => 'Title',
+    'service_description'    => 'Description',
+    'service_icon'           => 'Icon (Bootstrap Icons class)',
+    'service_sort_order'     => 'Sort order',
+    'service_confirm_delete' => 'Delete this service?',
+    'section_services'       => 'Services',
+    'service_add_btn'        => 'Add Service',
+    'service_empty'          => 'No services yet.',
 ];
