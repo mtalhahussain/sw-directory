@@ -337,4 +337,14 @@ return [
     'hours_open_time'    => 'Öppnar',
     'hours_close_time'   => 'Stänger',
     'section_hours'      => 'Öppettider',
+
+    // Social Links
+    'socials_updated'      => 'Sociala länkar uppdaterade.',
+    'socials_edit_title'   => 'Sociala länkar',
+    'socials_edit_heading' => 'Sociala länkar',
+    'socials_platform_facebook'  => 'Facebook',
+    'socials_platform_instagram' => 'Instagram',
+    'socials_platform_linkedin'  => 'LinkedIn',
+    'socials_platform_google'    => 'Google',
+    'section_socials'      => 'Sociala länkar',
 ];

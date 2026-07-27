@@ -12,6 +12,7 @@ use App\Http\Controllers\Admin\CompanyFaqController;
 use App\Http\Controllers\Admin\CompanyCertificationController;
 use App\Http\Controllers\Admin\CompanyServiceController;
 use App\Http\Controllers\Admin\CompanyOpeningHourController;
+use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -101,6 +102,10 @@ Route::prefix('admin')
         // Company Opening Hours (nested under companies, single edit/update)
         Route::get('/companies/{company}/opening-hours', [CompanyOpeningHourController::class, 'edit'])->name('companies.opening-hours.edit');
         Route::put('/companies/{company}/opening-hours',  [CompanyOpeningHourController::class, 'update'])->name('companies.opening-hours.update');
+
+        // Company Socials (nested under companies, single edit/update)
+        Route::get('/companies/{company}/socials', [CompanySocialController::class, 'edit'])->name('companies.socials.edit');
+        Route::put('/companies/{company}/socials',  [CompanySocialController::class, 'update'])->name('companies.socials.update');
 
         // Pages – resource
         Route::resource('pages', AdminPageController::class)

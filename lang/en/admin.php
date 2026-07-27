@@ -335,4 +335,14 @@ return [
     'hours_open_time'    => 'Opens',
     'hours_close_time'   => 'Closes',
     'section_hours'      => 'Opening Hours',
+
+    // Social Links
+    'socials_updated'      => 'Social links updated.',
+    'socials_edit_title'   => 'Social Links',
+    'socials_edit_heading' => 'Social Links',
+    'socials_platform_facebook'  => 'Facebook',
+    'socials_platform_instagram' => 'Instagram',
+    'socials_platform_linkedin'  => 'LinkedIn',
+    'socials_platform_google'    => 'Google',
+    'section_socials'      => 'Social Links',
 ];
