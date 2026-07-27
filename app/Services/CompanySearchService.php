@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Cache;
 
 class CompanySearchService
 {
-    private const BROADEN_THRESHOLD = 10;
-    private const TIER_LIMIT = 12;
+    private const BROADEN_THRESHOLD = 300;
+    private const TIER_LIMIT = 50;
     private const NEARBY_RADIUS_KM = 25;
 
     public function search(string $term = '', ?string $city = null, ?string $sniCode = null, int $page = 1, ?string $county = null): array

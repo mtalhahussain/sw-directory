@@ -85,7 +85,7 @@ class CompanySearchServiceTest extends TestCase
 
     public function test_does_not_broaden_when_exact_tier_already_meets_threshold(): void
     {
-        Company::factory()->count(10)->create([
+        Company::factory()->count(300)->create([
             'company_name' => 'Anders Måleri AB',
             'city'         => 'Västerås',
             'sni_code'     => '43341',
@@ -99,7 +99,7 @@ class CompanySearchServiceTest extends TestCase
 
     public function test_does_not_broaden_on_later_page_when_total_exact_matches_meet_threshold(): void
     {
-        Company::factory()->count(25)->create([
+        Company::factory()->count(305)->create([
             'company_name' => 'Anders Måleri AB',
             'city'         => 'Västerås',
             'sni_code'     => '43341',
@@ -107,8 +107,8 @@ class CompanySearchServiceTest extends TestCase
 
         $result = $this->service->search('Anders Måleri', 'Västerås', '43341', page: 2);
 
-        $this->assertCount(5, $result['tiers'][0]['companies']->items());
-        $this->assertEquals(25, $result['tiers'][0]['companies']->total());
+        $this->assertCount(20, $result['tiers'][0]['companies']->items());
+        $this->assertEquals(305, $result['tiers'][0]['companies']->total());
 
         $keys = array_column($result['tiers'], 'key');
         $this->assertNotContains('same_city', $keys);
@@ -143,7 +143,7 @@ class CompanySearchServiceTest extends TestCase
             'sni_code'     => '43341',
         ]);
 
-        Company::factory()->count(10)->create([
+        Company::factory()->count(300)->create([
             'company_name' => 'Västerås Måleri & Tapetsering AB',
             'city'         => 'Västerås',
             'sni_code'     => '43341',
