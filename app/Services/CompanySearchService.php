@@ -36,15 +36,21 @@ class CompanySearchService
             }
         }
 
-        $exact = $this->baseQuery($term, $city, $sniCode, $county)
-            ->whereNotIn('id', array_keys($seenIds))
-            ->prioritised()
-            ->paginate(20, ['*'], 'page', $page);
+        $exactBase = $this->baseQuery($term, $city, $sniCode, $county)
+            ->whereNotIn('id', array_keys($seenIds));
+
+        $exact = (clone $exactBase)->prioritised()->paginate(20, ['*'], 'page', $page);
 
         $tiers[] = ['key' => 'exact', 'title' => $this->exactTitle($sniCode, $city), 'companies' => $exact];
 
         $totalAfterExact = count($seenIds) + $exact->total();
-        $this->markSeen($seenIds, $exact->items());
+
+        // Mark every company matching the exact criteria as seen — not just the ids on
+        // the current page — so a company that matches the search term but isn't shown
+        // on this page can't re-surface in a broader tier (which doesn't filter by term).
+        foreach ((clone $exactBase)->pluck('id') as $id) {
+            $seenIds[$id] = true;
+        }
 
         if ($this->hasEnough($totalAfterExact)) {
             return $this->finalize($tiers);

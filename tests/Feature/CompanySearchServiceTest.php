@@ -198,6 +198,33 @@ class CompanySearchServiceTest extends TestCase
         $this->assertFalse($nearbyTier['companies']->contains('id', $farAway->id));
     }
 
+    public function test_exact_matches_beyond_the_paginated_page_are_not_duplicated_into_city_other(): void
+    {
+        // 45 companies all match the exact term/city/industry criteria — well beyond
+        // the 20-per-page pagination but well under BROADEN_THRESHOLD (300), so the
+        // cascade continues past the exact tier. Only page 1's 20 items get displayed,
+        // but all 45 must be excluded from city_other — otherwise the 25 exact matches
+        // not shown on page 1 would incorrectly re-appear there.
+        $matches = Company::factory()->count(45)->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $result = $this->service->search('Anders Måleri', 'Västerås', '43341');
+
+        $exactMatchIds = $matches->pluck('id');
+
+        $cityOtherTier = collect($result['tiers'])->firstWhere('key', 'city_other');
+
+        // No other, differently-named company was created, so with the bug fixed
+        // city_other has nothing left to show at all — it must be entirely absent.
+        $this->assertNull($cityOtherTier, 'city_other must not resurface companies already matched by the exact tier');
+
+        $keys = array_column($result['tiers'], 'key');
+        $this->assertNotContains('city_other', $keys);
+    }
+
     public function test_broadens_to_same_county_as_last_resort(): void
     {
         Company::factory()->create([
