@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Company;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 
 class CompanySearchService
@@ -18,134 +19,175 @@ class CompanySearchService
         $seenIds = [];
         $tiers   = [];
 
-        $exact = $this->baseQuery($term, $city, $sniCode, $county)
-            ->prioritised()
-            ->paginate(20, ['*'], 'page', $page);
-
-        $this->markSeen($seenIds, $exact->items());
-
-        $tiers[] = [
-            'key'       => 'exact',
-            'title'     => $this->exactTitle($sniCode, $city),
-            'companies' => $exact,
-        ];
-
-        if ($this->hasEnough($exact->total()) || ! $sniCode) {
-            return ['tiers' => $tiers];
-        }
-
         if ($city) {
-            $sameCity = $this->broadenByColumn($sniCode, 'city', $city, $seenIds, $county);
+            $cityPremium = $this->runTier($seenIds, true, function (Builder $q) use ($city, $sniCode, $county) {
+                $q->where('city', $city);
+                if ($sniCode) {
+                    $q->where('sni_code', $sniCode);
+                }
+                if ($county) {
+                    $q->where('county', $county);
+                }
+            });
 
-            if ($sameCity->isNotEmpty()) {
-                $this->markSeen($seenIds, $sameCity);
-                $tiers[] = [
-                    'key'       => 'same_city',
-                    'title'     => "Fler företag i {$city}",
-                    'companies' => $sameCity,
-                ];
+            if ($cityPremium->isNotEmpty()) {
+                $this->markSeen($seenIds, $cityPremium);
+                $tiers[] = ['key' => 'city_premium', 'title' => "Premium-företag i {$city}", 'companies' => $cityPremium];
             }
         }
 
-        if ($this->hasEnough(count($seenIds))) {
-            return ['tiers' => $tiers];
+        $exact = $this->baseQuery($term, $city, $sniCode, $county)
+            ->whereNotIn('id', array_keys($seenIds))
+            ->prioritised()
+            ->paginate(20, ['*'], 'page', $page);
+
+        $tiers[] = ['key' => 'exact', 'title' => $this->exactTitle($sniCode, $city), 'companies' => $exact];
+
+        $totalAfterExact = count($seenIds) + $exact->total();
+        $this->markSeen($seenIds, $exact->items());
+
+        if ($this->hasEnough($totalAfterExact)) {
+            return $this->finalize($tiers);
         }
 
-        $premium = $this->broadenByColumn($sniCode, 'is_premium', true, $seenIds, $county);
+        if ($city) {
+            $cityOther = $this->runTier($seenIds, false, function (Builder $q) use ($city, $sniCode, $county) {
+                $q->where('city', $city);
+                if ($sniCode) {
+                    $q->where('sni_code', $sniCode);
+                }
+                if ($county) {
+                    $q->where('county', $county);
+                }
+            });
 
-        if ($premium->isNotEmpty()) {
-            $this->markSeen($seenIds, $premium);
-            $tiers[] = [
-                'key'       => 'premium',
-                'title'     => 'Premium-företag',
-                'companies' => $premium,
-            ];
-        }
+            if ($cityOther->isNotEmpty()) {
+                $this->markSeen($seenIds, $cityOther);
+                $tiers[] = ['key' => 'city_other', 'title' => "Fler företag i {$city}", 'companies' => $cityOther];
+            }
 
-        if ($this->hasEnough(count($seenIds))) {
-            return ['tiers' => $tiers];
+            if ($this->hasEnough(count($seenIds))) {
+                return $this->finalize($tiers);
+            }
         }
 
         if ($city) {
             $centroid = $this->cityCentroid($city);
 
             if ($centroid) {
-                [$latMin, $latMax, $lngMin, $lngMax] = $this->boundingBox(
-                    $centroid['lat'],
-                    $centroid['lng'],
-                    self::NEARBY_RADIUS_KM
-                );
+                foreach ([true, false] as $onlyPremium) {
+                    $nearby = $this->runNearbyTier($seenIds, $onlyPremium, $centroid, $city, $sniCode, $county);
 
-                $nearbyQuery = Company::active()
-                    ->where('sni_code', $sniCode)
-                    ->where('city', '!=', $city)
-                    ->whereNotIn('id', array_keys($seenIds))
-                    ->whereBetween('latitude', [$latMin, $latMax])
-                    ->whereBetween('longitude', [$lngMin, $lngMax]);
+                    if ($nearby->isNotEmpty()) {
+                        $this->markSeen($seenIds, $nearby);
+                        $tiers[] = [
+                            'key'       => $onlyPremium ? 'nearby_premium' : 'nearby_other',
+                            'title'     => $onlyPremium ? 'Premium-företag i närheten' : 'Företag i närheten',
+                            'companies' => $nearby,
+                        ];
+                    }
 
+                    if ($this->hasEnough(count($seenIds))) {
+                        return $this->finalize($tiers);
+                    }
+                }
+            }
+        }
+
+        $resolvedCounty = $county;
+        if (! $resolvedCounty && $city) {
+            $resolvedCounty = Company::active()->where('city', $city)->whereNotNull('county')->orderBy('county')->value('county');
+        }
+
+        if ($resolvedCounty) {
+            foreach ([true, false] as $onlyPremium) {
+                $countyTier = $this->runTier($seenIds, $onlyPremium, function (Builder $q) use ($resolvedCounty, $sniCode) {
+                    $q->where('county', $resolvedCounty);
+                    if ($sniCode) {
+                        $q->where('sni_code', $sniCode);
+                    }
+                });
+
+                if ($countyTier->isNotEmpty()) {
+                    $this->markSeen($seenIds, $countyTier);
+                    $tiers[] = [
+                        'key'       => $onlyPremium ? 'county_premium' : 'county_other',
+                        'title'     => $onlyPremium ? "Premium-företag i {$resolvedCounty}" : "Företag i {$resolvedCounty}",
+                        'companies' => $countyTier,
+                    ];
+                }
+
+                if ($this->hasEnough(count($seenIds))) {
+                    return $this->finalize($tiers);
+                }
+            }
+        }
+
+        foreach ([true, false] as $onlyPremium) {
+            $nationwide = $this->runTier($seenIds, $onlyPremium, function (Builder $q) use ($sniCode, $county) {
+                if ($sniCode) {
+                    $q->where('sni_code', $sniCode);
+                }
                 if ($county) {
-                    $nearbyQuery->where('county', $county);
+                    $q->where('county', $county);
                 }
+            });
 
-                $nearby = $nearbyQuery
-                    ->prioritised()
-                    ->limit(500)
-                    ->get()
-                    ->filter(fn ($c) => $this->distanceKm(
-                        $centroid['lat'],
-                        $centroid['lng'],
-                        (float) $c->latitude,
-                        (float) $c->longitude
-                    ) <= self::NEARBY_RADIUS_KM)
-                    ->take(self::TIER_LIMIT)
-                    ->values();
+            if ($nationwide->isNotEmpty()) {
+                $this->markSeen($seenIds, $nationwide);
+                $tiers[] = [
+                    'key'       => $onlyPremium ? 'nationwide_premium' : 'nationwide_other',
+                    'title'     => $onlyPremium ? 'Premium-företag i hela landet' : 'Fler företag i hela landet',
+                    'companies' => $nationwide,
+                ];
+            }
 
-                if ($nearby->isNotEmpty()) {
-                    $this->markSeen($seenIds, $nearby);
-                    $tiers[] = [
-                        'key'       => 'nearby',
-                        'title'     => 'Företag i närheten',
-                        'companies' => $nearby,
-                    ];
-                }
+            if ($this->hasEnough(count($seenIds))) {
+                return $this->finalize($tiers);
             }
         }
 
-        if ($this->hasEnough(count($seenIds))) {
-            return ['tiers' => $tiers];
+        $any = Company::active()
+            ->when($county, fn (Builder $q) => $q->where('county', $county))
+            ->whereNotIn('id', array_keys($seenIds))
+            ->prioritised()
+            ->limit(self::TIER_LIMIT)
+            ->get();
+
+        if ($any->isNotEmpty()) {
+            $this->markSeen($seenIds, $any);
+            $tiers[] = ['key' => 'nationwide_any', 'title' => 'Andra företag som kan intressera dig', 'companies' => $any];
         }
 
-        if ($city && ! $county) {
-            $broaderCounty = Company::active()->where('city', $city)->whereNotNull('county')->orderBy('county')->value('county');
-
-            if ($broaderCounty) {
-                $broader = $this->broadenByColumn($sniCode, 'county', $broaderCounty, $seenIds);
-
-                if ($broader->isNotEmpty()) {
-                    $this->markSeen($seenIds, $broader);
-                    $tiers[] = [
-                        'key'       => 'county',
-                        'title'     => "Företag i {$broaderCounty}",
-                        'companies' => $broader,
-                    ];
-                }
-            }
-        }
-
-        return ['tiers' => $tiers];
+        return $this->finalize($tiers);
     }
 
-    private function hasEnough(int $totalMatched): bool
+    private function runTier(array $seenIds, bool $onlyPremium, \Closure $applyScope): Collection
     {
-        return $totalMatched >= self::BROADEN_THRESHOLD;
+        $query = Company::active()->where('is_premium', $onlyPremium);
+        $applyScope($query);
+
+        return $query
+            ->whereNotIn('id', array_keys($seenIds))
+            ->prioritised()
+            ->limit(self::TIER_LIMIT)
+            ->get();
     }
 
-    private function broadenByColumn(string $sniCode, string $column, mixed $value, array $seenIds, ?string $county = null): \Illuminate\Support\Collection
+    private function runNearbyTier(array $seenIds, bool $onlyPremium, array $centroid, string $city, ?string $sniCode, ?string $county): Collection
     {
+        [$latMin, $latMax, $lngMin, $lngMax] = $this->boundingBox($centroid['lat'], $centroid['lng'], self::NEARBY_RADIUS_KM);
+
         $query = Company::active()
-            ->where('sni_code', $sniCode)
-            ->where($column, $value)
-            ->whereNotIn('id', array_keys($seenIds));
+            ->where('is_premium', $onlyPremium)
+            ->where('city', '!=', $city)
+            ->whereNotIn('id', array_keys($seenIds))
+            ->whereBetween('latitude', [$latMin, $latMax])
+            ->whereBetween('longitude', [$lngMin, $lngMax]);
+
+        if ($sniCode) {
+            $query->where('sni_code', $sniCode);
+        }
 
         if ($county) {
             $query->where('county', $county);
@@ -153,8 +195,41 @@ class CompanySearchService
 
         return $query
             ->prioritised()
-            ->limit(self::TIER_LIMIT)
-            ->get();
+            ->limit(500)
+            ->get()
+            ->filter(fn ($c) => $this->distanceKm(
+                $centroid['lat'],
+                $centroid['lng'],
+                (float) $c->latitude,
+                (float) $c->longitude
+            ) <= self::NEARBY_RADIUS_KM)
+            ->take(self::TIER_LIMIT)
+            ->values();
+    }
+
+    private function finalize(array $tiers): array
+    {
+        $exactTier  = collect($tiers)->firstWhere('key', 'exact');
+        $exactEmpty = ! $exactTier || $exactTier['companies']->total() === 0;
+
+        $message = null;
+
+        if ($exactEmpty) {
+            $otherCount = collect($tiers)
+                ->reject(fn ($t) => $t['key'] === 'exact')
+                ->sum(fn ($t) => $t['companies']->count());
+
+            if ($otherCount > 0) {
+                $message = "Ingen exakt träff, men här är {$otherCount} relevanta företag som kan intressera dig";
+            }
+        }
+
+        return ['tiers' => $tiers, 'no_exact_match_message' => $message];
+    }
+
+    private function hasEnough(int $totalMatched): bool
+    {
+        return $totalMatched >= self::BROADEN_THRESHOLD;
     }
 
     private function cityCentroid(string $city): ?array
