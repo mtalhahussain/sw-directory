@@ -159,14 +159,18 @@ class Company extends Model
 
     public function getAverageRatingAttribute(): ?float
     {
-        $avg = $this->approvedReviews()->avg('rating');
+        $avg = $this->relationLoaded('approvedReviews')
+            ? $this->approvedReviews->avg('rating')
+            : $this->approvedReviews()->avg('rating');
 
         return $avg !== null ? round((float) $avg, 1) : null;
     }
 
     public function getReviewsCountAttribute(): int
     {
-        return $this->approvedReviews()->count();
+        return $this->relationLoaded('approvedReviews')
+            ? $this->approvedReviews->count()
+            : $this->approvedReviews()->count();
     }
 
     public static function generateSlug(string $name, string $orgNumber): string
