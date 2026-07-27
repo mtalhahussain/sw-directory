@@ -89,6 +89,12 @@
     @if($isSearching)
     {{-- ── SEARCH RESULTS (tiered) ───────────────────────────────────── --}}
 
+    @if($noExactMatchMessage)
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-info-circle me-2"></i>{{ $noExactMatchMessage }}
+    </div>
+    @endif
+
     @php $anyResults = false; @endphp
 
     @foreach($tiers as $tier)
@@ -162,9 +168,10 @@
     </div>
     @endunless
 
-    @if(count($tiers) && $tiers[0]['companies'] instanceof \Illuminate\Contracts\Pagination\Paginator)
+    @php $exactTierForPagination = collect($tiers)->firstWhere('key', 'exact'); @endphp
+    @if($exactTierForPagination && $exactTierForPagination['companies'] instanceof \Illuminate\Contracts\Pagination\Paginator)
     <div class="mt-4 d-flex justify-content-center">
-        {{ $tiers[0]['companies']->links('pagination::bootstrap-5') }}
+        {{ $exactTierForPagination['companies']->links('pagination::bootstrap-5') }}
     </div>
     @endif
 

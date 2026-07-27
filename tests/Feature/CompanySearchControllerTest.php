@@ -76,4 +76,47 @@ class CompanySearchControllerTest extends TestCase
         $response->assertSee('Alpha Bygg AB');
         $response->assertDontSee('Alpha Bygg Norr AB');
     }
+
+    public function test_search_page_renders_correctly_when_city_premium_is_the_first_tier(): void
+    {
+        $premium = Company::factory()->premium()->create([
+            'company_name' => 'Västerås Elit Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        Company::factory()->create([
+            'company_name' => 'Anders Måleri AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $response = $this->get('/foretag?' . http_build_query([
+            'q'        => 'Anders Måleri',
+            'city'     => 'Västerås',
+            'industry' => '43341',
+        ]));
+
+        $response->assertOk();
+        $response->assertSee($premium->company_name);
+        $response->assertSee('Anders Måleri AB');
+    }
+
+    public function test_friendly_message_shown_when_no_exact_match_but_other_relevant_companies_exist(): void
+    {
+        Company::factory()->create([
+            'company_name' => 'Helt Annat Namn AB',
+            'city'         => 'Västerås',
+            'sni_code'     => '43341',
+        ]);
+
+        $response = $this->get('/foretag?' . http_build_query([
+            'q'        => 'Ett Namn Som Inte Finns',
+            'city'     => 'Västerås',
+            'industry' => '43341',
+        ]));
+
+        $response->assertOk();
+        $response->assertSee('relevanta företag');
+    }
 }

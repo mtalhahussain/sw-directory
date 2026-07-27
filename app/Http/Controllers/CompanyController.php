@@ -28,7 +28,8 @@ class CompanyController extends Controller
                    ->pluck('industry_classification', 'sni_code')->filter()
         );
 
-        $tiers = [];
+        $tiers               = [];
+        $noExactMatchMessage = null;
 
         if ($isSearching) {
             if ($county !== null && $city === null && $industry === null && $search === '') {
@@ -43,14 +44,16 @@ class CompanyController extends Controller
                     'companies' => $companies,
                 ]];
             } else {
-                $result = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
-                $tiers  = $result['tiers'];
+                $result             = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
+                $tiers              = $result['tiers'];
+                $noExactMatchMessage = $result['no_exact_match_message'];
 
-                $tiers[0]['companies']->withQueryString();
+                $exactTier = collect($tiers)->firstWhere('key', 'exact');
+                $exactTier['companies']->withQueryString();
             }
         }
 
-        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching'));
+        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage'));
     }
 
     // ── Live search suggestions ────────────────────────────────────────────
