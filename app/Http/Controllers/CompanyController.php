@@ -44,16 +44,19 @@ class CompanyController extends Controller
                     'companies' => $companies,
                 ]];
             } else {
-                $result             = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
-                $tiers              = $result['tiers'];
+                $result              = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
+                $tiers               = $result['tiers'];
                 $noExactMatchMessage = $result['no_exact_match_message'];
-
-                $exactTier = collect($tiers)->firstWhere('key', 'exact');
-                $exactTier['companies']->withQueryString();
             }
         }
 
-        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage'));
+        $exactTier = collect($tiers)->firstWhere('key', 'exact');
+
+        if ($exactTier) {
+            $exactTier['companies']->withQueryString();
+        }
+
+        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage', 'exactTier'));
     }
 
     // ── Live search suggestions ────────────────────────────────────────────

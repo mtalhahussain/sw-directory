@@ -168,10 +168,9 @@
     </div>
     @endunless
 
-    @php $exactTierForPagination = collect($tiers)->firstWhere('key', 'exact'); @endphp
-    @if($exactTierForPagination && $exactTierForPagination['companies'] instanceof \Illuminate\Contracts\Pagination\Paginator)
+    @if($exactTier && $exactTier['companies'] instanceof \Illuminate\Contracts\Pagination\Paginator)
     <div class="mt-4 d-flex justify-content-center">
-        {{ $exactTierForPagination['companies']->links('pagination::bootstrap-5') }}
+        {{ $exactTier['companies']->links('pagination::bootstrap-5') }}
     </div>
     @endif
 
