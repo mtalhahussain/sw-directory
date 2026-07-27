@@ -25,6 +25,7 @@ return [
     'admin_companies'    => 'Companies',
     'admin_pages'        => 'Pages',
     'admin_imports'      => 'Imports',
+    'admin_reviews'      => 'Reviews',
     'admin_view_site'    => 'View website',
     'admin_profile'      => 'My Profile',
     'admin_logout'       => 'Logout',

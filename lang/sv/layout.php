@@ -25,6 +25,7 @@ return [
     'admin_companies'    => 'Företag',
     'admin_pages'        => 'Sidor',
     'admin_imports'      => 'Importer',
+    'admin_reviews'      => 'Recensioner',
     'admin_view_site'    => 'Visa webbplats',
     'admin_profile'      => 'Min profil',
     'admin_logout'       => 'Logga ut',

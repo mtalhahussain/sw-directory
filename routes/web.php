@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\CompanyServiceController;
 use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\ReviewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -111,6 +112,11 @@ Route::prefix('admin')
         Route::resource('pages', AdminPageController::class)
             ->parameters(['pages' => 'page'])
             ->names('pages');
+
+        // Reviews moderation (top-level, spans all companies)
+        Route::get('/reviews',            [ReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/reviews/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
+        Route::delete('/reviews/{review}',        [ReviewController::class, 'destroy'])->name('reviews.destroy');
 
         // Company Imports (file upload + queue)
         Route::get('/imports',                      [CompanyImportController::class, 'index'])->name('imports.index');
