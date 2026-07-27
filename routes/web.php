@@ -14,7 +14,8 @@ use App\Http\Controllers\Admin\CompanyServiceController;
 use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Admin\ReviewController;
+use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -36,6 +37,10 @@ Route::get('/', function () {
 Route::get('/foretag', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/foretag-suggest', [CompanyController::class, 'suggest'])->name('companies.suggest');
 Route::get('/foretag/{slug}', [CompanyController::class, 'show'])->name('companies.show');
+
+Route::post('/foretag/{slug}/reviews', [ReviewController::class, 'store'])
+    ->name('companies.reviews.store')
+    ->middleware('throttle:5,1');
 
 Route::get('/sida/{slug}', [PageController::class, 'show'])->name('pages.show');
 
@@ -114,9 +119,9 @@ Route::prefix('admin')
             ->names('pages');
 
         // Reviews moderation (top-level, spans all companies)
-        Route::get('/reviews',            [ReviewController::class, 'index'])->name('reviews.index');
-        Route::patch('/reviews/{review}/approve', [ReviewController::class, 'approve'])->name('reviews.approve');
-        Route::delete('/reviews/{review}',        [ReviewController::class, 'destroy'])->name('reviews.destroy');
+        Route::get('/reviews',            [AdminReviewController::class, 'index'])->name('reviews.index');
+        Route::patch('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
+        Route::delete('/reviews/{review}',        [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 
         // Company Imports (file upload + queue)
         Route::get('/imports',                      [CompanyImportController::class, 'index'])->name('imports.index');
