@@ -227,6 +227,114 @@
             @endif
         </div>
 
+        {{-- FAQ --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-question-circle me-2 text-primary"></i>{{ __('admin.section_faqs') }}
+                    <span class="badge bg-secondary ms-1">{{ $company->faqs->count() }}</span>
+                </span>
+                <a href="{{ route('admin.companies.faqs.create', $company) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg me-1"></i>{{ __('admin.faq_add_btn') }}
+                </a>
+            </div>
+            @if($company->faqs->count())
+            <ul class="list-group list-group-flush">
+                @foreach($company->faqs as $faq)
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-medium">{{ $faq->question }}</div>
+                        <div class="small text-muted">{{ Str::limit($faq->answer, 80) }}</div>
+                    </div>
+                    <div class="text-nowrap ms-2">
+                        <a href="{{ route('admin.companies.faqs.edit', [$company, $faq]) }}" class="btn btn-sm btn-outline-secondary py-0 px-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('admin.companies.faqs.destroy', [$company, $faq]) }}" class="d-inline"
+                              data-confirm="{{ __('admin.faq_confirm_delete') }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </li>
+                @endforeach
+            </ul>
+            @else
+            <div class="card-body text-muted text-center py-3 small">{{ __('admin.faq_empty') }}</div>
+            @endif
+        </div>
+
+        {{-- Certifications --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-patch-check me-2 text-primary"></i>{{ __('admin.section_certifications') }}
+                    <span class="badge bg-secondary ms-1">{{ $company->certifications->count() }}</span>
+                </span>
+                <a href="{{ route('admin.companies.certifications.create', $company) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg me-1"></i>{{ __('admin.cert_add_btn') }}
+                </a>
+            </div>
+            @if($company->certifications->count())
+            <ul class="list-group list-group-flush">
+                @foreach($company->certifications as $certification)
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-medium">{{ $certification->title }}</div>
+                        <div class="small text-muted">{{ $certification->icon }}</div>
+                    </div>
+                    <div class="text-nowrap ms-2">
+                        <a href="{{ route('admin.companies.certifications.edit', [$company, $certification]) }}" class="btn btn-sm btn-outline-secondary py-0 px-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('admin.companies.certifications.destroy', [$company, $certification]) }}" class="d-inline"
+                              data-confirm="{{ __('admin.cert_confirm_delete') }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </li>
+                @endforeach
+            </ul>
+            @else
+            <div class="card-body text-muted text-center py-3 small">{{ __('admin.cert_empty') }}</div>
+            @endif
+        </div>
+
+        {{-- Services --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-tools me-2 text-primary"></i>{{ __('admin.section_services') }}
+                    <span class="badge bg-secondary ms-1">{{ $company->services->count() }}</span>
+                </span>
+                <a href="{{ route('admin.companies.services.create', $company) }}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-lg me-1"></i>{{ __('admin.service_add_btn') }}
+                </a>
+            </div>
+            @if($company->services->count())
+            <ul class="list-group list-group-flush">
+                @foreach($company->services as $service)
+                <li class="list-group-item d-flex justify-content-between align-items-start">
+                    <div>
+                        <div class="fw-medium">{{ $service->title }}</div>
+                        <div class="small text-muted">{{ Str::limit($service->description, 80) }}</div>
+                    </div>
+                    <div class="text-nowrap ms-2">
+                        <a href="{{ route('admin.companies.services.edit', [$company, $service]) }}" class="btn btn-sm btn-outline-secondary py-0 px-1">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ route('admin.companies.services.destroy', [$company, $service]) }}" class="d-inline"
+                              data-confirm="{{ __('admin.service_confirm_delete') }}">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-1"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </div>
+                </li>
+                @endforeach
+            </ul>
+            @else
+            <div class="card-body text-muted text-center py-3 small">{{ __('admin.service_empty') }}</div>
+            @endif
+        </div>
+
     </div>
 
     {{-- ── Right column ──────────────────────────────────────────────────── --}}
@@ -284,6 +392,26 @@
             <div class="card-footer bg-white">
                 <a href="{{ route('admin.companies.edit', $company) }}#gallery" class="btn btn-sm btn-outline-primary w-100">
                     <i class="bi bi-plus-lg me-1"></i>{{ __('admin.form_add_images') }}
+                </a>
+            </div>
+        </div>
+
+        {{-- Opening Hours --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">{{ __('admin.section_hours') }}</div>
+            <div class="card-footer bg-white">
+                <a href="{{ route('admin.companies.opening-hours.edit', $company) }}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-clock me-1"></i>{{ __('admin.hours_edit_title') }}
+                </a>
+            </div>
+        </div>
+
+        {{-- Socials --}}
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-white fw-semibold">{{ __('admin.section_socials') }}</div>
+            <div class="card-footer bg-white">
+                <a href="{{ route('admin.companies.socials.edit', $company) }}" class="btn btn-sm btn-outline-primary w-100">
+                    <i class="bi bi-share me-1"></i>{{ __('admin.socials_edit_title') }}
                 </a>
             </div>
         </div>
