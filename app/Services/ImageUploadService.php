@@ -12,6 +12,7 @@ class ImageUploadService
 {
     private const LOGO_DIR    = 'logos';
     private const GALLERY_DIR = 'gallery';
+    private const HERO_DIR    = 'hero';
     private const DISK        = 'public';
 
     /**
@@ -53,6 +54,27 @@ class ImageUploadService
                 'is_visible' => true,
             ]);
         }
+    }
+
+    /**
+     * Store (or replace) a company's single hero image.
+     */
+    public function storeHeroImage(UploadedFile $file, Company $company): CompanyImage
+    {
+        $existing = $company->images()->where('type', 'hero')->first();
+
+        if ($existing) {
+            Storage::disk(self::DISK)->delete($existing->image_path);
+        }
+
+        $filename = self::HERO_DIR . '/' . $company->id . '_' . Str::random(10) . '.' . $file->getClientOriginalExtension();
+
+        Storage::disk(self::DISK)->putFileAs('', $file, $filename);
+
+        return $company->images()->updateOrCreate(
+            ['type' => 'hero'],
+            ['image_path' => $filename, 'sort_order' => 0, 'is_visible' => true]
+        );
     }
 
     /**

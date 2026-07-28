@@ -69,6 +69,7 @@ class CompanyController extends Controller
         $company   = Company::create($validated);
 
         $this->handleLogoUpload($request, $company);
+        $this->handleHeroUpload($request, $company);
         $this->handleGalleryUpload($request, $company);
 
         return redirect()->route('admin.companies.show', $company)
@@ -106,7 +107,16 @@ class CompanyController extends Controller
             $company->update(['logo_path' => null]);
         }
 
+        // Remove hero image if requested (and no replacement is being uploaded)
+        if ($request->boolean('remove_hero') && ! $request->hasFile('hero')) {
+            $hero = $company->images()->where('type', 'hero')->first();
+            if ($hero) {
+                (new ImageUploadService)->deleteImage($hero);
+            }
+        }
+
         $this->handleLogoUpload($request, $company);
+        $this->handleHeroUpload($request, $company);
         $this->handleGalleryUpload($request, $company);
 
         return redirect()->route('admin.companies.show', $company)
@@ -223,6 +233,7 @@ class CompanyController extends Controller
             // Media uploads
             'logo'                 => 'nullable|file|mimes:jpg,jpeg,png,webp,svg|max:4096',
             'gallery.*'            => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
+            'hero'                 => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
         // Normalise checkboxes (unchecked = not present in POST → treat as false)
@@ -252,6 +263,13 @@ class CompanyController extends Controller
                 $company,
                 $existing + 1
             );
+        }
+    }
+
+    private function handleHeroUpload(Request $request, Company $company): void
+    {
+        if ($request->hasFile('hero') && $request->file('hero')->isValid()) {
+            (new ImageUploadService)->storeHeroImage($request->file('hero'), $company);
         }
     }
 }

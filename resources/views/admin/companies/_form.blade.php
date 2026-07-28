@@ -293,6 +293,41 @@
         </div>
     </div>
 
+    {{-- ── Hero image upload ────────────────────────────────────────── --}}
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white fw-semibold">
+            <i class="bi bi-image-fill me-2 text-primary"></i>{{ __('admin.form_hero_section') }}
+        </div>
+        <div class="card-body">
+            @php $existingHero = $isEdit ? $company->images->firstWhere('type', 'hero') : null; @endphp
+            <div class="row g-3 align-items-start">
+                @if($existingHero)
+                <div class="col-auto">
+                    <img src="{{ asset('storage/'.$existingHero->image_path) }}"
+                         alt="{{ __('admin.form_current_hero') }}" class="rounded border"
+                         style="width:160px;height:90px;object-fit:cover;">
+                    <div class="mt-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="remove_hero" id="remove_hero" value="1">
+                            <label class="form-check-label small text-danger" for="remove_hero">{{ __('admin.form_remove_hero') }}</label>
+                        </div>
+                    </div>
+                </div>
+                @endif
+                <div class="col-md-6">
+                    <label class="form-label small fw-medium">
+                        {{ $existingHero ? __('admin.form_replace_hero') : __('admin.form_upload_hero') }}
+                    </label>
+                    <input type="file" name="hero" id="hero"
+                           class="form-control @error('hero') is-invalid @enderror"
+                           accept="image/jpeg,image/png,image/webp">
+                    @error('hero')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">{{ __('admin.form_hero_hint') }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     {{-- ── Gallery upload ───────────────────────────────────────────── --}}
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-semibold">
