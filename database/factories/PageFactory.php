@@ -16,7 +16,7 @@ class PageFactory extends Factory
 
         return [
             'title'         => rtrim($title, '.'),
-            'slug'          => Str::slug($title) . '-' . fake()->unique()->numerify('####'),
+            'slug'          => Str::slug($title) . '-' . fake()->unique()->numerify('##########'),
             'content'       => '<p>' . fake()->paragraph() . '</p>',
             'excerpt'       => fake()->sentence(),
             'location'      => 'footer',
