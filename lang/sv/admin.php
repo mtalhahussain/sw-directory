@@ -362,4 +362,15 @@ return [
     'reviews_empty'       => 'Inga recensioner hittades.',
     'reviews_approve_btn' => 'Godkänn',
     'reviews_confirm_delete' => 'Ta bort denna recension?',
+
+    // Leads
+    'leads_title'        => 'Förfrågningar',
+    'lead_deleted'       => 'Förfrågan borttagen.',
+    'leads_col_company'  => 'Företag',
+    'leads_col_name'     => 'Namn',
+    'leads_col_contact'  => 'Kontakt',
+    'leads_col_message'  => 'Meddelande',
+    'leads_col_date'     => 'Datum',
+    'leads_empty'        => 'Inga förfrågningar ännu.',
+    'leads_confirm_delete' => 'Ta bort denna förfrågan?',
 ];

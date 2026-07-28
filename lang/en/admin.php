@@ -360,4 +360,15 @@ return [
     'reviews_empty'       => 'No reviews found.',
     'reviews_approve_btn' => 'Approve',
     'reviews_confirm_delete' => 'Delete this review?',
+
+    // Leads
+    'leads_title'        => 'Leads',
+    'lead_deleted'       => 'Lead deleted.',
+    'leads_col_company'  => 'Company',
+    'leads_col_name'     => 'Name',
+    'leads_col_contact'  => 'Contact',
+    'leads_col_message'  => 'Message',
+    'leads_col_date'     => 'Date',
+    'leads_empty'        => 'No leads submitted yet.',
+    'leads_confirm_delete' => 'Delete this lead?',
 ];

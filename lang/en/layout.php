@@ -26,6 +26,7 @@ return [
     'admin_pages'        => 'Pages',
     'admin_imports'      => 'Imports',
     'admin_reviews'      => 'Reviews',
+    'admin_leads'        => 'Leads',
     'admin_view_site'    => 'View website',
     'admin_profile'      => 'My Profile',
     'admin_logout'       => 'Logout',

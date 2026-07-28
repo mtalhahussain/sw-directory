@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
@@ -127,6 +128,10 @@ Route::prefix('admin')
         Route::get('/reviews',            [AdminReviewController::class, 'index'])->name('reviews.index');
         Route::patch('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
         Route::delete('/reviews/{review}',        [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
+
+        // Leads (top-level, spans all companies)
+        Route::get('/leads',           [AdminLeadController::class, 'index'])->name('leads.index');
+        Route::delete('/leads/{lead}', [AdminLeadController::class, 'destroy'])->name('leads.destroy');
 
         // Company Imports (file upload + queue)
         Route::get('/imports',                      [CompanyImportController::class, 'index'])->name('imports.index');

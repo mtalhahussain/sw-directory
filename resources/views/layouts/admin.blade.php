@@ -93,6 +93,10 @@
            class="nav-link @if(request()->routeIs('admin.reviews.*')) active @endif">
             <i class="bi bi-chat-square-text me-2"></i>{{ __('layout.admin_reviews') }}
         </a>
+        <a href="{{ route('admin.leads.index') }}"
+           class="nav-link @if(request()->routeIs('admin.leads.*')) active @endif">
+            <i class="bi bi-inbox me-2"></i>{{ __('layout.admin_leads') }}
+        </a>
 
         <div class="nav-section d-none">{{ __('layout.admin_cms') }}</div>
         <a href="{{ route('admin.pages.index') }}"
