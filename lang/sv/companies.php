@@ -29,6 +29,7 @@ return [
     'cta_website'            => 'Besök hemsida',
     'open_today'             => 'Öppet idag',
     'closed_today'           => 'Stängt idag',
+    'closed'                 => 'Stängt',
     'verified_company'       => 'Företaget är verifierat',
 
     // Landing (no search)
@@ -70,4 +71,11 @@ return [
     'section_gallery'    => 'Bilder',
     'section_info'       => 'Information',
     'registered'         => 'Registrerad:',
+    'day_0'              => 'Måndag',
+    'day_1'              => 'Tisdag',
+    'day_2'              => 'Onsdag',
+    'day_3'              => 'Torsdag',
+    'day_4'              => 'Fredag',
+    'day_5'              => 'Lördag',
+    'day_6'              => 'Söndag',
 ];

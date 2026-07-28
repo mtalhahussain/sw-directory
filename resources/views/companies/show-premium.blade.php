@@ -276,11 +276,10 @@
                         @endif
                         <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">Visa alla tider ▾</a>
                         <div class="collapse mt-2" id="opening-hours-week">
-                            @php $dayNames = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag']; @endphp
                             @foreach($company->openingHours as $hour)
                             <div class="d-flex justify-content-between small">
-                                <span>{{ $dayNames[$hour->day_of_week] }}</span>
-                                <span>{{ $hour->is_closed ? 'Stängt' : substr($hour->open_time, 0, 5).'–'.substr($hour->close_time, 0, 5) }}</span>
+                                <span>{{ __('companies.day_' . $hour->day_of_week) }}</span>
+                                <span>{{ $hour->is_closed ? __('companies.closed') : substr($hour->open_time, 0, 5).'–'.substr($hour->close_time, 0, 5) }}</span>
                             </div>
                             @endforeach
                         </div>
@@ -333,7 +332,7 @@
                     <div class="accordion-item">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
-                                    data-bs-target="#faq-{{ $faq->id }}">
+                                    data-bs-target="#faq-{{ $faq->id }}" aria-expanded="false" aria-controls="faq-{{ $faq->id }}">
                                 {{ $faq->question }}
                             </button>
                         </h2>

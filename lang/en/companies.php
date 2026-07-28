@@ -29,6 +29,7 @@ return [
     'cta_website'            => 'Visit Website',
     'open_today'             => 'Open today',
     'closed_today'           => 'Closed today',
+    'closed'                 => 'Closed',
     'verified_company'       => 'Verified company',
 
     // Landing (no search)
@@ -70,4 +71,11 @@ return [
     'section_gallery'    => 'Gallery',
     'section_info'       => 'Information',
     'registered'         => 'Registered:',
+    'day_0'              => 'Monday',
+    'day_1'              => 'Tuesday',
+    'day_2'              => 'Wednesday',
+    'day_3'              => 'Thursday',
+    'day_4'              => 'Friday',
+    'day_5'              => 'Saturday',
+    'day_6'              => 'Sunday',
 ];
