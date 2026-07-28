@@ -116,7 +116,111 @@
 
     <div class="row g-4">
         <div class="col-lg-8">
-            {{-- Left column sections added in Task 7 --}}
+
+            {{-- Om företaget --}}
+            @if($company->description || $company->extended_description)
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-building me-2 text-primary"></i>Om företaget
+                </div>
+                <div class="card-body">
+                    @if($company->description)
+                    <p class="mb-0">{{ $company->description }}</p>
+                    @endif
+                    @if($company->extended_description)
+                    <hr>
+                    <div class="text-body">{!! nl2br(e($company->extended_description)) !!}</div>
+                    @endif
+                </div>
+            </div>
+            @endif
+
+            {{-- Våra tjänster --}}
+            @if($company->services->isNotEmpty())
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-tools me-2 text-primary"></i>Våra tjänster
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        @foreach($company->services as $service)
+                        <div class="col-md-6">
+                            <div class="d-flex gap-2">
+                                <i class="bi {{ $service->icon ?? 'bi-check-circle' }} text-primary fs-4"></i>
+                                <div>
+                                    <div class="fw-semibold">{{ $service->title }}</div>
+                                    @if($service->description)
+                                    <div class="small text-muted">{{ \Illuminate\Support\Str::limit($service->description, 100) }}</div>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
+
+            {{-- Lead capture --}}
+            <div class="card border-0 shadow-sm mb-4" id="kontakta-oss">
+                <div class="card-body text-white" style="background: var(--brand-blue); border-radius: .375rem;">
+                    <h5 class="fw-bold mb-1">Behöver du hjälp?</h5>
+                    <p class="mb-3">Fyll i formuläret så hör vi av oss så snart vi kan.</p>
+
+                    @if(session('lead_success'))
+                    <div class="alert alert-success py-2 small">{{ session('lead_success') }}</div>
+                    @endif
+
+                    <form method="POST" action="{{ route('companies.leads.store', $company->slug) }}">
+                        @csrf
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror"
+                                       placeholder="Ditt namn" value="{{ old('name') }}">
+                                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-md-6">
+                                <input type="text" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
+                                       placeholder="Telefon eller e-post" value="{{ old('contact') }}">
+                                @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-12">
+                                <textarea name="message" rows="2" class="form-control form-control-sm @error('message') is-invalid @enderror"
+                                          placeholder="Vad behöver du hjälp med?">{{ old('message') }}</textarea>
+                                @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-light btn-sm fw-semibold">Kontakta oss</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @include('companies.partials._reviews', ['company' => $company])
+
+            {{-- Hitta hit --}}
+            @if($company->full_address)
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-map me-2 text-primary"></i>Hitta hit
+                </div>
+                <div class="card-body">
+                    @if(config('services.google_maps.embed_key'))
+                    <div class="ratio ratio-16x9 mb-2">
+                        <iframe src="https://www.google.com/maps/embed/v1/place?key={{ config('services.google_maps.embed_key') }}&q={{ urlencode($company->full_address) }}"
+                                style="border:0;" allowfullscreen loading="lazy"></iframe>
+                    </div>
+                    @endif
+                    <p class="small text-muted mb-1">{{ $company->full_address }}</p>
+                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($company->full_address) }}"
+                       target="_blank" rel="noopener" class="small">
+                        Visa större karta <i class="bi bi-box-arrow-up-right"></i>
+                    </a>
+                </div>
+            </div>
+            @endif
+
         </div>
         <div class="col-lg-4">
             {{-- Right column sections added in Task 8 --}}
