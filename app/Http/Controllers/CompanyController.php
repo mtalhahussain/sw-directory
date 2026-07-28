@@ -113,10 +113,12 @@ class CompanyController extends Controller
     {
         $company = Company::active()
             ->where('slug', $slug)
-            ->with(['financials', 'images', 'approvedReviews'])
+            ->with(['financials', 'images', 'approvedReviews', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
             ->firstOrFail();
 
-        return view('companies.show', compact('company'));
+        $view = $company->is_premium ? 'companies.show-premium' : 'companies.show';
+
+        return view($view, compact('company'));
     }
 }
 

@@ -178,6 +178,13 @@ class Company extends Model
             : $this->approvedReviews()->count();
     }
 
+    public function getTodayOpeningHourAttribute(): ?CompanyOpeningHour
+    {
+        $todayIndex = (int) now()->format('N') - 1;
+
+        return $this->openingHours->firstWhere('day_of_week', $todayIndex);
+    }
+
     public static function generateSlug(string $name, string $orgNumber): string
     {
         $base = Str::slug($name);

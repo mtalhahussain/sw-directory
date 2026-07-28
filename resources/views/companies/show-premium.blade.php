@@ -1,0 +1,127 @@
+@extends('layouts.app')
+
+@section('title', $company->company_name)
+@section('meta_description', $company->meta_description ?? $company->description)
+
+@section('content')
+<div class="container">
+
+    {{-- Breadcrumb --}}
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb small">
+            <li class="breadcrumb-item"><a href="{{ route('companies.index') }}">{{ __('companies.breadcrumb') }}</a></li>
+            <li class="breadcrumb-item active">{{ $company->company_name }}</li>
+        </ol>
+    </nav>
+
+    {{-- ── Hero band ────────────────────────────────────────────────── --}}
+    @php $heroImage = $company->images->firstWhere('type', 'hero'); @endphp
+    <div class="rounded-4 mb-4 position-relative overflow-hidden text-white"
+         style="background: var(--brand-dark); min-height: 320px;">
+        @if($heroImage)
+        <img src="{{ asset('storage/' . $heroImage->image_path) }}" alt="{{ $company->company_name }}"
+             class="position-absolute top-0 end-0 h-100 d-none d-md-block"
+             style="width:55%; object-fit:cover; opacity:0.85;">
+        @endif
+
+        <div class="p-4 p-md-5 position-relative" style="max-width: 640px;">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                @if($company->logo_path)
+                <img src="{{ asset('storage/' . $company->logo_path) }}"
+                     alt="{{ $company->company_name }}"
+                     class="rounded bg-white p-2" style="width:72px;height:72px;object-fit:contain;">
+                @else
+                <div class="rounded bg-white bg-opacity-25 d-flex align-items-center justify-content-center"
+                     style="width:72px;height:72px;flex-shrink:0;">
+                    <i class="bi bi-building" style="font-size:2rem;"></i>
+                </div>
+                @endif
+                <div>
+                    <h1 class="h3 mb-1 fw-bold">
+                        {{ $company->company_name }}
+                        @if($company->premium_badge)
+                        <i class="bi bi-patch-check-fill text-info ms-1" style="font-size:1.1rem;"></i>
+                        @endif
+                    </h1>
+                    @if($company->industry_description)
+                    <div class="text-white-50">{{ $company->industry_description }}</div>
+                    @endif
+                    @if($company->reviews_count)
+                    <div class="small mt-1">
+                        <span class="text-warning">{{ str_repeat('★', round($company->average_rating)) }}</span>
+                        {{ $company->average_rating }} ({{ $company->reviews_count }} omdömen)
+                    </div>
+                    @endif
+                </div>
+            </div>
+
+            <div class="small text-white-50 mb-3 d-flex flex-wrap gap-3">
+                @if($company->city)
+                <span><i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif</span>
+                @endif
+                @if($company->today_opening_hour)
+                <span>
+                    <i class="bi bi-clock me-1"></i>
+                    @if(!$company->today_opening_hour->is_closed)
+                        {{ __('companies.open_today') }} {{ substr($company->today_opening_hour->open_time, 0, 5) }}–{{ substr($company->today_opening_hour->close_time, 0, 5) }}
+                    @else
+                        {{ __('companies.closed_today') }}
+                    @endif
+                </span>
+                @endif
+                @if($company->premium_badge)
+                <span><i class="bi bi-patch-check me-1"></i>{{ __('companies.verified_company') }}</span>
+                @endif
+            </div>
+
+            @if($company->description)
+            <p class="mb-4">{{ $company->description }}</p>
+            @endif
+
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#kontakta-oss" class="btn btn-light fw-semibold">
+                    <i class="bi bi-send me-1"></i>{{ __('companies.cta_contact') }}
+                </a>
+                @if($company->phone)
+                <a href="tel:{{ $company->phone }}" class="btn btn-outline-light">
+                    <i class="bi bi-telephone me-1"></i>{{ __('companies.cta_call', ['phone' => $company->phone]) }}
+                </a>
+                @endif
+                @if($company->website_url)
+                <a href="{{ $company->website_url }}" target="_blank" rel="noopener" class="btn btn-outline-light">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>{{ __('companies.cta_website') }}
+                </a>
+                @endif
+            </div>
+        </div>
+    </div>
+
+    {{-- ── USP strip ────────────────────────────────────────────────── --}}
+    <div class="row g-3 mb-4 text-center">
+        @foreach([
+            ['icon' => 'bi-lightning-charge', 'title' => __('companies.usp_fast_help_title'), 'desc' => __('companies.usp_fast_help_desc')],
+            ['icon' => 'bi-tag', 'title' => __('companies.usp_fixed_price_title'), 'desc' => __('companies.usp_fixed_price_desc')],
+            ['icon' => 'bi-gear', 'title' => __('companies.usp_equipment_title'), 'desc' => __('companies.usp_equipment_desc')],
+            ['icon' => 'bi-shield-check', 'title' => __('companies.usp_guarantee_title'), 'desc' => __('companies.usp_guarantee_desc')],
+        ] as $usp)
+        <div class="col-6 col-md-3">
+            <div class="p-3">
+                <i class="bi {{ $usp['icon'] }} text-primary fs-3 d-block mb-2"></i>
+                <div class="fw-semibold small">{{ $usp['title'] }}</div>
+                <div class="text-muted small">{{ $usp['desc'] }}</div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {{-- Left column sections added in Task 7 --}}
+        </div>
+        <div class="col-lg-4">
+            {{-- Right column sections added in Task 8 --}}
+        </div>
+    </div>
+
+</div>
+@endsection
