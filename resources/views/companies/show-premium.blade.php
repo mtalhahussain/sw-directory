@@ -223,7 +223,129 @@
 
         </div>
         <div class="col-lg-4">
-            {{-- Right column sections added in Task 8 --}}
+
+            {{-- Kontaktuppgifter --}}
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>{{ __('companies.section_info') }}
+                </div>
+                <ul class="list-group list-group-flush">
+                    @if($company->street_address)
+                    <li class="list-group-item d-flex gap-2">
+                        <i class="bi bi-geo-alt text-muted mt-1"></i>
+                        <div>
+                            {{ $company->street_address }}<br>
+                            {{ $company->postal_code }} {{ $company->city }}<br>
+                            @if($company->municipality)<small class="text-muted">{{ $company->municipality }}, {{ $company->county }}</small>@endif
+                        </div>
+                    </li>
+                    @elseif($company->registered_address)
+                    <li class="list-group-item d-flex gap-2">
+                        <i class="bi bi-geo-alt text-muted mt-1"></i>
+                        <div>{{ $company->registered_address }}</div>
+                    </li>
+                    @endif
+                    @if($company->phone)
+                    <li class="list-group-item">
+                        <i class="bi bi-telephone me-2 text-muted"></i>
+                        <a href="tel:{{ $company->phone }}">{{ $company->phone }}</a>
+                    </li>
+                    @endif
+                    @if($company->email)
+                    <li class="list-group-item">
+                        <i class="bi bi-envelope me-2 text-muted"></i>
+                        <a href="mailto:{{ $company->email }}">{{ $company->email }}</a>
+                    </li>
+                    @endif
+                    @if($company->website_url)
+                    <li class="list-group-item">
+                        <i class="bi bi-globe me-2 text-muted"></i>
+                        <a href="{{ $company->website_url }}" target="_blank" rel="noopener">
+                            {{ parse_url($company->website_url, PHP_URL_HOST) }}
+                            <i class="bi bi-box-arrow-up-right ms-1 small"></i>
+                        </a>
+                    </li>
+                    @endif
+                    @if($company->openingHours->isNotEmpty())
+                    <li class="list-group-item">
+                        <i class="bi bi-clock me-2 text-muted"></i>
+                        @if($company->today_opening_hour && !$company->today_opening_hour->is_closed)
+                            {{ __('companies.open_today') }} {{ substr($company->today_opening_hour->open_time, 0, 5) }}–{{ substr($company->today_opening_hour->close_time, 0, 5) }}
+                        @else
+                            {{ __('companies.closed_today') }}
+                        @endif
+                        <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">Visa alla tider ▾</a>
+                        <div class="collapse mt-2" id="opening-hours-week">
+                            @php $dayNames = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag']; @endphp
+                            @foreach($company->openingHours as $hour)
+                            <div class="d-flex justify-content-between small">
+                                <span>{{ $dayNames[$hour->day_of_week] }}</span>
+                                <span>{{ $hour->is_closed ? 'Stängt' : substr($hour->open_time, 0, 5).'–'.substr($hour->close_time, 0, 5) }}</span>
+                            </div>
+                            @endforeach
+                        </div>
+                    </li>
+                    @endif
+                    @if($company->socials->whereNotNull('url')->isNotEmpty())
+                    <li class="list-group-item">
+                        @php $socialIcons = ['facebook' => 'bi-facebook', 'instagram' => 'bi-instagram', 'linkedin' => 'bi-linkedin', 'google' => 'bi-google']; @endphp
+                        @foreach($company->socials->whereNotNull('url') as $social)
+                        <a href="{{ $social->url }}" target="_blank" rel="noopener" class="me-2 text-dark">
+                            <i class="bi {{ $socialIcons[$social->platform] ?? 'bi-link-45deg' }} fs-5"></i>
+                        </a>
+                        @endforeach
+                    </li>
+                    @endif
+                    @if($company->industry_description)
+                    <li class="list-group-item">
+                        <i class="bi bi-briefcase me-2 text-muted"></i>
+                        {{ $company->industry_description }}
+                        @if($company->industry_code)
+                        <br><small class="text-muted">SNI: {{ $company->industry_code }}</small>
+                        @endif
+                    </li>
+                    @endif
+                </ul>
+            </div>
+
+            {{-- Certifieringar --}}
+            @if($company->certifications->isNotEmpty())
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Certifieringar &amp; försäkringar</div>
+                <ul class="list-group list-group-flush">
+                    @foreach($company->certifications as $cert)
+                    <li class="list-group-item">
+                        <i class="bi {{ $cert->icon ?? 'bi-patch-check' }} text-success me-2"></i>{{ $cert->title }}
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
+            @include('companies.partials._gallery', ['company' => $company])
+
+            {{-- Vanliga frågor --}}
+            @if($company->faqs->isNotEmpty())
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-header bg-white fw-semibold">Vanliga frågor</div>
+                <div class="accordion accordion-flush" id="faqAccordion">
+                    @foreach($company->faqs as $faq)
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                                    data-bs-target="#faq-{{ $faq->id }}">
+                                {{ $faq->question }}
+                            </button>
+                        </h2>
+                        <div id="faq-{{ $faq->id }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body small">{{ $faq->answer }}</div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+            @endif
+
         </div>
     </div>
 
