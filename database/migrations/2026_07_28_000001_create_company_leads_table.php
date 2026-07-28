@@ -15,8 +15,6 @@ return new class extends Migration
             $table->string('contact');
             $table->text('message');
             $table->timestamps();
-
-            $table->index(['company_id', 'created_at']);
         });
     }
 
