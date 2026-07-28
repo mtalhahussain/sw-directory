@@ -24,12 +24,12 @@ return [
     'usp_equipment_desc'     => 'Effective, gentle methods',
     'usp_guarantee_title'    => 'Satisfaction Guarantee',
     'usp_guarantee_desc'     => 'We stand behind our work',
-    'cta_contact'            => 'Kontakta oss',
-    'cta_call'               => 'Ring :phone',
-    'cta_website'            => 'Besök hemsida',
-    'open_today'             => 'Öppet idag',
-    'closed_today'           => 'Stängt idag',
-    'verified_company'       => 'Företaget är verifierat',
+    'cta_contact'            => 'Contact Us',
+    'cta_call'               => 'Call :phone',
+    'cta_website'            => 'Visit Website',
+    'open_today'             => 'Open today',
+    'closed_today'           => 'Closed today',
+    'verified_company'       => 'Verified company',
 
     // Landing (no search)
     'intent_lookup_title'  => 'Look Up a Company',
