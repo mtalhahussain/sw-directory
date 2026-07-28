@@ -74,6 +74,40 @@
 
         <div class="collapse navbar-collapse" id="navMain">
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('companies.index') }}">{{ __('layout.search_companies') }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('companies.index') }}#industries">{{ __('layout.nav_industries') }}</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{{ route('pages.show', 'om-oss') }}">{{ __('layout.nav_about') }}</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        {{ __('layout.nav_for_companies') }}
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="{{ route('pages.show', 'for-foretag') }}">
+                                {{ __('layout.nav_for_companies') }}
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+
+            <ul class="navbar-nav align-items-lg-center gap-lg-1 me-2">
+                <li class="nav-item">
+                    <a class="nav-link" href="#" tabindex="-1" aria-disabled="true">
+                        <i class="bi bi-heart me-1"></i>{{ __('layout.nav_favorites') }}
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="btn btn-sm btn-light fw-semibold" href="#" tabindex="-1" aria-disabled="true">
+                        {{ __('layout.nav_login') }}
+                    </a>
+                </li>
             </ul>
 
             {{-- Language switcher --}}

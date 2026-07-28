@@ -5,6 +5,11 @@ return [
     'brand'              => 'Företagskatalogen',
     'search_companies'   => 'Search Companies',
     'search_placeholder' => 'Company name, org.nr, city…',
+    'nav_industries'      => 'Industries',
+    'nav_about'            => 'About Us',
+    'nav_for_companies'    => 'For Businesses',
+    'nav_favorites'        => 'Favorites',
+    'nav_login'            => 'Log In',
     'toggle_menu'        => 'Menu',
 
     // Footer
