@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
+use App\Http\Controllers\LeadController;
 use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
@@ -40,6 +41,10 @@ Route::get('/foretag/{slug}', [CompanyController::class, 'show'])->name('compani
 
 Route::post('/foretag/{slug}/reviews', [ReviewController::class, 'store'])
     ->name('companies.reviews.store')
+    ->middleware('throttle:5,1');
+
+Route::post('/foretag/{slug}/leads', [LeadController::class, 'store'])
+    ->name('companies.leads.store')
     ->middleware('throttle:5,1');
 
 Route::get('/sida/{slug}', [PageController::class, 'show'])->name('pages.show');
