@@ -6,7 +6,9 @@ use App\Mail\CompanyLeadReceived;
 use App\Models\Company;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class LeadController extends Controller
 {
@@ -23,7 +25,16 @@ class LeadController extends Controller
         $lead = $company->leads()->create($data);
 
         if ($company->email) {
-            Mail::to($company->email)->send(new CompanyLeadReceived($lead));
+            try {
+                Mail::to($company->email)->send(new CompanyLeadReceived($lead));
+            } catch (Throwable $e) {
+                // The lead is already saved above — a mail delivery failure shouldn't
+                // turn into a 500 for the visitor. Log it so it can be investigated.
+                Log::warning('Failed to send CompanyLeadReceived email', [
+                    'lead_id' => $lead->id,
+                    'error'   => $e->getMessage(),
+                ]);
+            }
         }
 
         return redirect()->route('companies.show', $company->slug)

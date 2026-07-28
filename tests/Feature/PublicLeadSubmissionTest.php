@@ -72,4 +72,23 @@ class PublicLeadSubmissionTest extends TestCase
 
         $response->assertSessionHasErrors(['name', 'contact', 'message']);
     }
+
+    public function test_mail_failure_does_not_prevent_the_lead_from_being_saved_or_break_the_response(): void
+    {
+        Mail::shouldReceive('to->send')->andThrow(new \RuntimeException('SMTP connection failed'));
+
+        $company = Company::factory()->create(['email' => 'kontakt@example.se']);
+
+        $response = $this->post(route('companies.leads.store', $company->slug), [
+            'name'    => 'Anna Svensson',
+            'contact' => '070-1234567',
+            'message' => 'Kan ni offerera en badrumsrenovering?',
+        ]);
+
+        $response->assertRedirect(route('companies.show', $company->slug));
+        $this->assertDatabaseHas('company_leads', [
+            'company_id' => $company->id,
+            'name'       => 'Anna Svensson',
+        ]);
+    }
 }
