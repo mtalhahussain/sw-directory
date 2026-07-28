@@ -118,6 +118,11 @@ class Company extends Model
         return $this->hasMany(CompanyReview::class);
     }
 
+    public function leads()
+    {
+        return $this->hasMany(CompanyLead::class);
+    }
+
     public function approvedReviews()
     {
         return $this->hasMany(CompanyReview::class)->where('is_approved', true);
