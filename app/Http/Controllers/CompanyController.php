@@ -11,14 +11,30 @@ class CompanyController extends Controller
 {
     private const SIMILAR_COMPANIES_LIMIT = 5;
 
+    private const DEFAULT_NEARBY_CITY = 'Stockholm';
+
+    private const POPULAR_TRADES = [
+        ['keyword' => 'Elektriker',  'lang_key' => 'trade_electrician', 'icon' => 'bi-lightning-charge'],
+        ['keyword' => 'Målare',      'lang_key' => 'trade_painter',     'icon' => 'bi-brush'],
+        ['keyword' => 'Rörmokare',   'lang_key' => 'trade_plumber',     'icon' => 'bi-droplet'],
+        ['keyword' => 'Bilverkstad', 'lang_key' => 'trade_car_repair',  'icon' => 'bi-car-front'],
+        ['keyword' => 'Frisör',      'lang_key' => 'trade_hairdresser', 'icon' => 'bi-scissors'],
+        ['keyword' => 'Restaurang',  'lang_key' => 'trade_restaurant',  'icon' => 'bi-cup-hot'],
+        ['keyword' => 'Tandläkare',  'lang_key' => 'trade_dentist',     'icon' => 'bi-emoji-smile'],
+        ['keyword' => 'Advokat',     'lang_key' => 'trade_lawyer',      'icon' => 'bi-briefcase'],
+        ['keyword' => 'Flyttfirma',  'lang_key' => 'trade_moving',      'icon' => 'bi-truck'],
+        ['keyword' => 'Redovisning', 'lang_key' => 'trade_accounting',  'icon' => 'bi-calculator'],
+    ];
+
     public function index(Request $request, CompanySearchService $searchService)
     {
         $search   = trim($request->input('q', ''));
         $county   = $request->input('county');
         $industry = $request->input('industry');
         $city     = $request->input('city');
+        $trade    = trim($request->input('trade', ''));
 
-        $isSearching = $search !== '' || $county !== null || $industry !== null || $city !== null;
+        $isSearching = $search !== '' || $county !== null || $industry !== null || $city !== null || $trade !== '';
 
         // Cache dropdown data — scans 575K rows, changes only on import
         $counties = Cache::remember('companies:counties', 3600, fn() =>
@@ -34,7 +50,22 @@ class CompanyController extends Controller
         $noExactMatchMessage = null;
 
         if ($isSearching) {
-            if ($county !== null && $city === null && $industry === null && $search === '') {
+            if ($trade !== '') {
+                // Popular-search / nearby-you pill click — a plain industry-description
+                // text filter, no smart tiered search involved (mirrors the county bypass below).
+                $query = Company::active()->where('industry_classification', 'like', "%{$trade}%");
+                if ($city !== null) {
+                    $query->where('city', $city);
+                }
+
+                $companies = $query->prioritised()->paginate(20)->withQueryString();
+
+                $tiers = [[
+                    'key'       => 'exact',
+                    'title'     => $city ? "Företag inom {$trade} i {$city}" : "Företag inom {$trade}",
+                    'companies' => $companies,
+                ]];
+            } elseif ($county !== null && $city === null && $industry === null && $search === '') {
                 // Plain "browse by county" pill click — no smart search involved.
                 $query = Company::active()->where('county', $county);
 
@@ -58,7 +89,37 @@ class CompanyController extends Controller
             $exactTier['companies']->withQueryString();
         }
 
-        return view('companies.index', compact('tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage', 'exactTier'));
+        $companiesCount   = null;
+        $premiumSpotlight = collect();
+        $nearbyCity       = null;
+        $nearbyCounts     = collect();
+
+        if (! $isSearching) {
+            $companiesCount = Cache::remember('companies:active-count', 3600, fn() =>
+                Company::active()->count()
+            );
+
+            $premiumSpotlight = Company::active()->where('is_premium', true)->inRandomOrder()->take(4)->get();
+
+            $nearbyCity = $request->input('nearby_city', self::DEFAULT_NEARBY_CITY);
+
+            $nearbyCounts = collect(self::POPULAR_TRADES)->take(6)->map(fn($t) => [
+                'keyword'  => $t['keyword'],
+                'lang_key' => $t['lang_key'],
+                'icon'     => $t['icon'],
+                'count'    => Company::active()
+                    ->where('city', $nearbyCity)
+                    ->where('industry_classification', 'like', "%{$t['keyword']}%")
+                    ->count(),
+            ]);
+        }
+
+        $popularTrades = self::POPULAR_TRADES;
+
+        return view('companies.index', compact(
+            'tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage', 'exactTier',
+            'companiesCount', 'premiumSpotlight', 'nearbyCity', 'nearbyCounts', 'popularTrades'
+        ));
     }
 
     // ── Live search suggestions ────────────────────────────────────────────
