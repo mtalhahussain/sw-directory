@@ -99,12 +99,12 @@
 
             <ul class="navbar-nav align-items-lg-center gap-lg-1 me-2">
                 <li class="nav-item">
-                    <a class="nav-link" href="#" tabindex="-1" aria-disabled="true">
+                    <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" onclick="return false">
                         <i class="bi bi-heart me-1"></i>{{ __('layout.nav_favorites') }}
                     </a>
                 </li>
                 <li class="nav-item">
-                    <a class="btn btn-sm btn-light fw-semibold" href="#" tabindex="-1" aria-disabled="true">
+                    <a class="btn btn-sm btn-light fw-semibold disabled" href="#" tabindex="-1" aria-disabled="true" onclick="return false">
                         {{ __('layout.nav_login') }}
                     </a>
                 </li>
