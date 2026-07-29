@@ -118,7 +118,29 @@ class CompanyController extends Controller
 
         $view = $company->is_premium ? 'companies.show-premium' : 'companies.show';
 
-        return view($view, compact('company'));
+        $similar = $this->similarCompanies($company);
+
+        return view($view, compact('company', 'similar'));
+    }
+
+    private function similarCompanies(Company $company)
+    {
+        $sameCity = Company::active()
+            ->where('id', '!=', $company->id)
+            ->where('industry_classification', $company->industry_classification)
+            ->where('city', $company->city)
+            ->limit(5)
+            ->get();
+
+        if ($sameCity->isNotEmpty()) {
+            return $sameCity;
+        }
+
+        return Company::active()
+            ->where('id', '!=', $company->id)
+            ->where('industry_classification', $company->industry_classification)
+            ->limit(5)
+            ->get();
     }
 }
 

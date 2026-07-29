@@ -293,6 +293,34 @@
 
     </div>
 
+    {{-- Liknande företag --}}
+    @if($similar->isNotEmpty())
+    <div class="mt-4">
+        <h5 class="fw-semibold mb-3">{{ __('companies.similar_companies_title', ['city' => $company->city]) }}</h5>
+        <div class="row g-3">
+            @foreach($similar as $s)
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <div class="rounded-circle bg-light mx-auto mb-2 d-flex align-items-center justify-content-center"
+                             style="width:48px;height:48px;">
+                            <i class="bi bi-building text-muted"></i>
+                        </div>
+                        <div class="fw-semibold small">{{ $s->company_name }}</div>
+                        <div class="text-muted small mb-2">
+                            {{ $s->industry_classification }}<br>{{ $s->city }}
+                        </div>
+                        <a href="{{ route('companies.show', $s->slug) }}" class="btn btn-sm btn-outline-primary w-100">
+                            {{ __('companies.similar_view_profile') }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     {{-- Upsell banner (bottom) --}}
     <div class="card border-0 shadow-sm mb-4 mt-4" style="background:#eef6fc;">
         <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">

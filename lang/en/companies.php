@@ -87,4 +87,6 @@ return [
     'day_4'              => 'Friday',
     'day_5'              => 'Saturday',
     'day_6'              => 'Sunday',
+    'similar_companies_title' => 'Similar companies in :city',
+    'similar_view_profile'    => 'View profile',
 ];

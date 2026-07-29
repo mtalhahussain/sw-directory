@@ -87,4 +87,6 @@ return [
     'day_4'              => 'Fredag',
     'day_5'              => 'Lördag',
     'day_6'              => 'Söndag',
+    'similar_companies_title' => 'Liknande företag i :city',
+    'similar_view_profile'    => 'Visa profil',
 ];
