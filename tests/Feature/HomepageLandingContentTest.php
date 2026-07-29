@@ -75,6 +75,26 @@ class HomepageLandingContentTest extends TestCase
         $response->assertDontSee('Ett Måleri AB');
     }
 
+    public function test_trade_and_city_filters_combine_when_a_nearby_you_tile_is_clicked(): void
+    {
+        Company::factory()->create([
+            'company_name'             => 'Elektriker i Stockholm AB',
+            'industry_classification'  => 'Elektriker',
+            'city'                     => 'Stockholm',
+        ]);
+        Company::factory()->create([
+            'company_name'             => 'Elektriker i Uppsala AB',
+            'industry_classification'  => 'Elektriker',
+            'city'                     => 'Uppsala',
+        ]);
+
+        $response = $this->get('/foretag?' . http_build_query(['trade' => 'Elektriker', 'city' => 'Stockholm']));
+
+        $response->assertOk();
+        $response->assertSee('Elektriker i Stockholm AB');
+        $response->assertDontSee('Elektriker i Uppsala AB');
+    }
+
     public function test_search_results_view_does_not_show_landing_only_sections(): void
     {
         Company::factory()->create(['company_name' => 'Sökt Bolag AB']);
