@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Cache;
 
 class CompanyController extends Controller
 {
+    private const SIMILAR_COMPANIES_LIMIT = 5;
+
     public function index(Request $request, CompanySearchService $searchService)
     {
         $search   = trim($request->input('q', ''));
@@ -125,22 +127,23 @@ class CompanyController extends Controller
 
     private function similarCompanies(Company $company)
     {
-        $sameCity = Company::active()
-            ->where('id', '!=', $company->id)
-            ->where('industry_classification', $company->industry_classification)
-            ->where('city', $company->city)
-            ->limit(5)
-            ->get();
-
-        if ($sameCity->isNotEmpty()) {
-            return $sameCity;
+        if (blank($company->industry_classification)) {
+            return collect();
         }
 
-        return Company::active()
+        $base = Company::active()
             ->where('id', '!=', $company->id)
-            ->where('industry_classification', $company->industry_classification)
-            ->limit(5)
-            ->get();
+            ->where('industry_classification', $company->industry_classification);
+
+        if (filled($company->city)) {
+            $sameCity = (clone $base)->where('city', $company->city)->limit(self::SIMILAR_COMPANIES_LIMIT)->get();
+
+            if ($sameCity->isNotEmpty()) {
+                return $sameCity;
+            }
+        }
+
+        return $base->limit(self::SIMILAR_COMPANIES_LIMIT)->get();
     }
 }
 
