@@ -54,4 +54,21 @@ class FreeProfileUpsellTest extends TestCase
         $response->assertOk();
         $response->assertDontSee(__('companies.section_share'));
     }
+
+    public function test_free_profile_shows_the_map_with_full_address(): void
+    {
+        config(['services.google_maps.embed_key' => 'test-key']);
+
+        $company = Company::factory()->create([
+            'street_address' => 'Stortorget 12',
+            'postal_code'    => '703 61',
+            'city'           => 'Örebro',
+        ]);
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee(urlencode($company->full_address), false);
+        $response->assertSee('maps/embed/v1/place?key=test-key', false);
+    }
 }

@@ -308,7 +308,7 @@
                         </div>
                         <div class="fw-semibold small">{{ $s->company_name }}</div>
                         <div class="text-muted small mb-2">
-                            {{ $s->industry_classification }}<br>{{ $s->city }}
+                            {{ $s->industry_description }}<br>{{ $s->city }}
                         </div>
                         <a href="{{ route('companies.show', $s->slug) }}" class="btn btn-sm btn-outline-primary w-100">
                             {{ __('companies.similar_view_profile') }}
