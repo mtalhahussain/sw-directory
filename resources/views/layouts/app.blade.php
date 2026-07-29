@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="@yield('meta_description', config('app.description', __('companies.meta_desc')))">
     <meta name="keywords"    content="@yield('meta_keywords', 'företag, organisationsnummer, bolag, Sverige')">
+    <link rel="canonical" href="@yield('canonical', url()->current())">
     <title>@yield('title', config('app.name', __('layout.brand'))) – Svensk Företagskatalog</title>
 
     {{-- Bootstrap 5 --}}

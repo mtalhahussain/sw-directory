@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\CompanyController as AdminCompanyController;
@@ -35,6 +36,8 @@ Route::get('/language/{locale}', function (string $locale) {
 Route::get('/', function () {
     return redirect()->route('companies.index');
 })->name('home');
+
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 
 Route::get('/foretag', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/foretag-suggest', [CompanyController::class, 'suggest'])->name('companies.suggest');
