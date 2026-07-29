@@ -257,13 +257,10 @@
                         </a>
                     </li>
                     @endif
-                    @if($company->industry_description)
+                    @if($company->industry_code)
                     <li class="list-group-item">
                         <i class="bi bi-briefcase me-2 text-muted"></i>
-                        {{ $company->industry_description }}
-                        @if($company->industry_code)
-                        <br><small class="text-muted">SNI: {{ $company->industry_code }}</small>
-                        @endif
+                        <small class="text-muted">SNI: {{ $company->industry_code }}</small>
                     </li>
                     @endif
                     @if($company->registered_date)
