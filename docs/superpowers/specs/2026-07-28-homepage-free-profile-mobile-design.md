@@ -218,6 +218,17 @@ throughout the app.
 - No new JS tests — no new JS is introduced (share links and nav links are plain
   anchors, same conventions as the rest of the app).
 
+## Deployment Note
+
+Every new CTA this sub-project adds — the navbar's "Om oss"/"För företag" links,
+both free-profile upsell banners, and the homepage bottom banner — links to a CMS
+page seeded by `PageSeeder` (Task 1). `PageController::show()` uses `firstOrFail()`,
+so on any environment where that seeder hasn't been run, all of those links 404.
+**Run `php artisan db:seed` (or `php artisan db:seed --class=Database\Seeders\PageSeeder`)
+after deploying this sub-project**, before or immediately after the deploy — it's
+idempotent (`firstOrCreate`), safe to run multiple times, and won't duplicate the
+existing admin user or pages.
+
 ## Non-Goals (explicitly out of scope, restated for clarity)
 
 - A new dedicated homepage route/view separate from `companies.index`.
