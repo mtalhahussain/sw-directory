@@ -53,6 +53,15 @@ return [
     'how_contact_desc'   => 'Adresser, telefonnummer och branschkod – allt samlat på ett ställe.',
     'browse_county'      => 'Bläddra efter län',
     'badge_highlighted'  => 'Utvald',
+    'upsell_basic_profile' => 'Detta är en grundläggande företagsprofil. Vill du synas mer? Uppgradera till Premium för att visa mer information, bilder och tjänster.',
+    'upsell_read_more'     => 'Läs mer om Premium',
+    'upsell_bottom_title'  => 'Vill du synas mer?',
+    'upsell_bottom_desc'   => 'Uppgradera till Premium och få fler besökare, bättre synlighet och möjlighet att visa mer om ditt företag.',
+    'section_categories'   => 'Kategorier',
+    'section_share'        => 'Dela företaget',
+    'share_facebook'       => 'Dela på Facebook',
+    'share_linkedin'       => 'Dela på LinkedIn',
+    'share_email'          => 'Dela via e-post',
 
     // Show page
     'breadcrumb'         => 'Företag',

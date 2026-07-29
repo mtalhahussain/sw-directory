@@ -1,0 +1,57 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Company;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class FreeProfileUpsellTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_free_profile_shows_upsell_banners_and_read_more_link(): void
+    {
+        $company = Company::factory()->create();
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee(__('companies.upsell_basic_profile'));
+        $response->assertSee(__('companies.upsell_bottom_title'));
+        $response->assertSee(route('pages.show', 'for-foretag'), false);
+    }
+
+    public function test_free_profile_shows_kategorier_card(): void
+    {
+        $company = Company::factory()->create(['industry_description' => 'VVS & Rör']);
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee(__('companies.section_categories'));
+        $response->assertSee('VVS &amp; Rör', false);
+    }
+
+    public function test_free_profile_shows_share_links(): void
+    {
+        $company = Company::factory()->create();
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee(__('companies.section_share'));
+        $response->assertSee('facebook.com/sharer', false);
+        $response->assertSee('linkedin.com/sharing', false);
+    }
+
+    public function test_premium_profile_does_not_show_the_free_tier_share_block(): void
+    {
+        $company = Company::factory()->premium()->create();
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertDontSee(__('companies.section_share'));
+    }
+}

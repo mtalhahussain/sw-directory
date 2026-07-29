@@ -14,6 +14,18 @@
         </ol>
     </nav>
 
+    {{-- Upsell banner (top) --}}
+    <div class="alert border-0 shadow-sm mb-4 d-flex justify-content-between align-items-center flex-wrap gap-2"
+         style="background:#eef6fc;">
+        <div class="d-flex align-items-start gap-2">
+            <i class="bi bi-info-circle text-primary mt-1"></i>
+            <span class="small">{{ __('companies.upsell_basic_profile') }}</span>
+        </div>
+        <a href="{{ route('pages.show', 'for-foretag') }}" class="btn btn-primary btn-sm text-nowrap">
+            {{ __('companies.upsell_read_more') }}
+        </a>
+    </div>
+
     <div class="row g-4">
 
         {{-- Left: main info --}}
@@ -262,8 +274,42 @@
                     @endif
                 </ul>
             </div>
+
+            {{-- Kategorier --}}
+            @if($company->industry_description)
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white fw-semibold">{{ __('companies.section_categories') }}</div>
+                <div class="card-body">
+                    <span class="badge rounded-pill" style="background:rgba(0,91,154,.1);color:var(--brand-blue);">
+                        {{ $company->industry_description }}
+                    </span>
+                </div>
+            </div>
+            @endif
+
+            {{-- Hitta hit --}}
+            @include('companies.partials._map', ['company' => $company])
+
+            {{-- Dela företaget --}}
+            @include('companies.partials._share', ['company' => $company])
         </div>
 
+    </div>
+
+    {{-- Upsell banner (bottom) --}}
+    <div class="card border-0 shadow-sm mb-4 mt-4" style="background:#eef6fc;">
+        <div class="card-body d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-2">
+                <i class="bi bi-gem text-primary fs-4"></i>
+                <div>
+                    <div class="fw-semibold">{{ __('companies.upsell_bottom_title') }}</div>
+                    <div class="small text-muted">{{ __('companies.upsell_bottom_desc') }}</div>
+                </div>
+            </div>
+            <a href="{{ route('pages.show', 'for-foretag') }}" class="btn btn-primary text-nowrap">
+                {{ __('companies.upsell_read_more') }}
+            </a>
+        </div>
     </div>
 </div>
 @endsection

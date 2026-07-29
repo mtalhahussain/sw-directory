@@ -53,6 +53,15 @@ return [
     'how_contact_desc'   => 'Addresses, phone numbers and industry codes – all in one place.',
     'browse_county'      => 'Browse by County',
     'badge_highlighted'  => 'Featured',
+    'upsell_basic_profile' => 'This is a basic company profile. Want more visibility? Upgrade to Premium to show more information, photos and services.',
+    'upsell_read_more'     => 'Read more about Premium',
+    'upsell_bottom_title'  => 'Want more visibility?',
+    'upsell_bottom_desc'   => 'Upgrade to Premium and get more visitors, better visibility, and the ability to show more about your business.',
+    'section_categories'   => 'Categories',
+    'section_share'        => 'Share this company',
+    'share_facebook'       => 'Share on Facebook',
+    'share_linkedin'       => 'Share on LinkedIn',
+    'share_email'          => 'Share via email',
 
     // Show page
     'breadcrumb'         => 'Companies',
