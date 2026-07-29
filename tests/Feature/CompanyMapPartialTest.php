@@ -25,5 +25,6 @@ class CompanyMapPartialTest extends TestCase
         $response->assertOk();
         $response->assertSee(urlencode($company->full_address), false);
         $response->assertSee('Visa större karta');
+        $response->assertSee('maps/embed/v1/place?key=test-key', false);
     }
 }
