@@ -40,6 +40,8 @@ return [
     'upsell_read_more'     => 'Läs mer om Premium',
     'upsell_bottom_title'  => 'Vill du synas mer?',
     'upsell_bottom_desc'   => 'Uppgradera till Premium och få fler besökare, bättre synlighet och möjlighet att visa mer om ditt företag.',
+    'map_upsell_desc'      => 'Lås upp den interaktiva kartan med en Premium-profil.',
+    'map_upsell_cta'       => 'Uppgradera till Premium',
     'section_categories'   => 'Kategorier',
     'section_share'        => 'Dela företaget',
     'share_facebook'       => 'Dela på Facebook',

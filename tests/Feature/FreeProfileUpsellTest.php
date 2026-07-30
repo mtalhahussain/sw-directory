@@ -55,7 +55,7 @@ class FreeProfileUpsellTest extends TestCase
         $response->assertDontSee(__('companies.section_share'));
     }
 
-    public function test_free_profile_shows_the_map_with_full_address(): void
+    public function test_free_profile_shows_a_blurred_locked_map_preview_instead_of_the_interactive_map(): void
     {
         config(['services.google_maps.embed_key' => 'test-key']);
 
@@ -68,7 +68,7 @@ class FreeProfileUpsellTest extends TestCase
         $response = $this->get(route('companies.show', $company->slug));
 
         $response->assertOk();
-        $response->assertSee(urlencode($company->full_address), false);
-        $response->assertSee('maps/embed/v1/place?key=test-key', false);
+        $response->assertDontSee('maps/embed/v1/place?key=test-key', false);
+        $response->assertSee(__('companies.map_upsell_cta'));
     }
 }

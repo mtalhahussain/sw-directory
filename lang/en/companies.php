@@ -40,6 +40,8 @@ return [
     'upsell_read_more'     => 'Read more about Premium',
     'upsell_bottom_title'  => 'Want more visibility?',
     'upsell_bottom_desc'   => 'Upgrade to Premium and get more visitors, better visibility, and the ability to show more about your business.',
+    'map_upsell_desc'      => 'Unlock the interactive map with a Premium profile.',
+    'map_upsell_cta'       => 'Upgrade to Premium',
     'section_categories'   => 'Categories',
     'section_share'        => 'Share this company',
     'share_facebook'       => 'Share on Facebook',
