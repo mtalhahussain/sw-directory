@@ -202,6 +202,7 @@ class CompanyController extends Controller
             'premium_badge'        => 'nullable|boolean',
             'is_highlighted'       => 'nullable|boolean',
             'priority_order'       => 'nullable|integer|min:0|max:9999',
+            'google_place_id'      => 'nullable|string|max:255',
 
             // Content
             'description'          => 'nullable|string|max:1000',

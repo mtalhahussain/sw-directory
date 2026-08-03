@@ -253,6 +253,19 @@
                     <div class="form-text" style="font-size:.7rem;">{{ __('admin.form_priority_hint') }}</div>
                 </div>
             </div>
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label class="form-label small fw-medium">{{ __('admin.form_google_place_id') }}</label>
+                    <input type="text" name="google_place_id" class="form-control form-control-sm @error('google_place_id') is-invalid @enderror"
+                           value="{{ old('google_place_id', $company->google_place_id ?? '') }}"
+                           placeholder="ChIJN1t_tDeuEmsRUsoyG83frY4">
+                    @error('google_place_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text" style="font-size:.7rem;">
+                        {{ __('admin.form_google_place_id_hint') }}
+                        <a href="https://developers.google.com/maps/documentation/places/web-service/place-id" target="_blank" rel="noopener">{{ __('admin.form_google_place_id_link') }}</a>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
