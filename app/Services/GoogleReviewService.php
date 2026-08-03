@@ -14,6 +14,8 @@ class GoogleReviewService
 
     private const MAX_REVIEWS = 5;
 
+    private const FAILURE_CACHE_TTL = 600;
+
     private const UNAVAILABLE = [
         'available' => false,
         'rating' => null,
@@ -30,19 +32,27 @@ class GoogleReviewService
             return self::UNAVAILABLE;
         }
 
-        $cacheKey = "google_places:{$placeId}";
+        $cacheKey = "google_places:{$placeId}:".app()->getLocale();
 
-        if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+        try {
+            $cached = Cache::get($cacheKey);
+
+            if (is_array($cached)) {
+                return $cached;
+            }
+
+            $result = $this->fetch($company, $placeId);
+
+            Cache::put($cacheKey, $result, $result['available']
+                ? (int) config('services.google_places.cache_ttl', 43200)
+                : self::FAILURE_CACHE_TTL);
+
+            return $result;
+        } catch (Throwable $e) {
+            $this->logFailure($company, $placeId, $this->redact($e->getMessage()));
+
+            return self::UNAVAILABLE;
         }
-
-        $result = $this->fetch($company, $placeId);
-
-        if ($result['available']) {
-            Cache::put($cacheKey, $result, (int) config('services.google_places.cache_ttl', 43200));
-        }
-
-        return $result;
     }
 
     private function fetch(Company $company, string $placeId): array
@@ -55,7 +65,7 @@ class GoogleReviewService
                 'key' => config('services.google_places.api_key'),
             ]);
         } catch (Throwable $e) {
-            $this->logFailure($company, $placeId, $e->getMessage());
+            $this->logFailure($company, $placeId, $this->redact($e->getMessage()));
 
             return self::UNAVAILABLE;
         }
@@ -85,6 +95,13 @@ class GoogleReviewService
                 array_slice($result['reviews'] ?? [], 0, self::MAX_REVIEWS)
             ),
         ];
+    }
+
+    private function redact(string $message): string
+    {
+        $key = (string) config('services.google_places.api_key');
+
+        return $key === '' ? $message : str_replace($key, '[REDACTED]', $message);
     }
 
     private function logFailure(Company $company, string $placeId, string $reason): void

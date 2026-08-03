@@ -6,7 +6,9 @@ use App\Models\Company;
 use App\Services\GoogleReviewService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class GoogleReviewServiceTest extends TestCase
@@ -102,7 +104,7 @@ class GoogleReviewServiceTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_failed_lookup_is_not_cached_and_retries_next_call(): void
+    public function test_failed_lookup_is_cached_briefly_to_avoid_hammering_the_api(): void
     {
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
@@ -110,9 +112,106 @@ class GoogleReviewServiceTest extends TestCase
             'maps.googleapis.com/*' => Http::response(['status' => 'UNKNOWN_ERROR'], 500),
         ]);
 
+        $first = (new GoogleReviewService)->getReviews($company);
+        $second = (new GoogleReviewService)->getReviews($company);
+
+        $this->assertFalse($first['available']);
+        $this->assertFalse($second['available']);
+        Http::assertSentCount(1);
+    }
+
+    public function test_only_the_first_five_reviews_are_returned(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        $reviews = [];
+        for ($i = 1; $i <= 7; $i++) {
+            $reviews[] = [
+                'author_name' => "Reviewer {$i}",
+                'rating' => 5,
+                'text' => "Review text {$i}",
+                'relative_time_description' => 'recently',
+            ];
+        }
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => [
+                    'rating' => 4.2,
+                    'user_ratings_total' => 200,
+                    'reviews' => $reviews,
+                ],
+            ], 200),
+        ]);
+
+        $result = (new GoogleReviewService)->getReviews($company);
+
+        $this->assertTrue($result['available']);
+        $this->assertCount(5, $result['reviews']);
+        $this->assertSame('Reviewer 1', $result['reviews'][0]['author']);
+        $this->assertSame('Reviewer 5', $result['reviews'][4]['author']);
+    }
+
+    public function test_cache_key_is_scoped_by_locale(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => ['rating' => 4.0, 'user_ratings_total' => 10, 'reviews' => []],
+            ], 200),
+        ]);
+
+        App::setLocale('en');
         (new GoogleReviewService)->getReviews($company);
+
+        App::setLocale('sv');
         (new GoogleReviewService)->getReviews($company);
 
         Http::assertSentCount(2);
+    }
+
+    public function test_api_key_is_redacted_from_logs_on_connection_failure(): void
+    {
+        config(['services.google_places.api_key' => 'super-secret-key']);
+
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake(function () {
+            throw new ConnectionException('cURL error 28: Failed to connect (key=super-secret-key)');
+        });
+
+        Log::shouldReceive('warning')
+            ->once()
+            ->withArgs(function (string $message, array $context) {
+                return ! str_contains($context['reason'], 'super-secret-key')
+                    && str_contains($context['reason'], '[REDACTED]');
+            });
+
+        $result = (new GoogleReviewService)->getReviews($company);
+
+        $this->assertFalse($result['available']);
+    }
+
+    public function test_malformed_response_shape_never_throws_and_is_treated_as_unavailable(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => [
+                    'rating' => 4.0,
+                    'user_ratings_total' => 10,
+                    'reviews' => 'not-an-array',
+                ],
+            ], 200),
+        ]);
+
+        $result = (new GoogleReviewService)->getReviews($company);
+
+        $this->assertFalse($result['available']);
     }
 }
