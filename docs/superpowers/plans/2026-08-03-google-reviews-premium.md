@@ -291,7 +291,7 @@ class GoogleReviewServiceTest extends TestCase
         Http::assertSentCount(1);
     }
 
-    public function test_failed_lookup_is_not_cached_and_retries_next_call(): void
+    public function test_failed_lookup_is_cached_briefly_to_avoid_hammering_the_api(): void
     {
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
@@ -302,7 +302,73 @@ class GoogleReviewServiceTest extends TestCase
         (new GoogleReviewService())->getReviews($company);
         (new GoogleReviewService())->getReviews($company);
 
+        // A failed lookup is still cached, just briefly (negative cache) — otherwise a
+        // typo'd Place ID or a Google outage triggers a live, blocking HTTP call on
+        // every single page view forever.
+        Http::assertSentCount(1);
+    }
+
+    public function test_only_up_to_five_reviews_are_returned(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => [
+                    'rating'             => 4.0,
+                    'user_ratings_total' => 10,
+                    'reviews'            => array_fill(0, 7, [
+                        'author_name'               => 'Someone',
+                        'rating'                    => 5,
+                        'text'                      => 'Great!',
+                        'relative_time_description' => 'a month ago',
+                    ]),
+                ],
+            ], 200),
+        ]);
+
+        $result = (new GoogleReviewService())->getReviews($company);
+
+        $this->assertCount(5, $result['reviews']);
+    }
+
+    public function test_cache_key_is_scoped_to_the_current_locale(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => ['rating' => 4.0, 'user_ratings_total' => 10, 'reviews' => []],
+            ], 200),
+        ]);
+
+        app()->setLocale('sv');
+        (new GoogleReviewService())->getReviews($company);
+
+        app()->setLocale('en');
+        (new GoogleReviewService())->getReviews($company);
+
+        // Different locale = different cache entry (Google returns translated review
+        // text), so this must be a second real HTTP call, not a cache hit.
         Http::assertSentCount(2);
+    }
+
+    public function test_a_malformed_reviews_field_does_not_throw(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => ['rating' => 4.0, 'user_ratings_total' => 10, 'reviews' => 'not-an-array'],
+            ], 200),
+        ]);
+
+        $result = (new GoogleReviewService())->getReviews($company);
+
+        $this->assertFalse($result['available']);
     }
 }
 ```
@@ -349,45 +415,58 @@ class GoogleReviewService
             return self::UNAVAILABLE;
         }
 
-        $cacheKey = "google_places:{$placeId}";
+        $cacheKey = "google_places:{$placeId}:".app()->getLocale();
 
-        if (Cache::has($cacheKey)) {
-            return Cache::get($cacheKey);
+        $cached = Cache::get($cacheKey);
+
+        if (is_array($cached)) {
+            return $cached;
         }
 
-        $result = $this->fetch($company, $placeId);
-
-        if ($result['available']) {
-            Cache::put($cacheKey, $result, (int) config('services.google_places.cache_ttl', 43200));
+        // Everything below can fail in ways that shouldn't escape as an uncaught
+        // exception: a malformed Google payload, a cache-store outage, anything.
+        // The whole point of this service is that the public page never breaks.
+        try {
+            $result = $this->fetch($company, $placeId);
+        } catch (Throwable $e) {
+            $this->logFailure($company, $placeId, $this->redact($e->getMessage()));
+            $result = self::UNAVAILABLE;
         }
+
+        // Cache failures too, just briefly — a typo'd Place ID or a Google outage
+        // would otherwise trigger a live, blocking HTTP call on every page view.
+        Cache::put($cacheKey, $result, $result['available']
+            ? (int) config('services.google_places.cache_ttl', 43200)
+            : 600);
 
         return $result;
     }
 
     private function fetch(Company $company, string $placeId): array
     {
-        try {
-            $response = Http::timeout(5)->get(self::ENDPOINT, [
-                'place_id' => $placeId,
-                'fields'   => 'rating,user_ratings_total,reviews,url',
-                'language' => app()->getLocale(),
-                'key'      => config('services.google_places.api_key'),
-            ]);
-        } catch (Throwable $e) {
-            $this->logFailure($company, $placeId, $e->getMessage());
-
-            return self::UNAVAILABLE;
-        }
+        $response = Http::timeout(5)->get(self::ENDPOINT, [
+            'place_id' => $placeId,
+            'fields'   => 'rating,user_ratings_total,reviews,url',
+            'language' => app()->getLocale(),
+            'key'      => config('services.google_places.api_key'),
+        ]);
 
         $status = $response->json('status');
 
         if (! $response->successful() || $status !== 'OK') {
-            $this->logFailure($company, $placeId, $status ?? "HTTP {$response->status()}");
+            $this->logFailure($company, $placeId, ($status ?? 'no status').", HTTP {$response->status()}");
 
             return self::UNAVAILABLE;
         }
 
         $result = $response->json('result', []);
+        $reviews = $result['reviews'] ?? [];
+
+        if (! is_array($reviews)) {
+            $this->logFailure($company, $placeId, 'reviews field was not an array');
+
+            return self::UNAVAILABLE;
+        }
 
         return [
             'available'     => true,
@@ -401,7 +480,7 @@ class GoogleReviewService
                     'text'          => $r['text'] ?? '',
                     'relative_time' => $r['relative_time_description'] ?? '',
                 ],
-                array_slice($result['reviews'] ?? [], 0, self::MAX_REVIEWS)
+                array_slice(array_filter($reviews, 'is_array'), 0, self::MAX_REVIEWS)
             ),
         ];
     }
@@ -414,8 +493,17 @@ class GoogleReviewService
             'reason'     => $reason,
         ]);
     }
+
+    private function redact(string $message): string
+    {
+        $key = (string) config('services.google_places.api_key');
+
+        return $key === '' ? $message : str_replace($key, '[REDACTED]', $message);
+    }
 }
 ```
+
+**Design note (post-review correction):** the version above differs from an earlier draft of this task in five ways, all found by code review after an initial implementation: (1) the API key is redacted from any exception message before logging — Guzzle embeds the full request URL, including `?key=...`, in connection-error messages; (2) the cache key includes the current locale, since Google returns translated review text and this site serves both `sv` and `en`; (3) the try/catch wraps the whole fetch-and-cache path, not just the HTTP call, so a malformed payload or cache-store outage can't escape as an uncaught exception; (4) failed lookups are cached too, briefly (10 minutes), so a bad Place ID or a Google outage doesn't trigger a live blocking HTTP call on every single page view; (5) a non-array `reviews` field is treated as a failure rather than crashing the `array_map`.
 
 - [ ] **Step 4: Run the tests to verify they pass**
 
