@@ -40,7 +40,7 @@ return [
     ],
 
     'google_places' => [
-        'api_key'   => env('GOOGLE_PLACES_API_KEY'),
+        'api_key' => env('GOOGLE_PLACES_API_KEY'),
         'cache_ttl' => env('GOOGLE_PLACES_CACHE_TTL', 43200), // seconds, default 12h
     ],
 
