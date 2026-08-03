@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Services\CompanySearchService;
+use App\Services\GoogleReviewService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -172,18 +173,22 @@ class CompanyController extends Controller
         return response()->json($results);
     }
 
-    public function show(string $slug)
+    public function show(string $slug, GoogleReviewService $googleReviewService)
     {
         $company = Company::active()
             ->where('slug', $slug)
-            ->with(['financials', 'images', 'approvedReviews', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
+            ->with(['financials', 'images', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
             ->firstOrFail();
 
         $view = $company->is_premium ? 'companies.show-premium' : 'companies.show';
 
         $similar = $this->similarCompanies($company);
 
-        return view($view, compact('company', 'similar'));
+        $googleReviews = ($company->is_premium && $company->google_place_id)
+            ? $googleReviewService->getReviews($company)
+            : null;
+
+        return view($view, compact('company', 'similar', 'googleReviews'));
     }
 
     private function similarCompanies(Company $company)
