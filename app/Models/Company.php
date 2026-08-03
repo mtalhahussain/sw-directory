@@ -24,6 +24,7 @@ class Company extends Model
         'premium_badge',
         'is_highlighted',
         'priority_order',
+        'google_place_id',
         'logo_path',
         'description',
         'extended_description',
