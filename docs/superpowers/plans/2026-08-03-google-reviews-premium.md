@@ -1214,3 +1214,18 @@ Run: `php artisan tinker --execute="app(\App\Services\GoogleReviewService::class
 Expected: array with `'available' => false` and no exception
 
 This confirms the fallback path never throws even outside the test suite.
+
+---
+
+## Post-Implementation Notes
+
+All 8 tasks shipped and were reviewed (spec compliance + code quality, with fix/re-review loops) individually, then the whole feature was reviewed once more holistically across all 13+ commits. That final pass caught two things no single task's diff could, since each was a fix applied in one file/task that didn't get propagated to a sibling introduced in a later task:
+
+- **`GoogleReviewService`'s malformed-payload path bypassed the failure cache** — a non-array `reviews` field from Google threw past the inner try/catch into the outer one, which returns `UNAVAILABLE` without reaching the cache-write line. Fixed in `1e23ea3`: the `reviews` field is now guarded to an array (or empty) before the mapping runs, so this case flows through the normal cache-write path instead. Also added a TTL floor (`max(3600, ...)`) so a bad `GOOGLE_PLACES_CACHE_TTL` env value can't silently disable caching entirely.
+- **`show-premium.blade.php`'s hero-band rating render wasn't clamped** the way `_reviews.blade.php`'s was (Task 6's fix in `fb81ea8` only touched the card partial; the hero band was repointed to `$googleReviews` two commits later, in `e1f69aa`/`36e756f`, and inherited the unclamped version). Fixed in `2ee7298`.
+
+Known drift between this document and the shipped code, left as a historical record rather than rewritten (Task 3 already got an inline "design note" for its own post-review changes — see above):
+
+- The Task 6 code block above still shows the pre-fix badge guard (missing `$googleReviews['rating'] !== null`) and unclamped star rendering — the shipped `_reviews.blade.php` has both fixes (from `fb81ea8`).
+- The hero-band repoint (`e1f69aa`, `36e756f`, `2ee7298`) isn't described anywhere above — Task 5/6 as written only accounted for the `_reviews` partial, not the separate rating display in the Premium hero band. That gap is exactly what those three commits closed.
+- The design spec (`docs/superpowers/specs/2026-08-03-google-reviews-premium-design.md`) also drifted in three small ways during implementation: it doesn't mention the locale suffix on the cache key, it says failed lookups aren't cached at all (they are, briefly), and it lists a `profile_photo_url` field that was dropped as unused (YAGNI) during Task 3.
