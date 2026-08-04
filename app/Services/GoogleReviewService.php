@@ -44,7 +44,7 @@ class GoogleReviewService
             $result = $this->fetch($company, $placeId);
 
             Cache::put($cacheKey, $result, $result['available']
-                ? (int) config('services.google_places.cache_ttl', 43200)
+                ? max(3600, (int) config('services.google_places.cache_ttl', 43200))
                 : self::FAILURE_CACHE_TTL);
 
             return $result;
@@ -80,6 +80,9 @@ class GoogleReviewService
 
         $result = $response->json('result', []);
 
+        $reviews = $result['reviews'] ?? [];
+        $reviews = is_array($reviews) ? $reviews : [];
+
         return [
             'available' => true,
             'rating' => $result['rating'] ?? null,
@@ -92,7 +95,7 @@ class GoogleReviewService
                     'text' => $r['text'] ?? '',
                     'relative_time' => $r['relative_time_description'] ?? '',
                 ],
-                array_slice($result['reviews'] ?? [], 0, self::MAX_REVIEWS)
+                array_slice($reviews, 0, self::MAX_REVIEWS)
             ),
         ];
     }

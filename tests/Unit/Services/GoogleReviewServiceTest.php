@@ -195,7 +195,7 @@ class GoogleReviewServiceTest extends TestCase
         $this->assertFalse($result['available']);
     }
 
-    public function test_malformed_response_shape_never_throws_and_is_treated_as_unavailable(): void
+    public function test_malformed_reviews_field_never_throws_and_degrades_to_an_empty_list(): void
     {
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
@@ -212,6 +212,31 @@ class GoogleReviewServiceTest extends TestCase
 
         $result = (new GoogleReviewService)->getReviews($company);
 
-        $this->assertFalse($result['available']);
+        $this->assertTrue($result['available']);
+        $this->assertSame([], $result['reviews']);
+    }
+
+    public function test_malformed_reviews_field_still_goes_through_the_normal_cache_write_and_does_not_refetch(): void
+    {
+        $company = Company::factory()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => [
+                    'rating' => 4.0,
+                    'user_ratings_total' => 10,
+                    'reviews' => 'not-an-array',
+                ],
+            ], 200),
+        ]);
+
+        (new GoogleReviewService)->getReviews($company);
+        (new GoogleReviewService)->getReviews($company);
+
+        // Before the fix, a malformed `reviews` field threw a TypeError inside fetch()
+        // that escaped into getReviews()'s outer catch, which returns UNAVAILABLE
+        // without ever reaching the Cache::put() call — so every call re-fetched live.
+        Http::assertSentCount(1);
     }
 }
