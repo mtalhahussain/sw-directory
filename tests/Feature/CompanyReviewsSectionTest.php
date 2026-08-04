@@ -23,7 +23,7 @@ class CompanyReviewsSectionTest extends TestCase
         $response = $this->get(route('companies.show', $company->slug));
 
         $response->assertOk();
-        $response->assertSee(__('companies.reviews_upsell_cta'));
+        $response->assertSee(__('companies.reviews_upsell_desc'));
         Http::assertNothingSent();
     }
 
@@ -66,9 +66,31 @@ class CompanyReviewsSectionTest extends TestCase
         $response = $this->get(route('companies.show', $company->slug));
 
         $response->assertOk();
-        $response->assertSee('4.7');
+        $response->assertSee('4.7 (42)');
         $response->assertSee('Erik');
         $response->assertSee('Toppenservice!');
+    }
+
+    public function test_premium_company_with_place_id_but_zero_reviews_shows_none_yet_copy(): void
+    {
+        $company = Company::factory()->premium()->create(['google_place_id' => 'abc123']);
+
+        Http::fake([
+            'maps.googleapis.com/*' => Http::response([
+                'status' => 'OK',
+                'result' => [
+                    'rating' => 4.2,
+                    'user_ratings_total' => 10,
+                    'url' => 'https://maps.google.com/?cid=999',
+                    'reviews' => [],
+                ],
+            ], 200),
+        ]);
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee(__('companies.reviews_none_yet'));
     }
 
     public function test_premium_company_shows_fallback_when_google_api_fails(): void

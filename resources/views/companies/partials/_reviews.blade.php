@@ -1,7 +1,7 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white fw-semibold">
         <i class="bi bi-star-half me-2 text-warning"></i>{{ __('companies.section_reviews') }}
-        @if($company->is_premium && ($googleReviews['available'] ?? false))
+        @if($company->is_premium && ($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
         <span class="badge bg-warning text-dark ms-1">{{ $googleReviews['rating'] }} ({{ $googleReviews['total_ratings'] }})</span>
         @endif
     </div>
@@ -12,7 +12,8 @@
                 <div class="mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
                     <div class="d-flex justify-content-between">
                         <strong>{{ $review['author'] }}</strong>
-                        <span class="text-warning">{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</span>
+                        @php $stars = max(0, min(5, (int) ($review['rating'] ?? 0))); @endphp
+                        <span class="text-warning">{{ str_repeat('★', $stars) }}{{ str_repeat('☆', 5 - $stars) }}</span>
                     </div>
                     <p class="mb-1 small text-muted">{{ $review['text'] }}</p>
                     <p class="mb-0 small text-muted"><em>{{ $review['relative_time'] }}</em></p>
