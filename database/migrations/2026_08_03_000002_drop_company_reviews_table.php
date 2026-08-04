@@ -4,6 +4,12 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
+/**
+ * Drops the internal review system's table — a deliberate, spec-approved removal
+ * (see docs/superpowers/plans/2026-08-03-google-reviews-premium.md), not an accident.
+ * Any existing company_reviews rows are permanently destroyed on `up()`.
+ * `down()` restores the schema only — it does NOT recover deleted data.
+ */
 return new class extends Migration
 {
     public function up(): void
