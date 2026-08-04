@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(php -r ' *)"
+      "Bash(php -r ' *)",
+      "Bash(./vendor/bin/pint --test database/migrations/2026_08_03_000002_drop_company_reviews_table.php tests/Feature/CompanyContentRelationsTest.php tests/Unit/NewContentFactoriesTest.php resources/views/layouts/admin.blade.php)",
+      "Bash(git restore *)",
+      "Bash(awk '/### Task 7/,/### Task 8/' docs/superpowers/plans/2026-08-03-google-reviews-premium.md)",
+      "Bash(git worktree *)",
+      "Bash(./vendor/bin/pint --test database/migrations/2026_08_03_000002_drop_company_reviews_table.php tests/Feature/CompanyContentRelationsTest.php tests/Unit/NewContentFactoriesTest.php app/Models/Company.php routes/web.php)",
+      "Bash(./vendor/bin/pint --test resources/views/companies/show-premium.blade.php database/migrations/2026_08_03_000002_drop_company_reviews_table.php tests/Feature/CompanyReviewsSectionTest.php)",
+      "Bash(python -c ' *)",
+      "Bash(./vendor/bin/pint --test)",
+      "Bash(python -)"
     ]
   }
 }
