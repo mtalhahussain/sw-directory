@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
-use App\Models\CompanyReview;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -11,7 +10,7 @@ class CompanyShowPagePartialsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_show_page_renders_gallery_image_and_approved_review(): void
+    public function test_show_page_renders_gallery_image(): void
     {
         $company = Company::factory()->create();
 
@@ -25,17 +24,9 @@ class CompanyShowPagePartialsTest extends TestCase
             'is_visible' => true,
         ]);
 
-        CompanyReview::factory()->approved()->create([
-            'company_id'  => $company->id,
-            'author_name' => 'Johan E.',
-            'comment'     => 'Snabb service och väldigt professionellt bemötande.',
-        ]);
-
         $response = $this->get(route('companies.show', $company->slug));
 
         $response->assertOk();
         $response->assertSee('Vårt team i aktion');
-        $response->assertSee('Johan E.');
-        $response->assertSee('Snabb service och väldigt professionellt bemötande.');
     }
 }

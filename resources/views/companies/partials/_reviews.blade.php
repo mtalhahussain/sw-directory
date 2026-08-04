@@ -1,54 +1,47 @@
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-star-half me-2 text-warning"></i>Omdömen
-        @if($company->reviews_count)
-        <span class="badge bg-warning text-dark ms-1">{{ $company->average_rating }} ({{ $company->reviews_count }})</span>
+        <i class="bi bi-star-half me-2 text-warning"></i>{{ __('companies.section_reviews') }}
+        @if($company->is_premium && ($googleReviews['available'] ?? false))
+        <span class="badge bg-warning text-dark ms-1">{{ $googleReviews['rating'] }} ({{ $googleReviews['total_ratings'] }})</span>
         @endif
     </div>
     <div class="card-body">
-        @forelse($company->approvedReviews as $review)
-        <div class="mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
-            <div class="d-flex justify-content-between">
-                <strong>{{ $review->author_name }}</strong>
-                <span class="text-warning">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</span>
+        @if($company->is_premium)
+            @if($googleReviews['available'] ?? false)
+                @forelse($googleReviews['reviews'] as $review)
+                <div class="mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ $review['author'] }}</strong>
+                        <span class="text-warning">{{ str_repeat('★', $review['rating']) }}{{ str_repeat('☆', 5 - $review['rating']) }}</span>
+                    </div>
+                    <p class="mb-1 small text-muted">{{ $review['text'] }}</p>
+                    <p class="mb-0 small text-muted"><em>{{ $review['relative_time'] }}</em></p>
+                </div>
+                @empty
+                <p class="text-muted small mb-0">{{ __('companies.reviews_none_yet') }}</p>
+                @endforelse
+
+                @if($googleReviews['map_url'])
+                <hr>
+                <a href="{{ $googleReviews['map_url'] }}" target="_blank" rel="noopener" class="small">
+                    {{ __('companies.reviews_view_on_google') }} <i class="bi bi-box-arrow-up-right"></i>
+                </a>
+                @endif
+            @else
+                <p class="text-muted small mb-0">{{ __('companies.reviews_unavailable') }}</p>
+            @endif
+        @else
+            <div class="position-relative ratio ratio-16x9 mb-2 rounded overflow-hidden">
+                <div class="w-100 h-100" aria-hidden="true"
+                     style="background: linear-gradient(135deg, #fff3cd, #ffe08a 45%, #fff3cd); filter: blur(6px); pointer-events: none;"></div>
+                <div class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-center bg-dark bg-opacity-50 text-white p-3">
+                    <i class="bi bi-lock-fill fs-3 mb-2"></i>
+                    <p class="small mb-2">{{ __('companies.reviews_upsell_desc') }}</p>
+                    <a href="{{ route('pages.show', 'for-foretag') }}" class="btn btn-sm btn-warning fw-semibold">
+                        {{ __('companies.reviews_upsell_cta') }}
+                    </a>
+                </div>
             </div>
-            <p class="mb-0 small text-muted">{{ $review->comment }}</p>
-        </div>
-        @empty
-        <p class="text-muted small mb-3">Det finns inga omdömen ännu. Bli först med att lämna ett omdöme!</p>
-        @endforelse
-
-        <hr>
-
-        @if(session('success'))
-        <div class="alert alert-success py-2 small">{{ session('success') }}</div>
         @endif
-
-        <form method="POST" action="{{ route('companies.reviews.store', $company->slug) }}">
-            @csrf
-            <div class="row g-2">
-                <div class="col-md-6">
-                    <input type="text" name="author_name" class="form-control form-control-sm @error('author_name') is-invalid @enderror"
-                           placeholder="Ditt namn" value="{{ old('author_name') }}">
-                    @error('author_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-                <div class="col-md-3">
-                    <select name="rating" class="form-select form-select-sm @error('rating') is-invalid @enderror">
-                        @for($i = 5; $i >= 1; $i--)
-                        <option value="{{ $i }}" @selected(old('rating') == $i)>{{ str_repeat('★', $i) }}</option>
-                        @endfor
-                    </select>
-                    @error('rating')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-                <div class="col-12">
-                    <textarea name="comment" rows="2" class="form-control form-control-sm @error('comment') is-invalid @enderror"
-                              placeholder="Skriv ditt omdöme…">{{ old('comment') }}</textarea>
-                    @error('comment')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                </div>
-                <div class="col-12">
-                    <button type="submit" class="btn btn-sm btn-primary">Skicka omdöme</button>
-                </div>
-            </div>
-        </form>
     </div>
 </div>

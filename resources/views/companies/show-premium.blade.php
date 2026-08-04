@@ -197,7 +197,7 @@
                 </div>
             </div>
 
-            @include('companies.partials._reviews', ['company' => $company])
+            @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
 
             {{-- Hitta hit --}}
             @include('companies.partials._map', ['company' => $company])

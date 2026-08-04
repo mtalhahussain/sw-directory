@@ -210,7 +210,7 @@
             @include('companies.partials._gallery', ['company' => $company])
 
             {{-- ── Reviews ──────────────────────────────────────────────────────── --}}
-            @include('companies.partials._reviews', ['company' => $company])
+            @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
 
         </div>
 
