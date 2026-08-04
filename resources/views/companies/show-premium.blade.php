@@ -48,7 +48,8 @@
                     @endif
                     @if(($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
                     <div class="small mt-1">
-                        <span class="text-warning">{{ str_repeat('★', (int) round($googleReviews['rating'])) }}</span>
+                        @php $heroStars = max(0, min(5, (int) round($googleReviews['rating']))); @endphp
+                        <span class="text-warning">{{ str_repeat('★', $heroStars) }}</span>
                         {{ $googleReviews['rating'] }} ({{ $googleReviews['total_ratings'] }} {{ __('companies.section_reviews') }})
                     </div>
                     @endif
