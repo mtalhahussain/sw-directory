@@ -46,7 +46,7 @@
                     @if($company->industry_description)
                     <div class="text-white-50">{{ $company->industry_description }}</div>
                     @endif
-                    @if($googleReviews['available'] ?? false)
+                    @if(($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
                     <div class="small mt-1">
                         <span class="text-warning">{{ str_repeat('★', (int) round($googleReviews['rating'])) }}</span>
                         {{ $googleReviews['rating'] }} ({{ $googleReviews['total_ratings'] }} {{ __('companies.section_reviews') }})
