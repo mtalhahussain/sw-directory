@@ -355,21 +355,6 @@ return [
     'socials_platform_google'    => 'Google',
     'section_socials'      => 'Social Links',
 
-    // Reviews moderation
-    'reviews_title'      => 'Reviews',
-    'review_approved'    => 'Review approved.',
-    'review_deleted'     => 'Review deleted.',
-    'reviews_filter_pending'  => 'Pending',
-    'reviews_filter_approved' => 'Approved',
-    'reviews_col_company' => 'Company',
-    'reviews_col_author'  => 'Author',
-    'reviews_col_rating'  => 'Rating',
-    'reviews_col_comment' => 'Comment',
-    'reviews_col_date'    => 'Date',
-    'reviews_empty'       => 'No reviews found.',
-    'reviews_approve_btn' => 'Approve',
-    'reviews_confirm_delete' => 'Delete this review?',
-
     // Leads
     'leads_title'        => 'Leads',
     'lead_deleted'       => 'Lead deleted.',

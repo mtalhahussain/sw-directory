@@ -114,19 +114,9 @@ class Company extends Model
         return $this->hasMany(CompanyService::class)->orderBy('sort_order');
     }
 
-    public function reviews()
-    {
-        return $this->hasMany(CompanyReview::class);
-    }
-
     public function leads()
     {
         return $this->hasMany(CompanyLead::class);
-    }
-
-    public function approvedReviews()
-    {
-        return $this->hasMany(CompanyReview::class)->where('is_approved', true);
     }
 
     public function scopeActive($query)
@@ -161,22 +151,6 @@ class Company extends Model
         }
 
         return $parts->implode(', ');
-    }
-
-    public function getAverageRatingAttribute(): ?float
-    {
-        $avg = $this->relationLoaded('approvedReviews')
-            ? $this->approvedReviews->avg('rating')
-            : $this->approvedReviews()->avg('rating');
-
-        return $avg !== null ? round((float) $avg, 1) : null;
-    }
-
-    public function getReviewsCountAttribute(): int
-    {
-        return $this->relationLoaded('approvedReviews')
-            ? $this->approvedReviews->count()
-            : $this->approvedReviews()->count();
     }
 
     public function getTodayOpeningHourAttribute(): ?CompanyOpeningHour

@@ -89,10 +89,6 @@
            class="nav-link @if(request()->routeIs('admin.companies.*')) active @endif">
             <i class="bi bi-buildings me-2"></i>{{ __('layout.admin_companies') }}
         </a>
-        <a href="{{ route('admin.reviews.index') }}"
-           class="nav-link @if(request()->routeIs('admin.reviews.*')) active @endif">
-            <i class="bi bi-chat-square-text me-2"></i>{{ __('layout.admin_reviews') }}
-        </a>
         <a href="{{ route('admin.leads.index') }}"
            class="nav-link @if(request()->routeIs('admin.leads.*')) active @endif">
             <i class="bi bi-inbox me-2"></i>{{ __('layout.admin_leads') }}

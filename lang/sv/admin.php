@@ -357,21 +357,6 @@ return [
     'socials_platform_google'    => 'Google',
     'section_socials'      => 'Sociala länkar',
 
-    // Reviews moderation
-    'reviews_title'      => 'Recensioner',
-    'review_approved'    => 'Recension godkänd.',
-    'review_deleted'     => 'Recension borttagen.',
-    'reviews_filter_pending'  => 'Väntande',
-    'reviews_filter_approved' => 'Godkända',
-    'reviews_col_company' => 'Företag',
-    'reviews_col_author'  => 'Skribent',
-    'reviews_col_rating'  => 'Betyg',
-    'reviews_col_comment' => 'Kommentar',
-    'reviews_col_date'    => 'Datum',
-    'reviews_empty'       => 'Inga recensioner hittades.',
-    'reviews_approve_btn' => 'Godkänn',
-    'reviews_confirm_delete' => 'Ta bort denna recension?',
-
     // Leads
     'leads_title'        => 'Förfrågningar',
     'lead_deleted'       => 'Förfrågan borttagen.',

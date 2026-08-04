@@ -15,10 +15,8 @@ use App\Http\Controllers\Admin\CompanyServiceController;
 use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
-use App\Http\Controllers\Admin\ReviewController as AdminReviewController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\LeadController;
-use App\Http\Controllers\ReviewController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -42,10 +40,6 @@ Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap')
 Route::get('/foretag', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/foretag-suggest', [CompanyController::class, 'suggest'])->name('companies.suggest');
 Route::get('/foretag/{slug}', [CompanyController::class, 'show'])->name('companies.show');
-
-Route::post('/foretag/{slug}/reviews', [ReviewController::class, 'store'])
-    ->name('companies.reviews.store')
-    ->middleware('throttle:5,1');
 
 Route::post('/foretag/{slug}/leads', [LeadController::class, 'store'])
     ->name('companies.leads.store')
@@ -126,11 +120,6 @@ Route::prefix('admin')
         Route::resource('pages', AdminPageController::class)
             ->parameters(['pages' => 'page'])
             ->names('pages');
-
-        // Reviews moderation (top-level, spans all companies)
-        Route::get('/reviews',            [AdminReviewController::class, 'index'])->name('reviews.index');
-        Route::patch('/reviews/{review}/approve', [AdminReviewController::class, 'approve'])->name('reviews.approve');
-        Route::delete('/reviews/{review}',        [AdminReviewController::class, 'destroy'])->name('reviews.destroy');
 
         // Leads (top-level, spans all companies)
         Route::get('/leads',           [AdminLeadController::class, 'index'])->name('leads.index');
