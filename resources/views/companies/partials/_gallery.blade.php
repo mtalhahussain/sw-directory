@@ -8,7 +8,7 @@
             @foreach($company->images->where('type', 'gallery') as $img)
             <div class="col-6 col-md-4">
                 <img src="{{ $img->url }}" alt="{{ $img->alt_text ?? $img->caption }}"
-                     class="img-fluid rounded" loading="lazy">
+                     class="rounded w-100" style="height:140px; object-fit:cover;" loading="lazy">
                 @if($img->caption)
                 <p class="small text-muted mt-1 mb-0">{{ $img->caption }}</p>
                 @endif

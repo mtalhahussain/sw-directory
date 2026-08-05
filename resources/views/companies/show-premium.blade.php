@@ -288,86 +288,101 @@
         <div class="col-lg-4">
 
             {{-- Kontaktuppgifter --}}
+            @php
+                $formatTime = fn ($time) => \Illuminate\Support\Carbon::parse($time)->format('g:i A');
+                $socialStyles = [
+                    'facebook'  => ['icon' => 'bi-facebook',  'bg' => '#1877F2'],
+                    'instagram' => ['icon' => 'bi-instagram', 'bg' => '#E1306C'],
+                    'linkedin'  => ['icon' => 'bi-linkedin',  'bg' => '#0A66C2'],
+                    'google'    => ['icon' => 'bi-google',    'bg' => '#4285F4'],
+                ];
+            @endphp
             <div class="card shadow-sm border-0 mb-3">
                 <div class="card-header bg-white fw-semibold">
                     <i class="bi bi-info-circle me-2 text-primary"></i>{{ __('companies.section_info') }}
                 </div>
-                <ul class="list-group list-group-flush">
+                <div class="card-body d-flex flex-column gap-3">
                     @if($company->street_address)
-                    <li class="list-group-item d-flex gap-2">
-                        <i class="bi bi-geo-alt text-muted mt-1"></i>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-geo-alt text-primary mt-1"></i>
                         <div>
                             {{ $company->street_address }}<br>
                             {{ $company->postal_code }} {{ $company->city }}<br>
                             @if($company->municipality)<small class="text-muted">{{ $company->municipality }}, {{ $company->county }}</small>@endif
                         </div>
-                    </li>
+                    </div>
                     @elseif($company->registered_address)
-                    <li class="list-group-item d-flex gap-2">
-                        <i class="bi bi-geo-alt text-muted mt-1"></i>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-geo-alt text-primary mt-1"></i>
                         <div>{{ $company->registered_address }}</div>
-                    </li>
+                    </div>
                     @endif
                     @if($company->phone)
-                    <li class="list-group-item">
-                        <i class="bi bi-telephone me-2 text-muted"></i>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-telephone text-primary"></i>
                         <a href="tel:{{ $company->phone }}">{{ $company->phone }}</a>
-                    </li>
+                    </div>
                     @endif
                     @if($company->email)
-                    <li class="list-group-item">
-                        <i class="bi bi-envelope me-2 text-muted"></i>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-envelope text-primary"></i>
                         <a href="mailto:{{ $company->email }}">{{ $company->email }}</a>
-                    </li>
+                    </div>
                     @endif
                     @if($company->website_url)
-                    <li class="list-group-item">
-                        <i class="bi bi-globe me-2 text-muted"></i>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-globe text-primary"></i>
                         <a href="{{ $company->website_url }}" target="_blank" rel="noopener">
                             {{ parse_url($company->website_url, PHP_URL_HOST) }}
                             <i class="bi bi-box-arrow-up-right ms-1 small"></i>
                         </a>
-                    </li>
+                    </div>
                     @endif
                     @if($company->openingHours->isNotEmpty())
-                    <li class="list-group-item">
-                        <i class="bi bi-clock me-2 text-muted"></i>
-                        @if($company->today_opening_hour && !$company->today_opening_hour->is_closed)
-                            {{ __('companies.open_today') }} {{ substr($company->today_opening_hour->open_time, 0, 5) }}–{{ substr($company->today_opening_hour->close_time, 0, 5) }}
-                        @else
-                            {{ __('companies.closed_today') }}
-                        @endif
-                        <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">Visa alla tider ▾</a>
-                        <div class="collapse mt-2" id="opening-hours-week">
-                            @foreach($company->openingHours as $hour)
-                            <div class="d-flex justify-content-between small">
-                                <span>{{ __('companies.day_' . $hour->day_of_week) }}</span>
-                                <span>{{ $hour->is_closed ? __('companies.closed') : substr($hour->open_time, 0, 5).'–'.substr($hour->close_time, 0, 5) }}</span>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-clock text-primary"></i>
+                        <div>
+                            @if($company->today_opening_hour && !$company->today_opening_hour->is_closed)
+                                {{ __('companies.open_today') }} {{ $formatTime($company->today_opening_hour->open_time) }}–{{ $formatTime($company->today_opening_hour->close_time) }}
+                            @else
+                                {{ __('companies.closed_today') }}
+                            @endif
+                            <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">Visa alla tider ▾</a>
+                            <div class="collapse mt-2" id="opening-hours-week">
+                                @foreach($company->openingHours as $hour)
+                                <div class="d-flex justify-content-between small">
+                                    <span>{{ __('companies.day_' . $hour->day_of_week) }}</span>
+                                    <span>{{ $hour->is_closed ? __('companies.closed') : $formatTime($hour->open_time).'–'.$formatTime($hour->close_time) }}</span>
+                                </div>
+                                @endforeach
                             </div>
-                            @endforeach
                         </div>
-                    </li>
+                    </div>
                     @endif
                     @if($company->socials->whereNotNull('url')->isNotEmpty())
-                    <li class="list-group-item">
-                        @php $socialIcons = ['facebook' => 'bi-facebook', 'instagram' => 'bi-instagram', 'linkedin' => 'bi-linkedin', 'google' => 'bi-google']; @endphp
+                    <div class="d-flex gap-2">
                         @foreach($company->socials->whereNotNull('url') as $social)
-                        <a href="{{ $social->url }}" target="_blank" rel="noopener" class="me-2 text-dark">
-                            <i class="bi {{ $socialIcons[$social->platform] ?? 'bi-link-45deg' }} fs-5"></i>
+                        @php $style = $socialStyles[$social->platform] ?? ['icon' => 'bi-link-45deg', 'bg' => '#6c757d']; @endphp
+                        <a href="{{ $social->url }}" target="_blank" rel="noopener"
+                           class="d-flex align-items-center justify-content-center rounded-circle text-white"
+                           style="width:34px; height:34px; background:{{ $style['bg'] }};">
+                            <i class="bi {{ $style['icon'] }}"></i>
                         </a>
                         @endforeach
-                    </li>
+                    </div>
                     @endif
                     @if($company->industry_description)
-                    <li class="list-group-item">
-                        <i class="bi bi-briefcase me-2 text-muted"></i>
-                        {{ $company->industry_description }}
-                        @if($company->industry_code)
-                        <br><small class="text-muted">SNI: {{ $company->industry_code }}</small>
-                        @endif
-                    </li>
+                    <div class="d-flex gap-2">
+                        <i class="bi bi-briefcase text-primary"></i>
+                        <div>
+                            {{ $company->industry_description }}
+                            @if($company->industry_code)
+                            <br><small class="text-muted">SNI: {{ $company->industry_code }}</small>
+                            @endif
+                        </div>
+                    </div>
                     @endif
-                </ul>
+                </div>
             </div>
 
             {{-- Certifieringar --}}
