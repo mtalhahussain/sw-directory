@@ -2,6 +2,7 @@
 
 @section('title', __('companies.page_title'))
 @section('meta_description', __('companies.meta_desc'))
+@section('main_class', $isSearching ? 'pt-4 pb-0' : 'py-0')
 
 @push('styles')
 @if($isSearching)

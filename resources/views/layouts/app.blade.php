@@ -159,7 +159,7 @@
 @endif
 
 {{-- ── Main content ────────────────────────────────────────────────────── --}}
-<main class="py-0">
+<main class="@yield('main_class', 'pt-4 pb-0')">
     @yield('content')
 </main>
 
