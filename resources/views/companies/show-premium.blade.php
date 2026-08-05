@@ -10,6 +10,25 @@
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb small">
             <li class="breadcrumb-item"><a href="{{ route('companies.index') }}">{{ __('companies.breadcrumb') }}</a></li>
+            @if($breadcrumbCategory)
+            <li class="breadcrumb-item">
+                <a href="{{ route('companies.index', ['category' => $breadcrumbCategory['key']]) }}">
+                    {{ __('companies.' . $breadcrumbCategory['lang_key']) }}
+                </a>
+            </li>
+            @endif
+            @if($company->sni_description ?: $company->industry_description)
+            <li class="breadcrumb-item">
+                <a href="{{ route('companies.index', ['q' => $company->sni_description ?: $company->industry_description]) }}">
+                    {{ Str::limit($company->sni_description ?: $company->industry_description, 30) }}
+                </a>
+            </li>
+            @endif
+            @if($company->city)
+            <li class="breadcrumb-item">
+                <a href="{{ route('companies.index', ['city' => $company->city]) }}">{{ $company->city }}</a>
+            </li>
+            @endif
             <li class="breadcrumb-item active">{{ $company->company_name }}</li>
         </ol>
     </nav>
@@ -93,6 +112,12 @@
                     <i class="bi bi-box-arrow-up-right me-1"></i>{{ __('companies.cta_website') }}
                 </a>
                 @endif
+                <button type="button" class="btn btn-outline-light" data-favorite-toggle
+                        data-slug="{{ $company->slug }}" data-name="{{ $company->company_name }}"
+                        data-city="{{ $company->city }}" data-industry="{{ $company->industry_description }}"
+                        data-logo="{{ $company->logo_path ? asset('storage/' . $company->logo_path) : '' }}">
+                    <i class="bi bi-heart me-1"></i>{{ __('favorites.save_btn') }}
+                </button>
             </div>
         </div>
     </div>
@@ -119,19 +144,30 @@
         <div class="col-lg-8">
 
             {{-- Om företaget --}}
+            @php $aboutPhoto = $company->images->firstWhere('type', 'gallery'); @endphp
             @if($company->description || $company->extended_description)
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white fw-semibold">
                     <i class="bi bi-building me-2 text-primary"></i>Om företaget
                 </div>
                 <div class="card-body">
-                    @if($company->description)
-                    <p class="mb-0">{{ $company->description }}</p>
-                    @endif
-                    @if($company->extended_description)
-                    <hr>
-                    <div class="text-body">{!! nl2br(e($company->extended_description)) !!}</div>
-                    @endif
+                    <div class="row g-3 align-items-start">
+                        <div class="{{ $aboutPhoto ? 'col-md-7' : 'col-12' }}">
+                            @if($company->description)
+                            <p class="mb-0">{{ $company->description }}</p>
+                            @endif
+                            @if($company->extended_description)
+                            <hr>
+                            <div class="text-body">{!! nl2br(e($company->extended_description)) !!}</div>
+                            @endif
+                        </div>
+                        @if($aboutPhoto)
+                        <div class="col-md-5">
+                            <img src="{{ asset('storage/' . $aboutPhoto->image_path) }}" alt="{{ $company->company_name }}"
+                                 class="rounded w-100" style="max-height:180px; object-fit:cover;">
+                        </div>
+                        @endif
+                    </div>
                 </div>
             </div>
             @endif
@@ -145,16 +181,24 @@
                 <div class="card-body">
                     <div class="row g-3">
                         @foreach($company->services as $service)
-                        <div class="col-md-6">
-                            <div class="d-flex gap-2">
-                                <i class="bi {{ $service->icon ?? 'bi-check-circle' }} text-primary fs-4"></i>
-                                <div>
-                                    <div class="fw-semibold">{{ $service->title }}</div>
-                                    @if($service->description)
-                                    <div class="small text-muted">{{ \Illuminate\Support\Str::limit($service->description, 100) }}</div>
-                                    @endif
-                                </div>
+                        <div class="col-6 col-md-3">
+                            <i class="bi {{ $service->icon ?? 'bi-check-circle' }} text-primary fs-3 d-block mb-2"></i>
+                            <div class="fw-semibold small">{{ $service->title }}</div>
+                            @if($service->description)
+                            <div class="small text-muted" id="service-desc-short-{{ $service->id }}">
+                                {{ \Illuminate\Support\Str::limit($service->description, 60) }}
                             </div>
+                            @if(strlen($service->description) > 60)
+                            <div class="small text-muted collapse" id="service-desc-full-{{ $service->id }}">
+                                {{ $service->description }}
+                            </div>
+                            <a href="#service-desc-full-{{ $service->id }}" class="small fw-semibold text-decoration-none"
+                               data-bs-toggle="collapse" role="button"
+                               onclick="document.getElementById('service-desc-short-{{ $service->id }}').classList.toggle('d-none')">
+                                Läs mer →
+                            </a>
+                            @endif
+                            @endif
                         </div>
                         @endforeach
                     </div>
@@ -162,43 +206,80 @@
             </div>
             @endif
 
-            {{-- Lead capture --}}
-            <div class="card border-0 shadow-sm mb-4" id="kontakta-oss">
-                <div class="card-body text-white" style="background: var(--brand-blue); border-radius: .375rem;">
-                    <h5 class="fw-bold mb-1">Behöver du hjälp?</h5>
-                    <p class="mb-3">Fyll i formuläret så hör vi av oss så snart vi kan.</p>
+            <div class="row g-4 mb-4">
+                {{-- Vi hjälper --}}
+                @if($company->client_types_list)
+                <div class="col-md-5">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white fw-semibold">Vi hjälper</div>
+                        <ul class="list-group list-group-flush">
+                            @foreach($company->client_types_list as $clientType)
+                            <li class="list-group-item"><i class="bi bi-check-lg text-success me-2"></i>{{ $clientType }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+                @endif
 
-                    @if(session('lead_success'))
-                    <div class="alert alert-success py-2 small">{{ session('lead_success') }}</div>
-                    @endif
+                {{-- Lead capture --}}
+                <div class="{{ $company->client_types_list ? 'col-md-7' : 'col-12' }}">
+                    <div class="card border-0 shadow-sm h-100" id="kontakta-oss">
+                        <div class="card-body text-white" style="background: var(--brand-blue); border-radius: .375rem;">
+                            <h5 class="fw-bold mb-1">Behöver du hjälp?</h5>
+                            <p class="mb-3">Fyll i formuläret så hör vi av oss så snart vi kan.</p>
 
-                    <form method="POST" action="{{ route('companies.leads.store', $company->slug) }}">
-                        @csrf
-                        <div class="row g-2">
-                            <div class="col-md-6">
-                                <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror"
-                                       placeholder="Ditt namn" value="{{ old('name') }}">
-                                @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="col-md-6">
-                                <input type="text" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
-                                       placeholder="Telefon eller e-post" value="{{ old('contact') }}">
-                                @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="col-12">
-                                <textarea name="message" rows="2" class="form-control form-control-sm @error('message') is-invalid @enderror"
-                                          placeholder="Vad behöver du hjälp med?">{{ old('message') }}</textarea>
-                                @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            </div>
-                            <div class="col-12">
-                                <button type="submit" class="btn btn-light btn-sm fw-semibold">Kontakta oss</button>
-                            </div>
+                            @if(session('lead_success'))
+                            <div class="alert alert-success py-2 small">{{ session('lead_success') }}</div>
+                            @endif
+
+                            <form method="POST" action="{{ route('companies.leads.store', $company->slug) }}">
+                                @csrf
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror"
+                                               placeholder="Ditt namn" value="{{ old('name') }}">
+                                        @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-md-6">
+                                        <input type="text" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
+                                               placeholder="Telefon eller e-post" value="{{ old('contact') }}">
+                                        @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-12">
+                                        <textarea name="message" rows="2" class="form-control form-control-sm @error('message') is-invalid @enderror"
+                                                  placeholder="Vad behöver du hjälp med?">{{ old('message') }}</textarea>
+                                        @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                    </div>
+                                    <div class="col-12">
+                                        <button type="submit" class="btn btn-light btn-sm fw-semibold">Kontakta oss</button>
+                                    </div>
+                                </div>
+                            </form>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
 
             @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
+
+            {{-- Verksamhetsområde --}}
+            @if($company->service_areas_list)
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-signpost-split me-2 text-primary"></i>Verksamhetsområde
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-2">Vi utför arbeten i {{ $company->city }} med omnejd.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach($company->service_areas_list as $area)
+                        <span class="badge rounded-pill text-bg-light border">
+                            <i class="bi bi-geo-alt me-1"></i>{{ $area }}
+                        </span>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+            @endif
 
             {{-- Hitta hit --}}
             @include('companies.partials._map', ['company' => $company])

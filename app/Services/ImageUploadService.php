@@ -78,6 +78,31 @@ class ImageUploadService
     }
 
     /**
+     * Store a standalone site-wide image (not tied to a Company), e.g. the
+     * homepage hero banner. Deletes the previous file if one is passed in.
+     */
+    public function storeSiteImage(UploadedFile $file, string $subdir, ?string $existingPath = null): string
+    {
+        if ($existingPath) {
+            Storage::disk(self::DISK)->delete($existingPath);
+        }
+
+        $filename = $subdir . '/' . Str::random(12) . '.' . $file->getClientOriginalExtension();
+
+        Storage::disk(self::DISK)->putFileAs('', $file, $filename);
+
+        return $filename;
+    }
+
+    /**
+     * Delete a standalone site-wide image (see storeSiteImage) from disk.
+     */
+    public function deleteSiteImage(string $path): void
+    {
+        Storage::disk(self::DISK)->delete($path);
+    }
+
+    /**
      * Delete a gallery image from disk and database.
      */
     public function deleteImage(CompanyImage $image): void

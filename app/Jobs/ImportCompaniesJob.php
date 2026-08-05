@@ -5,6 +5,7 @@ namespace App\Jobs;
 use App\Imports\CompanyRowMapper;
 use App\Models\CompanyFinancial;
 use App\Models\Import;
+use App\Services\HomepageCacheWarmer;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -48,6 +49,10 @@ class ImportCompaniesJob implements ShouldQueue
             }
 
             $this->importRecord->markCompleted();
+
+            // Recompute every homepage cache now, in this background job, so the
+            // next real visitor never pays the cold full-table-scan cost.
+            HomepageCacheWarmer::refresh();
 
             Log::info('ImportCompaniesJob completed', [
                 'import_id'    => $this->importRecord->id,

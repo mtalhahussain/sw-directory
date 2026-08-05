@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\CompanyServiceController;
 use App\Http\Controllers\Admin\CompanyOpeningHourController;
 use App\Http\Controllers\Admin\CompanySocialController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\LeadController;
 use Illuminate\Support\Facades\Route;
@@ -46,6 +47,10 @@ Route::post('/foretag/{slug}/leads', [LeadController::class, 'store'])
     ->middleware('throttle:5,1');
 
 Route::get('/sida/{slug}', [PageController::class, 'show'])->name('pages.show');
+
+Route::get('/favoriter', function () {
+    return view('favorites.index');
+})->name('favorites.index');
 
 // ── Admin auth routes (no middleware) ────────────────────────────────────────
 
@@ -120,6 +125,11 @@ Route::prefix('admin')
         Route::resource('pages', AdminPageController::class)
             ->parameters(['pages' => 'page'])
             ->names('pages');
+
+        // Site settings (homepage hero image, etc.)
+        Route::get('/settings',              [SiteSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings',               [SiteSettingController::class, 'update'])->name('settings.update');
+        Route::delete('/settings/hero-image', [SiteSettingController::class, 'destroyHeroImage'])->name('settings.hero-image.destroy');
 
         // Leads (top-level, spans all companies)
         Route::get('/leads',           [AdminLeadController::class, 'index'])->name('leads.index');

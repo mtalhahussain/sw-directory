@@ -28,16 +28,26 @@
             background: #f8f9fa;
             color: #212529;
         }
-        .navbar-brand {
-            font-weight: 700;
-            color: var(--brand-yellow) !important;
-            letter-spacing: .5px;
-        }
         .navbar {
-            background: var(--brand-blue) !important;
+            background: #fff !important;
+            border-bottom: 1px solid #eef0f3;
         }
-        .navbar .nav-link        { color: rgba(255,255,255,.85) !important; }
-        .navbar .nav-link:hover  { color: #fff !important; }
+        .navbar .nav-link {
+            color: #33415c !important;
+            font-weight: 500;
+            font-size: .92rem;
+        }
+        .navbar .nav-link:hover  { color: var(--brand-dark) !important; }
+        .navbar .nav-favorite {
+            color: #6c7a94 !important;
+            font-weight: 500;
+            font-size: .9rem;
+        }
+        .navbar .nav-favorite:hover { color: var(--brand-dark) !important; }
+        .navbar .btn-lang {
+            border-color: #dde2ea;
+            color: #33415c;
+        }
         .badge-premium {
             background: linear-gradient(135deg, #FFD700, #FFA500);
             color: #1a1a1a;
@@ -61,10 +71,10 @@
 <body>
 
 {{-- ── Navbar ─────────────────────────────────────────────────────────── --}}
-<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+<nav class="navbar navbar-expand-lg navbar-light">
     <div class="container">
         <a class="navbar-brand" href="{{ route('home') }}">
-            <img src="{{ asset('images/logo2.png') }}" alt="{{ __('layout.brand') }}" style="height:65px; width:auto;">
+            <img src="{{ asset('images/logo1.png') }}" alt="{{ __('layout.brand') }}" style="height:42px; width:auto;">
         </a>
 
         <button class="navbar-toggler" type="button"
@@ -77,9 +87,6 @@
             <ul class="navbar-nav me-auto mb-2 mb-lg-0">
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('companies.index') }}">{{ __('layout.search_companies') }}</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('companies.index') }}#industries">{{ __('layout.nav_industries') }}</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="{{ route('pages.show', 'om-oss') }}">{{ __('layout.nav_about') }}</a>
@@ -98,22 +105,18 @@
                 </li>
             </ul>
 
-            <ul class="navbar-nav align-items-lg-center gap-lg-1 me-2">
+            <ul class="navbar-nav align-items-lg-center gap-lg-3 me-3">
                 <li class="nav-item">
-                    <a class="nav-link disabled" href="#" tabindex="-1" aria-disabled="true" onclick="return false">
+                    <a class="nav-link nav-favorite" href="{{ route('favorites.index') }}">
                         <i class="bi bi-heart me-1"></i>{{ __('layout.nav_favorites') }}
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a class="btn btn-sm btn-light fw-semibold disabled" href="#" tabindex="-1" aria-disabled="true" onclick="return false">
-                        {{ __('layout.nav_login') }}
+                        <span class="badge rounded-pill bg-danger d-none" id="favoritesCount" style="font-size:.65rem; vertical-align:top;"></span>
                     </a>
                 </li>
             </ul>
 
             {{-- Language switcher --}}
             <div class="dropdown">
-                <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <button class="btn btn-sm btn-outline-secondary btn-lang dropdown-toggle" type="button" data-bs-toggle="dropdown">
                     <i class="bi bi-translate me-1"></i>{{ app()->getLocale() === 'sv' ? 'SV' : 'EN' }}
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
@@ -156,7 +159,7 @@
 @endif
 
 {{-- ── Main content ────────────────────────────────────────────────────── --}}
-<main class="py-4">
+<main class="py-0">
     @yield('content')
 </main>
 
@@ -202,6 +205,7 @@
 
 {{-- Bootstrap 5 JS --}}
 <script src="/assets/vendor/bootstrap.bundle.min.js"></script>
+<script src="/assets/common-js/favorites.js"></script>
 
 @stack('scripts')
 </body>

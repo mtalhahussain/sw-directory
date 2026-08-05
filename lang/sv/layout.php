@@ -5,11 +5,9 @@ return [
     'brand'              => 'Företagskatalogen',
     'search_companies'   => 'Sök Företag',
     'search_placeholder' => 'Företagsnamn, org.nr, ort…',
-    'nav_industries'      => 'Branscher',
     'nav_about'            => 'Om oss',
     'nav_for_companies'    => 'För företag',
     'nav_favorites'        => 'Favoriter',
-    'nav_login'            => 'Logga in',
     'toggle_menu'        => 'Meny',
 
     // Footer
@@ -29,6 +27,7 @@ return [
     'admin_dashboard'    => 'Dashboard',
     'admin_companies'    => 'Företag',
     'admin_pages'        => 'Sidor',
+    'admin_settings'     => 'Sidinställningar',
     'admin_imports'      => 'Importer',
     'admin_leads'        => 'Förfrågningar',
     'admin_view_site'    => 'Visa webbplats',

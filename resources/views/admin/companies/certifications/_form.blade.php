@@ -12,8 +12,11 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">{{ __('admin.cert_icon') }}</label>
-                <input type="text" name="icon" class="form-control" placeholder="bi-patch-check-fill" maxlength="100"
-                       value="{{ old('icon', $certification->icon ?? '') }}">
+                @include('admin.partials._icon-picker', [
+                    'name' => 'icon',
+                    'value' => old('icon', $certification->icon ?? ''),
+                    'placeholder' => 'bi-patch-check-fill',
+                ])
             </div>
             <div class="col-md-3">
                 <label class="form-label small fw-medium">{{ __('admin.cert_sort_order') }}</label>

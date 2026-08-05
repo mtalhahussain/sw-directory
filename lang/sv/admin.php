@@ -172,6 +172,10 @@ return [
     'form_short_desc'     => 'Kort beskrivning',
     'form_extended_desc'  => 'Utökad beskrivning',
     'form_extended_hint'  => 'Visas enbart för premiumföretag på sidan.',
+    'form_client_types'   => 'Vi hjälper (kundtyper)',
+    'form_client_types_hint' => 'Kommaseparerad lista, visas som en checklista på premiumprofilen.',
+    'form_service_areas'  => 'Verksamhetsområde (orter)',
+    'form_service_areas_hint' => 'Kommaseparerad lista över orter ni utför arbeten i, visas på premiumprofilen.',
     'form_display'        => 'Display-inställningar',
     'form_priority'       => 'Prioritetsordning',
     'form_priority_hint'  => 'Lägre = högre upp',
@@ -367,4 +371,20 @@ return [
     'leads_col_date'     => 'Datum',
     'leads_empty'        => 'Inga förfrågningar ännu.',
     'leads_confirm_delete' => 'Ta bort denna förfrågan?',
+
+    // Icon picker
+    'icon_picker_choose' => 'Välj ikon',
+    'icon_picker_title'  => 'Välj en ikon',
+    'icon_picker_search' => 'Sök ikoner...',
+
+    // Site settings
+    'settings_title'               => 'Sidinställningar',
+    'settings_updated'             => 'Inställningar uppdaterade.',
+    'settings_hero_image'          => 'Bannerbild (startsida)',
+    'settings_hero_image_hint'     => 'Visas som bakgrund högst upp på startsidan. Rekommenderad storlek: minst 1600×600px.',
+    'settings_hero_current'        => 'Nuvarande bild',
+    'settings_hero_none'           => 'Ingen bild uppladdad — en standarddesign visas istället.',
+    'settings_hero_remove'         => 'Ta bort bild',
+    'settings_hero_confirm_remove' => 'Ta bort bannerbilden och återgå till standarddesignen?',
+    'settings_save_btn'            => 'Spara ändringar',
 ];

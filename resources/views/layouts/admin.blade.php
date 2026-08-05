@@ -94,10 +94,14 @@
             <i class="bi bi-inbox me-2"></i>{{ __('layout.admin_leads') }}
         </a>
 
-        <div class="nav-section d-none">{{ __('layout.admin_cms') }}</div>
+        <div class="nav-section">{{ __('layout.admin_cms') }}</div>
         <a href="{{ route('admin.pages.index') }}"
-           class="d-none nav-link @if(request()->routeIs('admin.pages.*')) active @endif">
+           class="nav-link @if(request()->routeIs('admin.pages.*')) active @endif">
             <i class="bi bi-file-text me-2"></i>{{ __('layout.admin_pages') }}
+        </a>
+        <a href="{{ route('admin.settings.edit') }}"
+           class="nav-link @if(request()->routeIs('admin.settings.*')) active @endif">
+            <i class="bi bi-sliders me-2"></i>{{ __('layout.admin_settings') }}
         </a>
 
         <div class="nav-section">{{ __('layout.admin_system') }}</div>

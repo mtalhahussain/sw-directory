@@ -5,11 +5,34 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class Company extends Model
 {
     use HasFactory, SoftDeletes;
+
+    public const HOMEPAGE_CACHE_TTL = 86400;
+
+    /**
+     * Recompute and force-refresh the homepage dropdown/count caches.
+     *
+     * These queries scan the full companies table (800K+ rows) and take
+     * 15-25s cold — fine here since imports already run as a long background
+     * job, but never acceptable on a user-facing request. Call this right
+     * after an import completes so the cache is always warm before the next
+     * page view, instead of leaving Cache::remember() to eat the cold cost
+     * on whichever visitor happens to hit it after the TTL expires.
+     */
+    public static function refreshHomepageCaches(): void
+    {
+        Cache::put('companies:counties', static::active()->distinct()->orderBy('county')->pluck('county')->filter()->values(), self::HOMEPAGE_CACHE_TTL);
+
+        Cache::put('companies:industries', static::active()->distinct()->orderBy('industry_classification')
+            ->pluck('industry_classification', 'sni_code')->filter(), self::HOMEPAGE_CACHE_TTL);
+
+        Cache::put('companies:active-count', static::active()->count(), self::HOMEPAGE_CACHE_TTL);
+    }
 
     protected $fillable = [
         'slug',
@@ -49,6 +72,8 @@ class Company extends Model
         'sni_description',
         'industry_description',
         'business_activity',
+        'client_types',
+        'service_areas',
 
         // Management
         'management_roles',
@@ -158,6 +183,29 @@ class Company extends Model
         $todayIndex = (int) now()->format('N') - 1;
 
         return $this->openingHours->firstWhere('day_of_week', $todayIndex);
+    }
+
+    public function getClientTypesListAttribute(): array
+    {
+        return $this->splitCommaList($this->client_types);
+    }
+
+    public function getServiceAreasListAttribute(): array
+    {
+        return $this->splitCommaList($this->service_areas);
+    }
+
+    private function splitCommaList(?string $value): array
+    {
+        if (blank($value)) {
+            return [];
+        }
+
+        return collect(explode(',', $value))
+            ->map(fn ($item) => trim($item))
+            ->filter()
+            ->values()
+            ->all();
     }
 
     public static function generateSlug(string $name, string $orgNumber): string

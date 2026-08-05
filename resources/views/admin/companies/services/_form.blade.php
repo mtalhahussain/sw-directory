@@ -12,8 +12,11 @@
             </div>
             <div class="col-md-4">
                 <label class="form-label small fw-medium">{{ __('admin.service_icon') }}</label>
-                <input type="text" name="icon" class="form-control" placeholder="bi-tools" maxlength="100"
-                       value="{{ old('icon', $service->icon ?? '') }}">
+                @include('admin.partials._icon-picker', [
+                    'name' => 'icon',
+                    'value' => old('icon', $service->icon ?? ''),
+                    'placeholder' => 'bi-tools',
+                ])
             </div>
             <div class="col-12">
                 <label class="form-label small fw-medium">{{ __('admin.service_description') }}</label>

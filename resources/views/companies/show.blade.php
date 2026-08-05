@@ -34,7 +34,8 @@
             {{-- Header card --}}
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-body p-4">
-                    <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="d-flex align-items-start justify-content-between gap-2 mb-3">
+                    <div class="d-flex align-items-center gap-3">
                         @if($company->logo_path)
                         <img src="{{ asset('storage/' . $company->logo_path) }}"
                              alt="{{ $company->company_name }}"
@@ -68,6 +69,13 @@
                                 </span>
                             </div>
                         </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-secondary btn-sm text-nowrap" data-favorite-toggle
+                            data-slug="{{ $company->slug }}" data-name="{{ $company->company_name }}"
+                            data-city="{{ $company->city }}" data-industry="{{ $company->industry_description }}"
+                            data-logo="{{ $company->logo_path ? asset('storage/' . $company->logo_path) : '' }}">
+                        <i class="bi bi-heart me-1"></i>{{ __('favorites.save_btn') }}
+                    </button>
                     </div>
 
                     @if($company->description)

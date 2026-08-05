@@ -208,6 +208,20 @@
                     <textarea name="extended_description" rows="6" class="form-control">{{ old('extended_description', $company->extended_description ?? '') }}</textarea>
                     <div class="form-text">{{ __('admin.form_extended_hint') }}</div>
                 </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-medium">{{ __('admin.form_client_types') }}</label>
+                    <input type="text" name="client_types" class="form-control"
+                           value="{{ old('client_types', $company->client_types ?? '') }}"
+                           placeholder="Privatpersoner, Företag, Bostadsrättsföreningar, Fastighetsbolag">
+                    <div class="form-text">{{ __('admin.form_client_types_hint') }}</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label small fw-medium">{{ __('admin.form_service_areas') }}</label>
+                    <input type="text" name="service_areas" class="form-control"
+                           value="{{ old('service_areas', $company->service_areas ?? '') }}"
+                           placeholder="Örebro, Nora, Askersund, Hallsberg, Lindesberg, Karlskoga">
+                    <div class="form-text">{{ __('admin.form_service_areas_hint') }}</div>
+                </div>
             </div>
         </div>
     </div>

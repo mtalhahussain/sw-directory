@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\Setting;
 use App\Services\CompanySearchService;
 use App\Services\GoogleReviewService;
+use App\Services\HomepageCacheWarmer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 
@@ -14,17 +16,17 @@ class CompanyController extends Controller
 
     private const DEFAULT_NEARBY_CITY = 'Stockholm';
 
-    private const POPULAR_TRADES = [
-        ['keyword' => 'Elektriker',  'lang_key' => 'trade_electrician', 'icon' => 'bi-lightning-charge'],
-        ['keyword' => 'Målare',      'lang_key' => 'trade_painter',     'icon' => 'bi-brush'],
-        ['keyword' => 'Rörmokare',   'lang_key' => 'trade_plumber',     'icon' => 'bi-droplet'],
-        ['keyword' => 'Bilverkstad', 'lang_key' => 'trade_car_repair',  'icon' => 'bi-car-front'],
-        ['keyword' => 'Frisör',      'lang_key' => 'trade_hairdresser', 'icon' => 'bi-scissors'],
-        ['keyword' => 'Restaurang',  'lang_key' => 'trade_restaurant',  'icon' => 'bi-cup-hot'],
-        ['keyword' => 'Tandläkare',  'lang_key' => 'trade_dentist',     'icon' => 'bi-emoji-smile'],
-        ['keyword' => 'Advokat',     'lang_key' => 'trade_lawyer',      'icon' => 'bi-briefcase'],
-        ['keyword' => 'Flyttfirma',  'lang_key' => 'trade_moving',      'icon' => 'bi-truck'],
-        ['keyword' => 'Redovisning', 'lang_key' => 'trade_accounting',  'icon' => 'bi-calculator'],
+    private const BROAD_CATEGORIES = [
+        ['key' => 'construction', 'lang_key' => 'category_construction', 'icon' => 'bi-hammer',       'keywords' => ['Bygg', 'Anläggning', 'Snickare', 'Byggnads', 'Mark']],
+        ['key' => 'automotive',   'lang_key' => 'category_automotive',   'icon' => 'bi-car-front',    'keywords' => ['Bilverkstad', 'Transport', 'Åkeri', 'Fordon', 'Bilhandel']],
+        ['key' => 'restaurant',   'lang_key' => 'category_restaurant',   'icon' => 'bi-cup-hot',      'keywords' => ['Restaurang', 'Café', 'Livsmedel', 'Bageri', 'Pizzeria']],
+        ['key' => 'legal',        'lang_key' => 'category_legal',        'icon' => 'bi-briefcase',    'keywords' => ['Advokat', 'Redovisning', 'Revisor', 'Juridik', 'Ekonomi']],
+        ['key' => 'health',       'lang_key' => 'category_health',       'icon' => 'bi-heart-pulse',  'keywords' => ['Vård', 'Hälsa', 'Tandläkare', 'Läkare', 'Sjukvård']],
+        ['key' => 'beauty',       'lang_key' => 'category_beauty',       'icon' => 'bi-flower1',      'keywords' => ['Frisör', 'Skönhet', 'Massage', 'Spa', 'Kosmetolog']],
+        ['key' => 'property',     'lang_key' => 'category_property',     'icon' => 'bi-house-door',   'keywords' => ['Fastighet', 'Bostad', 'Mäklare', 'Förvaltning']],
+        ['key' => 'it',           'lang_key' => 'category_it',           'icon' => 'bi-laptop',       'keywords' => ['Data', 'Telekom', 'Programvara', 'IT-']],
+        ['key' => 'cleaning',     'lang_key' => 'category_cleaning',     'icon' => 'bi-stars',        'keywords' => ['Städ', 'Rengöring', 'Service']],
+        ['key' => 'education',    'lang_key' => 'category_education',    'icon' => 'bi-mortarboard',  'keywords' => ['Utbildning', 'Skola', 'Förskola', 'Barnomsorg']],
     ];
 
     public function index(Request $request, CompanySearchService $searchService)
@@ -34,15 +36,20 @@ class CompanyController extends Controller
         $industry = $request->input('industry');
         $city     = $request->input('city');
         $trade    = trim($request->input('trade', ''));
+        $category = $request->input('category');
+        $premium  = $request->boolean('premium');
 
-        $isSearching = $search !== '' || $county !== null || $industry !== null || $city !== null || $trade !== '';
+        $isSearching = $search !== '' || $county !== null || $industry !== null || $city !== null
+            || $trade !== '' || $category !== null || $premium;
 
-        // Cache dropdown data — scans 575K rows, changes only on import
-        $counties = Cache::remember('companies:counties', 3600, fn() =>
+        // Cache dropdown data — scans 800K+ rows, changes only on import.
+        // ImportCompaniesJob proactively refreshes these after each import, so
+        // the long TTL here is just a safety net, not the primary refresh path.
+        $counties = Cache::remember('companies:counties', Company::HOMEPAGE_CACHE_TTL, fn() =>
             Company::active()->distinct()->orderBy('county')->pluck('county')->filter()->values()
         );
 
-        $industries = Cache::remember('companies:industries', 3600, fn() =>
+        $industries = Cache::remember('companies:industries', Company::HOMEPAGE_CACHE_TTL, fn() =>
             Company::active()->distinct()->orderBy('industry_classification')
                    ->pluck('industry_classification', 'sni_code')->filter()
         );
@@ -77,6 +84,37 @@ class CompanyController extends Controller
                     'title'     => "Företag i {$county}",
                     'companies' => $companies,
                 ]];
+            } elseif ($category !== null) {
+                // "Hitta företag efter bransch" broad-category card click.
+                $broadCategory = collect(self::BROAD_CATEGORIES)->firstWhere('key', $category);
+
+                $query = Company::active();
+
+                if ($broadCategory) {
+                    $query->where(function ($sq) use ($broadCategory) {
+                        foreach ($broadCategory['keywords'] as $keyword) {
+                            $sq->orWhere('industry_classification', 'like', "%{$keyword}%")
+                               ->orWhere('sni_description', 'like', "%{$keyword}%");
+                        }
+                    });
+                }
+
+                $companies = $query->prioritised()->paginate(20)->withQueryString();
+
+                $tiers = [[
+                    'key'       => 'exact',
+                    'title'     => $broadCategory ? __('companies.' . $broadCategory['lang_key']) : __('companies.browse_industry'),
+                    'companies' => $companies,
+                ]];
+            } elseif ($premium) {
+                // "Visa alla premium-företag" link.
+                $companies = Company::active()->where('is_premium', true)->prioritised()->paginate(20)->withQueryString();
+
+                $tiers = [[
+                    'key'       => 'exact',
+                    'title'     => __('companies.premium_spotlight_title'),
+                    'companies' => $companies,
+                ]];
             } else {
                 $result              = $searchService->search($search, $city, $industry, (int) $request->input('page', 1), $county);
                 $tiers               = $result['tiers'];
@@ -96,30 +134,46 @@ class CompanyController extends Controller
         $nearbyCounts     = collect();
 
         if (! $isSearching) {
-            $companiesCount = Cache::remember('companies:active-count', 3600, fn() =>
+            $companiesCount = Cache::remember('companies:active-count', Company::HOMEPAGE_CACHE_TTL, fn() =>
                 Company::active()->count()
             );
 
-            $premiumSpotlight = Company::active()->where('is_premium', true)->inRandomOrder()->take(4)->get();
+            // Avoid ORDER BY RAND() (forces a full scan + filesort) — cache the premium
+            // id pool briefly and sample in PHP instead.
+            $premiumIds = Cache::remember('companies:premium-ids', 600, fn() =>
+                Company::active()->where('is_premium', true)->pluck('id')
+            );
+
+            $premiumSpotlight = $premiumIds->isEmpty()
+                ? collect()
+                : Company::whereIn('id', $premiumIds->random(min(4, $premiumIds->count())))->with('images')->get();
 
             $nearbyCity = $request->input('nearby_city', self::DEFAULT_NEARBY_CITY);
 
-            $nearbyCounts = collect(self::POPULAR_TRADES)->take(6)->map(fn($t) => [
+            // Cached per city+trade — scans 575K rows via a leading-wildcard LIKE,
+            // changes only on import, so a fresh homepage hit must never trigger it live.
+            $nearbyCounts = collect(HomepageCacheWarmer::POPULAR_TRADES)->take(6)->map(fn($t) => [
                 'keyword'  => $t['keyword'],
                 'lang_key' => $t['lang_key'],
                 'icon'     => $t['icon'],
-                'count'    => Company::active()
-                    ->where('city', $nearbyCity)
-                    ->where('industry_classification', 'like', "%{$t['keyword']}%")
-                    ->count(),
+                'count'    => Cache::remember("companies:nearby-count:{$nearbyCity}:{$t['keyword']}", Company::HOMEPAGE_CACHE_TTL, fn() =>
+                    Company::active()
+                        ->where('city', $nearbyCity)
+                        ->where('industry_classification', 'like', "%{$t['keyword']}%")
+                        ->count()
+                ),
             ]);
         }
 
-        $popularTrades = self::POPULAR_TRADES;
+        $popularTrades   = HomepageCacheWarmer::POPULAR_TRADES;
+        $broadCategories = self::BROAD_CATEGORIES;
+        $nearbyCities    = HomepageCacheWarmer::NEARBY_CITIES;
+        $heroImagePath   = Setting::get('homepage_hero_image');
 
         return view('companies.index', compact(
             'tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage', 'exactTier',
-            'companiesCount', 'premiumSpotlight', 'nearbyCity', 'nearbyCounts', 'popularTrades'
+            'companiesCount', 'premiumSpotlight', 'nearbyCity', 'nearbyCounts', 'popularTrades', 'broadCategories',
+            'nearbyCities', 'heroImagePath'
         ));
     }
 
@@ -133,7 +187,7 @@ class CompanyController extends Controller
             return response()->json([]);
         }
 
-        $query = Company::active()->select('company_name', 'slug', 'city', 'organization_number');
+        $query = Company::active()->select('company_name', 'slug', 'city', 'organization_number', 'logo_path');
 
         if (preg_match('/^[\d\s\-]{3,15}$/', $q)) {
             // Org-number prefix search
@@ -168,6 +222,7 @@ class CompanyController extends Controller
             'slug' => $c->slug,
             'city' => $c->city,
             'org'  => $c->organization_number,
+            'logo' => $c->logo_path ? asset('storage/' . $c->logo_path) : null,
         ]);
 
         return response()->json($results);
@@ -188,7 +243,28 @@ class CompanyController extends Controller
             ? $googleReviewService->getReviews($company)
             : null;
 
-        return view($view, compact('company', 'similar', 'googleReviews'));
+        $breadcrumbCategory = $this->matchBroadCategory($company);
+
+        return view($view, compact('company', 'similar', 'googleReviews', 'breadcrumbCategory'));
+    }
+
+    private function matchBroadCategory(Company $company): ?array
+    {
+        $haystack = mb_strtolower($company->industry_classification . ' ' . $company->sni_description);
+
+        if (trim($haystack) === '') {
+            return null;
+        }
+
+        foreach (self::BROAD_CATEGORIES as $category) {
+            foreach ($category['keywords'] as $keyword) {
+                if (str_contains($haystack, mb_strtolower($keyword))) {
+                    return $category;
+                }
+            }
+        }
+
+        return null;
     }
 
     private function similarCompanies(Company $company)

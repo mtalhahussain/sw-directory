@@ -223,6 +223,8 @@ class CompanyController extends Controller
             'industry_classification' => 'nullable|string|max:255',
             'industry_description' => 'nullable|string',
             'business_activity'    => 'nullable|string',
+            'client_types'         => 'nullable|string|max:500',
+            'service_areas'        => 'nullable|string|max:1000',
 
             // Management
             'management_roles'     => 'nullable|string',

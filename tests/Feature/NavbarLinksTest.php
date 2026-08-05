@@ -14,10 +14,9 @@ class NavbarLinksTest extends TestCase
         $response = $this->get('/foretag');
 
         $response->assertOk();
-        $response->assertSee(route('companies.index') . '#industries', false);
         $response->assertSee(route('pages.show', 'om-oss'), false);
         $response->assertSee(route('pages.show', 'for-foretag'), false);
         $response->assertSee(__('layout.nav_favorites'));
-        $response->assertSee(__('layout.nav_login'));
+        $response->assertSee(route('favorites.index'), false);
     }
 }

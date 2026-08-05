@@ -5,11 +5,9 @@ return [
     'brand'              => 'Företagskatalogen',
     'search_companies'   => 'Search Companies',
     'search_placeholder' => 'Company name, org.nr, city…',
-    'nav_industries'      => 'Industries',
     'nav_about'            => 'About Us',
     'nav_for_companies'    => 'For Businesses',
     'nav_favorites'        => 'Favorites',
-    'nav_login'            => 'Log In',
     'toggle_menu'        => 'Menu',
 
     // Footer
@@ -29,6 +27,7 @@ return [
     'admin_dashboard'    => 'Dashboard',
     'admin_companies'    => 'Companies',
     'admin_pages'        => 'Pages',
+    'admin_settings'     => 'Site Settings',
     'admin_imports'      => 'Imports',
     'admin_leads'        => 'Leads',
     'admin_view_site'    => 'View website',

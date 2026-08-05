@@ -170,6 +170,10 @@ return [
     'form_short_desc'     => 'Short description',
     'form_extended_desc'  => 'Extended description',
     'form_extended_hint'  => 'Shown only for premium companies on the page.',
+    'form_client_types'   => 'We help (client types)',
+    'form_client_types_hint' => 'Comma-separated list, shown as a checklist on the premium profile.',
+    'form_service_areas'  => 'Service area (towns/cities)',
+    'form_service_areas_hint' => 'Comma-separated list of towns/cities you serve, shown on the premium profile.',
     'form_display'        => 'Display settings',
     'form_priority'       => 'Priority order',
     'form_priority_hint'  => 'Lower = higher up',
@@ -365,4 +369,20 @@ return [
     'leads_col_date'     => 'Date',
     'leads_empty'        => 'No leads submitted yet.',
     'leads_confirm_delete' => 'Delete this lead?',
+
+    // Icon picker
+    'icon_picker_choose' => 'Choose icon',
+    'icon_picker_title'  => 'Choose an icon',
+    'icon_picker_search' => 'Search icons...',
+
+    // Site settings
+    'settings_title'               => 'Site Settings',
+    'settings_updated'             => 'Settings updated.',
+    'settings_hero_image'          => 'Homepage banner image',
+    'settings_hero_image_hint'     => 'Shown as the background at the top of the homepage. Recommended size: at least 1600×600px.',
+    'settings_hero_current'        => 'Current image',
+    'settings_hero_none'           => 'No image uploaded yet — a default design is shown instead.',
+    'settings_hero_remove'         => 'Remove image',
+    'settings_hero_confirm_remove' => 'Remove the banner image and revert to the default design?',
+    'settings_save_btn'            => 'Save changes',
 ];
