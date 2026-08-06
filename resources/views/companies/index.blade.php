@@ -222,7 +222,7 @@
     }
     .results-search-bar input:focus { box-shadow: none; }
     .results-search-bar .bar-divider { width: 1px; height: 24px; background: #e3e6eb; }
-    .results-search-bar .select2-container { max-width: 220px; flex: 0 1 220px; }
+    .results-search-bar .select2-container { max-width: 340px; flex: 0 1 340px; }
     .results-search-bar .select2-selection,
     .results-search-bar .form-select {
         border: none !important;

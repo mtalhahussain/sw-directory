@@ -5,6 +5,15 @@
 
     RewriteEngine On
 
+    # Canonicalize domain: punycode/accented host -> primary ASCII domain (301)
+    RewriteCond %{HTTP_HOST} ^(www\.)?xn--fretagskatalogen-mwb\.se$ [NC]
+    RewriteRule ^(.*)$ https://foretagskatalogen.se/$1 [R=301,L]
+
+    # Force HTTPS on the primary domain
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} ^foretagskatalogen\.se$ [NC]
+    RewriteRule ^(.*)$ https://foretagskatalogen.se/$1 [R=301,L]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
