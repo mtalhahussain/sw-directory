@@ -28,10 +28,30 @@ class Company extends Model
     {
         Cache::put('companies:counties', static::active()->distinct()->orderBy('county')->pluck('county')->filter()->values(), self::HOMEPAGE_CACHE_TTL);
 
-        Cache::put('companies:industries', static::active()->distinct()->orderBy('industry_classification')
-            ->pluck('industry_classification', 'sni_code')->filter(), self::HOMEPAGE_CACHE_TTL);
+        Cache::put('companies:industries', static::active()->select('sni_code', 'industry_classification')->distinct()
+            ->orderBy('industry_classification')
+            ->pluck('industry_classification', 'sni_code')->filter()->unique(), self::HOMEPAGE_CACHE_TTL);
 
         Cache::put('companies:active-count', static::active()->count(), self::HOMEPAGE_CACHE_TTL);
+    }
+
+    protected static function boot(): void
+    {
+        parent::boot();
+
+        // Homepage premium spotlight samples from a cached id pool (see
+        // CompanyController@index) — bust it whenever premium/status
+        // changes, so toggling a company's premium flag shows up immediately
+        // instead of waiting out the cache TTL.
+        static::saved(function (Company $company) {
+            if ($company->wasChanged(['is_premium', 'status'])) {
+                Cache::forget('companies:premium-ids');
+            }
+        });
+
+        static::deleted(function () {
+            Cache::forget('companies:premium-ids');
+        });
     }
 
     protected $fillable = [

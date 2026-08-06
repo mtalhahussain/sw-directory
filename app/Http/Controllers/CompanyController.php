@@ -50,8 +50,9 @@ class CompanyController extends Controller
         );
 
         $industries = Cache::remember('companies:industries', Company::HOMEPAGE_CACHE_TTL, fn() =>
-            Company::active()->distinct()->orderBy('industry_classification')
-                   ->pluck('industry_classification', 'sni_code')->filter()
+            Company::active()->select('sni_code', 'industry_classification')->distinct()
+                   ->orderBy('industry_classification')
+                   ->pluck('industry_classification', 'sni_code')->filter()->unique()
         );
 
         $tiers               = [];

@@ -202,6 +202,114 @@
     .trust-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 2.5rem; }
     .trust-strip .trust-item { display: flex; align-items: center; gap: .5rem; color: #495057; font-weight: 500; font-size: .92rem; }
     .trust-strip .trust-item i { color: var(--brand-blue); font-size: 1.1rem; }
+
+    /* ── Search results (tiered listing) ─────────────────────────── */
+    .results-search-bar {
+        background: #fff;
+        border: 1px solid #eef0f3;
+        border-radius: 50rem;
+        padding: .4rem .4rem .4rem 1.5rem;
+        box-shadow: 0 10px 28px rgba(0,0,0,.07);
+        width: 100%;
+    }
+    .results-search-bar input[type="text"] {
+        border: none;
+        outline: none;
+        background: transparent;
+        font-size: 1rem;
+        flex: 1;
+        min-width: 120px;
+    }
+    .results-search-bar input:focus { box-shadow: none; }
+    .results-search-bar .bar-divider { width: 1px; height: 24px; background: #e3e6eb; }
+    .results-search-bar .select2-container { max-width: 220px; flex: 0 1 220px; }
+    .results-search-bar .select2-selection,
+    .results-search-bar .form-select {
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+        font-size: .88rem;
+        color: #495057;
+    }
+    .results-search-bar button[type="submit"] {
+        border-radius: 50rem;
+        background: var(--brand-dark);
+        border: none;
+        color: #fff;
+        font-weight: 600;
+        padding: .6rem 1.75rem;
+        white-space: nowrap;
+    }
+    .results-search-bar button[type="submit"]:hover { background: #10101c; }
+    @media (max-width: 767.98px) {
+        .results-search-bar { border-radius: 1.25rem; padding: .75rem; flex-wrap: wrap; }
+        .results-search-bar .bar-divider { display: none; }
+        .results-search-bar .select2-container { flex: 1 1 100%; max-width: 100%; order: 3; }
+        .results-search-bar button[type="submit"] { flex: 1 1 100%; order: 4; }
+    }
+
+    .search-alert {
+        border: none;
+        border-radius: 1rem;
+        background: rgba(0,91,154,.07);
+        color: #0a3d62;
+    }
+
+    .result-spotlight-card {
+        border: 1px solid #eef0f3;
+        border-radius: .9rem;
+        overflow: hidden;
+        background: #fff;
+        display: flex;
+        flex-direction: column;
+        transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    }
+    .result-spotlight-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(0,91,154,.12);
+        border-color: rgba(0,91,154,.25);
+    }
+    .result-spotlight-cover {
+        height: 100px;
+        position: relative;
+        background: linear-gradient(135deg, var(--brand-blue), var(--brand-dark));
+    }
+    .result-spotlight-cover .spotlight-icon {
+        position: absolute; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        color: rgba(255,255,255,.35);
+        font-size: 2.1rem;
+    }
+    .result-spotlight-logo {
+        width: 52px; height: 52px;
+        border-radius: 50%;
+        background: #fff;
+        border: 3px solid #fff;
+        box-shadow: 0 2px 8px rgba(0,0,0,.15);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 700; color: var(--brand-blue);
+        overflow: hidden;
+        margin-top: -26px;
+        margin-left: 1rem;
+        position: relative;
+        z-index: 2;
+    }
+    .result-spotlight-logo img { width: 100%; height: 100%; object-fit: contain; }
+    .result-meta i { color: var(--brand-blue); }
+
+    .empty-state {
+        border: 1px dashed #dde2ea;
+        border-radius: 1rem;
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: #6c757d;
+        background: #fff;
+    }
+    .empty-state i { font-size: 2rem; color: var(--brand-blue); display: block; margin-bottom: .75rem; }
+
+    .pagination .page-link { border-radius: .5rem; margin: 0 .15rem; border-color: #eef0f3; color: #33415c; }
+    .pagination .page-item.active .page-link { background: var(--brand-blue); border-color: var(--brand-blue); }
+    .pagination .page-link:hover { color: var(--brand-dark); background: #f4f6f9; }
 </style>
 @endpush
 
@@ -318,40 +426,25 @@
     </div>
 </div>
 @else
-<div class="container">
-    <div class="row justify-content-center mb-4">
-        <div class="col-lg-8 text-center py-4">
-            <img src="{{ asset('images/logo1.png') }}" alt="Logo" style="height:90px; width:auto;">
-        </div>
-    </div>
-
+<div class="container pt-4">
     {{-- Filters --}}
-    <form method="GET" action="{{ route('companies.index') }}" class="card shadow-sm mb-4">
-        <div class="card-body">
-            <div class="row g-2 align-items-end">
-                <div class="col-md-6 position-relative">
-                    <label class="form-label small text-muted">{{ __('companies.search_label') }}</label>
-                    <input type="text" name="q" id="searchInput" class="form-control" autocomplete="off"
-                           placeholder="{{ __('companies.search_placeholder') }}" value="{{ request('q') }}">
-                    <div id="search-suggestions" style="display:none;"></div>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label small text-muted">{{ __('companies.industry_label') }}</label>
-                    <select name="industry" id="industrySelect" class="form-select">
-                        <option value="">{{ __('companies.industry_all') }}</option>
-                        @foreach($industries as $code => $desc)
-                        <option value="{{ $code }}" @selected(request('industry') === $code)>{{ $desc }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-search me-1"></i>{{ __('companies.search_btn') }}
-                    </button>
-                </div>
-            </div>
+    <form method="GET" action="{{ route('companies.index') }}" class="mb-4">
+        <div class="results-search-bar d-flex align-items-center gap-2 position-relative">
+            <i class="bi bi-search text-muted me-1"></i>
+            <input type="text" name="q" id="searchInput" autocomplete="off"
+                   placeholder="{{ __('companies.search_placeholder') }}" value="{{ request('q') }}">
+            <div class="bar-divider"></div>
+            <select name="industry" id="industrySelect" class="form-select">
+                <option value="">{{ __('companies.industry_all') }}</option>
+                @foreach($industries as $code => $desc)
+                <option value="{{ $code }}" @selected(request('industry') === $code)>{{ $desc }}</option>
+                @endforeach
+            </select>
+            <button type="submit">{{ __('companies.search_btn') }}</button>
+            <div id="search-suggestions" style="display:none;"></div>
         </div>
     </form>
+</div>
 @endif
 
 <div class="container">
@@ -528,7 +621,7 @@
     {{-- ── SEARCH RESULTS (tiered) ───────────────────────────────────── --}}
 
     @if($noExactMatchMessage)
-    <div class="alert alert-info mb-4">
+    <div class="alert search-alert mb-4">
         <i class="bi bi-info-circle me-2"></i>{{ $noExactMatchMessage }}
     </div>
     @endif
@@ -549,60 +642,70 @@
 
         <div class="row g-3 mb-5">
             @foreach($tier['companies'] as $company)
+            @php
+                $words    = preg_split('/\s+/', trim($company->company_name));
+                $initials = strtoupper(mb_substr($words[0] ?? '', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
+            @endphp
             <div class="col-md-6 col-lg-4">
-                <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm border-0 @if($company->is_highlighted) border-start border-4 border-primary @endif">
-                        <div class="card-body">
-                            <div class="d-flex align-items-start gap-2">
-                                @if($company->logo_path)
-                                <img src="{{ asset('storage/' . $company->logo_path) }}"
-                                     alt="{{ $company->company_name }}"
-                                     class="rounded" style="width:48px;height:48px;object-fit:contain;">
-                                @else
-                                <div class="rounded bg-light d-flex align-items-center justify-content-center"
-                                     style="width:48px;height:48px;flex-shrink:0;">
-                                    <i class="bi bi-building text-muted fs-5"></i>
-                                </div>
-                                @endif
-                                <div class="overflow-hidden">
-                                    <h6 class="mb-0 text-dark fw-semibold text-truncate">{{ $company->company_name }}</h6>
-                                    <small class="text-muted">{{ $company->organization_number }}</small>
-                                    <div class="mt-1">
-                                        @if($company->premium_badge)
-                                        <span class="badge badge-premium me-1"><i class="bi bi-star-fill me-1"></i>{{ __('companies.badge_premium') }}</span>
-                                        @endif
-                                        @if($company->is_highlighted)
-                                        <span class="badge badge-highlighted"><i class="bi bi-lightning me-1"></i>{{ __('companies.badge_highlighted') }}</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                            <hr class="my-2">
-                            <div class="small text-muted">
-                                @if($company->city)
-                                <i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif<br>
-                                @elseif($company->registered_address)
-                                <i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}<br>
-                                @endif
-                                @if($company->industry_description)
-                                <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 50) }}
-                                @endif
-                            </div>
+                <div class="result-spotlight-card h-100">
+                    <div class="result-spotlight-cover">
+                        <div class="spotlight-icon"><i class="bi bi-building"></i></div>
+                        @if($company->premium_badge)
+                        <span class="spotlight-ribbon"><i class="bi bi-star-fill me-1"></i>{{ __('companies.badge_premium') }}</span>
+                        @endif
+                    </div>
+                    <div class="result-spotlight-logo">
+                        @if($company->logo_path)
+                        <img src="{{ asset('storage/' . $company->logo_path) }}" alt="{{ $company->company_name }}">
+                        @else
+                        {{ $initials }}
+                        @endif
+                    </div>
+                    <div class="p-3 pt-2 d-flex flex-column flex-grow-1">
+                        <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
+                            <h6 class="fw-semibold mb-1 text-dark text-truncate">{{ $company->company_name }}</h6>
+                        </a>
+                        <small class="text-muted d-block mb-2">{{ $company->organization_number }}</small>
+                        <div class="small text-muted mb-2 result-meta">
+                            @if($company->industry_description)
+                            <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 40) }}
+                            @endif
+                            @if($company->city)
+                            <br><i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif
+                            @elseif($company->registered_address)
+                            <br><i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}
+                            @endif
+                        </div>
+                        @if($company->is_highlighted)
+                        <span class="badge badge-highlighted mb-2 align-self-start"><i class="bi bi-lightning me-1"></i>{{ __('companies.badge_highlighted') }}</span>
+                        @endif
+                        <div class="d-flex gap-2 mt-auto">
+                            @if($company->phone)
+                            <a href="tel:{{ $company->phone }}" class="btn btn-sm btn-outline-primary flex-fill">
+                                <i class="bi bi-telephone me-1"></i>{{ __('companies.cta_call_short') }}
+                            </a>
+                            @endif
+                            @if($company->website_url)
+                            <a href="{{ $company->website_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary flex-fill">
+                                {{ __('companies.cta_visit_website') }}
+                            </a>
+                            @elseif(!$company->phone)
+                            <a href="{{ route('companies.show', $company->slug) }}" class="btn btn-sm btn-primary flex-fill">
+                                {{ __('companies.cta_view_profile') }}
+                            </a>
+                            @endif
                         </div>
                     </div>
-                </a>
+                </div>
             </div>
             @endforeach
         </div>
     @endforeach
 
     @unless($anyResults)
-    <div class="row g-3">
-        <div class="col-12">
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle me-2"></i>{{ __('companies.no_results') }}
-            </div>
-        </div>
+    <div class="empty-state mb-4">
+        <i class="bi bi-search"></i>
+        {{ __('companies.no_results') }}
     </div>
     @endunless
 
