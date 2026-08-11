@@ -8,9 +8,26 @@
     <link href="/assets/vendor/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/assets/vendor/bootstrap-icons.min.css">
 
+    {{-- Outfit (Regular + Medium) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+
     <style>
-        :root { --admin-sidebar: #1e2a3a; }
-        body  { background: #f0f2f5; }
+        :root {
+            --admin-sidebar: #1e2a3a;
+            --brand-blue:    #112E5E;
+            --brand-yellow:  #E6B30F;
+        }
+        body  {
+            background: #f0f2f5;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 400;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 500;
+        }
         .sidebar {
             min-height: 100vh;
             background: var(--admin-sidebar);
@@ -21,8 +38,8 @@
             z-index: 1000;
         }
         .sidebar .brand {
-            font-weight: 700;
-            color: #FFCD00;
+            font-weight: 500;
+            color: var(--brand-yellow);
             font-size: 1.1rem;
             padding: 1.25rem 1rem;
             border-bottom: 1px solid rgba(255,255,255,.1);
@@ -62,7 +79,7 @@
             font-weight: 700;
         }
         .badge-highlighted {
-            background: #0d6efd;
+            background: var(--brand-blue);
             color: #fff;
         }
     </style>

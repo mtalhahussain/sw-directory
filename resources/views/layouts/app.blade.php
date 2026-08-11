@@ -17,16 +17,26 @@
     {{-- Bootstrap Icons --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    {{-- Outfit (Regular + Medium) --}}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+
     <style>
         :root {
-            --brand-blue:   #005B9A;
-            --brand-yellow: #FFCD00;
+            --brand-blue:   #112E5E;
+            --brand-yellow: #E6B30F;
             --brand-dark:   #1A1A2E;
         }
         body {
-            font-family: 'Segoe UI', system-ui, sans-serif;
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 400;
             background: #f8f9fa;
             color: #212529;
+        }
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Outfit', system-ui, sans-serif;
+            font-weight: 500;
         }
         .navbar {
             background: #fff !important;

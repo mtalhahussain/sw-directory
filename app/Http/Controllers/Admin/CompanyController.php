@@ -233,10 +233,12 @@ class CompanyController extends Controller
             'company_signatories'  => 'nullable|string',
             'auditors'             => 'nullable|string|max:255',
 
-            // Media uploads
-            'logo'                 => 'nullable|file|mimes:jpg,jpeg,png,webp,svg|max:4096',
-            'gallery.*'            => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
-            'hero'                 => 'nullable|file|mimes:jpg,jpeg,png,webp|max:4096',
+            // Media uploads — 'image' verifies the file content is actually
+            // a decodable image (blocks renamed/spoofed non-image files),
+            // 'mimes' restricts which image formats are accepted.
+            'logo'                 => 'nullable|image|mimes:jpg,jpeg,png,webp,svg|max:4096',
+            'gallery.*'            => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'hero'                 => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
         ]);
 
         // Normalise checkboxes (unchecked = not present in POST → treat as false)
