@@ -12,13 +12,18 @@ class Page extends Model
 
     protected $fillable = [
         'title',
+        'title_en',
         'slug',
         'content',
+        'content_en',
         'excerpt',
+        'excerpt_en',
         'location',
         'sort_order',
         'meta_title',
+        'meta_title_en',
         'meta_description',
+        'meta_description_en',
         'is_published',
         'published_at',
     ];
@@ -44,5 +49,20 @@ class Page extends Model
     public function scopeFooter($query)
     {
         return $query->inLocation('footer');
+    }
+
+    // ── Translations ─────────────────────────────────────────────────────────
+
+    public function localized(string $field): ?string
+    {
+        if (app()->getLocale() === 'en') {
+            $translated = $this->{$field . '_en'} ?? null;
+
+            if (! empty($translated)) {
+                return $translated;
+            }
+        }
+
+        return $this->{$field};
     }
 }

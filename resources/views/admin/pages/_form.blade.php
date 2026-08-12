@@ -51,4 +51,35 @@
         <input type="text" name="meta_description" class="form-control"
                value="{{ old('meta_description', $page->meta_description ?? '') }}" maxlength="500">
     </div>
+
+    <div class="col-12">
+        <hr class="my-2">
+        <p class="small text-muted mb-2">{{ __('admin.page_form_translation_note') }}</p>
+    </div>
+    <div class="col-12">
+        <label class="form-label small">{{ __('admin.page_form_title_en') }}</label>
+        <input type="text" name="title_en" class="form-control @error('title_en') is-invalid @enderror"
+               value="{{ old('title_en', $page->title_en ?? '') }}" maxlength="255">
+        @error('title_en')<div class="invalid-feedback">{{ $message }}</div>@enderror
+    </div>
+    <div class="col-12">
+        <label class="form-label small">{{ __('admin.page_form_excerpt_en') }}</label>
+        <input type="text" name="excerpt_en" class="form-control"
+               value="{{ old('excerpt_en', $page->excerpt_en ?? '') }}" maxlength="500">
+    </div>
+    <div class="col-12">
+        <label class="form-label small">{{ __('admin.page_form_content_en') }}</label>
+        <textarea name="content_en" rows="12" class="form-control font-monospace"
+                  style="font-size:.85rem;">{{ old('content_en', $page->content_en ?? '') }}</textarea>
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small">{{ __('admin.page_form_meta_title_en') }}</label>
+        <input type="text" name="meta_title_en" class="form-control"
+               value="{{ old('meta_title_en', $page->meta_title_en ?? '') }}" maxlength="255">
+    </div>
+    <div class="col-md-6">
+        <label class="form-label small">{{ __('admin.page_form_meta_desc_en') }}</label>
+        <input type="text" name="meta_description_en" class="form-control"
+               value="{{ old('meta_description_en', $page->meta_description_en ?? '') }}" maxlength="500">
+    </div>
 </div>

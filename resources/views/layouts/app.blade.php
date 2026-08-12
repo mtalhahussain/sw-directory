@@ -20,7 +20,7 @@
     {{-- Outfit (Regular + Medium) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -33,7 +33,11 @@
             font-weight: 400;
             background: #f8f9fa;
             color: #212529;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
         }
+        main { flex: 1 0 auto; }
         h1, h2, h3, h4, h5, h6 {
             font-family: 'Outfit', system-ui, sans-serif;
             font-weight: 500;
@@ -81,10 +85,10 @@
 <body>
 
 {{-- ── Navbar ─────────────────────────────────────────────────────────── --}}
-<nav class="navbar navbar-expand-lg navbar-light">
+<nav class="navbar navbar-expand-lg navbar-light sticky-top">
     <div class="container">
-        <a class="navbar-brand" href="{{ route('home') }}">
-            <img src="{{ asset('images/logo1.png') }}" alt="{{ __('layout.brand') }}" style="height:42px; width:auto;">
+        <a class="navbar-brand me-5" href="{{ route('home') }}">
+            <img src="{{ asset('images/logo1.png') }}" alt="{{ __('layout.brand') }}" style="height:60px; width:auto;">
         </a>
 
         <button class="navbar-toggler" type="button"
@@ -195,7 +199,7 @@
                     @foreach(\App\Models\Page::published()->footer()->get() as $footerPage)
                     <li class="mb-1">
                         <a href="{{ route('pages.show', $footerPage->slug) }}">
-                            {{ $footerPage->title }}
+                            {{ $footerPage->localized('title') }}
                         </a>
                     </li>
                     @endforeach

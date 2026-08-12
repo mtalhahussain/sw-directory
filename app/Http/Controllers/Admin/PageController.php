@@ -26,15 +26,20 @@ class PageController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'nullable|string|max:255|unique:pages,slug',
-            'content'          => 'nullable|string',
-            'excerpt'          => 'nullable|string|max:500',
-            'location'         => 'required|in:footer,header,sidebar',
-            'sort_order'       => 'integer|min:0',
-            'meta_title'       => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string|max:500',
-            'is_published'     => 'boolean',
+            'title'               => 'required|string|max:255',
+            'title_en'            => 'nullable|string|max:255',
+            'slug'                => 'nullable|string|max:255|unique:pages,slug',
+            'content'             => 'nullable|string',
+            'content_en'          => 'nullable|string',
+            'excerpt'             => 'nullable|string|max:500',
+            'excerpt_en'          => 'nullable|string|max:500',
+            'location'            => 'required|in:footer,header,sidebar',
+            'sort_order'          => 'integer|min:0',
+            'meta_title'          => 'nullable|string|max:255',
+            'meta_title_en'       => 'nullable|string|max:255',
+            'meta_description'    => 'nullable|string|max:500',
+            'meta_description_en' => 'nullable|string|max:500',
+            'is_published'        => 'boolean',
         ]);
 
         $validated['slug']         = $validated['slug'] ?? Str::slug($validated['title']);
@@ -54,15 +59,20 @@ class PageController extends Controller
     public function update(Request $request, Page $page): RedirectResponse
     {
         $validated = $request->validate([
-            'title'            => 'required|string|max:255',
-            'slug'             => 'required|string|max:255|unique:pages,slug,' . $page->id,
-            'content'          => 'nullable|string',
-            'excerpt'          => 'nullable|string|max:500',
-            'location'         => 'required|in:footer,header,sidebar',
-            'sort_order'       => 'integer|min:0',
-            'meta_title'       => 'nullable|string|max:255',
-            'meta_description' => 'nullable|string|max:500',
-            'is_published'     => 'boolean',
+            'title'               => 'required|string|max:255',
+            'title_en'            => 'nullable|string|max:255',
+            'slug'                => 'required|string|max:255|unique:pages,slug,' . $page->id,
+            'content'             => 'nullable|string',
+            'content_en'          => 'nullable|string',
+            'excerpt'             => 'nullable|string|max:500',
+            'excerpt_en'          => 'nullable|string|max:500',
+            'location'            => 'required|in:footer,header,sidebar',
+            'sort_order'          => 'integer|min:0',
+            'meta_title'          => 'nullable|string|max:255',
+            'meta_title_en'       => 'nullable|string|max:255',
+            'meta_description'    => 'nullable|string|max:500',
+            'meta_description_en' => 'nullable|string|max:500',
+            'is_published'        => 'boolean',
         ]);
 
         $wasPublished = $page->is_published;
