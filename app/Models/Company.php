@@ -40,11 +40,11 @@ class Company extends Model
         parent::boot();
 
         // Homepage premium spotlight samples from a cached id pool (see
-        // CompanyController@index) — bust it whenever premium/status
-        // changes, so toggling a company's premium flag shows up immediately
-        // instead of waiting out the cache TTL.
+        // CompanyController@index) — bust it whenever premium/badge/featured
+        // or status changes, so toggling a company's display flags in the
+        // admin panel shows up immediately instead of waiting out the cache TTL.
         static::saved(function (Company $company) {
-            if ($company->wasChanged(['is_premium', 'status'])) {
+            if ($company->wasChanged(['is_premium', 'premium_badge', 'is_highlighted', 'status'])) {
                 Cache::forget('companies:premium-ids');
             }
         });

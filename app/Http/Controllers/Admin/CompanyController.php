@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Company;
 use App\Models\CompanyImage;
 use App\Services\ImageUploadService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
@@ -20,10 +21,19 @@ class CompanyController extends Controller
         $query = Company::withTrashed();
 
         if ($search = $request->input('q')) {
-            $query->where(function ($q) use ($search) {
-                $q->where('company_name', 'like', "%{$search}%")
-                  ->orWhere('organization_number', 'like', "%{$search}%")
-                  ->orWhere('city', 'like', "%{$search}%");
+            $isMysql = Schema::getConnection()->getDriverName() === 'mysql';
+
+            $query->where(function ($q) use ($search, $isMysql) {
+                // company_name has a FULLTEXT index (companies_company_name_fulltext) —
+                // MATCH/AGAINST uses it; the old LIKE '%q%' forced a full table scan.
+                if ($isMysql) {
+                    $q->whereRaw('MATCH(company_name) AGAINST (? IN BOOLEAN MODE)', [$search.'*']);
+                } else {
+                    $q->where('company_name', 'like', "%{$search}%");
+                }
+
+                $q->orWhere('organization_number', 'like', "{$search}%")
+                  ->orWhere('city', 'like', "{$search}%");
             });
         }
 
@@ -38,13 +48,27 @@ class CompanyController extends Controller
             $query->whereNull('deleted_at');
         }
 
+        foreach (['premium' => 'is_premium', 'badge' => 'premium_badge', 'featured' => 'is_highlighted'] as $param => $column) {
+            if ($request->filled($param)) {
+                $query->where($column, $request->boolean($param));
+            }
+        }
+
         $companies = $query->orderBy('company_name')->paginate(30)->withQueryString();
 
+        // Single aggregate query instead of 4 separate COUNT() scans.
+        $row = Company::withTrashed()->selectRaw("
+            SUM(CASE WHEN deleted_at IS NULL THEN 1 ELSE 0 END) AS all_count,
+            SUM(CASE WHEN deleted_at IS NULL AND status = 'active' THEN 1 ELSE 0 END) AS active_count,
+            SUM(CASE WHEN deleted_at IS NULL AND status != 'active' THEN 1 ELSE 0 END) AS inactive_count,
+            SUM(CASE WHEN deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS trashed_count
+        ")->first();
+
         $counts = [
-            'all'      => Company::withTrashed()->whereNull('deleted_at')->count(),
-            'active'   => Company::whereNull('deleted_at')->where('status', 'active')->count(),
-            'inactive' => Company::whereNull('deleted_at')->where('status', '!=', 'active')->count(),
-            'trashed'  => Company::onlyTrashed()->count(),
+            'all'      => (int) $row->all_count,
+            'active'   => (int) $row->active_count,
+            'inactive' => (int) $row->inactive_count,
+            'trashed'  => (int) $row->trashed_count,
         ];
 
         return view('admin.companies.index', compact('companies', 'counts'));
@@ -158,7 +182,7 @@ class CompanyController extends Controller
 
     // ── Quick-toggle boolean / status fields ─────────────────────────────────
 
-    public function toggle(Request $request, Company $company): RedirectResponse
+    public function toggle(Request $request, Company $company): RedirectResponse|JsonResponse
     {
         $field = $request->input('field', 'status');
 
@@ -166,10 +190,16 @@ class CompanyController extends Controller
 
         if (in_array($field, $boolFields, true)) {
             $company->update([$field => ! $company->{$field}]);
+            $value = (bool) $company->{$field};
         } else {
             // Default: toggle active/inactive status
             $newStatus = $company->status === 'active' ? 'inactive' : 'active';
             $company->update(['status' => $newStatus]);
+            $value = $company->status;
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true, 'field' => $field, 'value' => $value]);
         }
 
         return back()->with('success', 'Updated.');
