@@ -225,8 +225,8 @@
                 <div class="{{ $company->client_types_list ? 'col-md-7' : 'col-12' }}">
                     <div class="card border-0 shadow-sm h-100" id="kontakta-oss">
                         <div class="card-body text-white" style="background: var(--brand-blue); border-radius: .375rem;">
-                            <h5 class="fw-bold mb-1">Behöver du hjälp?</h5>
-                            <p class="mb-3">Fyll i formuläret så hör vi av oss så snart vi kan.</p>
+                            <h5 class="fw-bold mb-1">{{ __('companies.lead_form_title') }}</h5>
+                            <p class="mb-3">{{ __('companies.lead_form_subtitle') }}</p>
 
                             @if(session('lead_success'))
                             <div class="alert alert-success py-2 small">{{ session('lead_success') }}</div>
@@ -237,21 +237,21 @@
                                 <div class="row g-2">
                                     <div class="col-md-6">
                                         <input type="text" name="name" class="form-control form-control-sm @error('name') is-invalid @enderror"
-                                               placeholder="Ditt namn" value="{{ old('name') }}">
+                                               placeholder="{{ __('companies.lead_name_placeholder') }}" value="{{ old('name') }}">
                                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-md-6">
                                         <input type="text" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
-                                               placeholder="Telefon eller e-post" value="{{ old('contact') }}">
+                                               placeholder="{{ __('companies.lead_contact_placeholder') }}" value="{{ old('contact') }}">
                                         @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-12">
                                         <textarea name="message" rows="2" class="form-control form-control-sm @error('message') is-invalid @enderror"
-                                                  placeholder="Vad behöver du hjälp med?">{{ old('message') }}</textarea>
+                                                  placeholder="{{ __('companies.lead_message_placeholder') }}">{{ old('message') }}</textarea>
                                         @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-12">
-                                        <button type="submit" class="btn btn-light btn-sm fw-semibold">Kontakta oss</button>
+                                        <button type="submit" class="btn btn-light btn-sm fw-semibold">{{ __('companies.lead_submit_btn') }}</button>
                                     </div>
                                 </div>
                             </form>

@@ -377,6 +377,10 @@ return [
     'leads_col_date'     => 'Date',
     'leads_empty'        => 'No leads submitted yet.',
     'leads_confirm_delete' => 'Delete this lead?',
+    'leads_search_placeholder' => 'Search name, contact, message, company…',
+    'leads_filter_from'    => 'From',
+    'leads_filter_to'      => 'To',
+    'leads_no_results'     => 'No leads match your search.',
 
     // Icon picker
     'icon_picker_choose' => 'Choose icon',

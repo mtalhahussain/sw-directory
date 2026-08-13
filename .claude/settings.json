@@ -10,7 +10,11 @@
       "Bash(./vendor/bin/pint --test resources/views/companies/show-premium.blade.php database/migrations/2026_08_03_000002_drop_company_reviews_table.php tests/Feature/CompanyReviewsSectionTest.php)",
       "Bash(python -c ' *)",
       "Bash(./vendor/bin/pint --test)",
-      "Bash(python -)"
+      "Bash(python -)",
+      "Bash(php -l app/Http/Controllers/LeadController.php)",
+      "Bash(php -l lang/en/companies.php)",
+      "Bash(php -l lang/sv/companies.php)",
+      "Bash(php -l app/Http/Controllers/Admin/LeadController.php)"
     ]
   }
 }

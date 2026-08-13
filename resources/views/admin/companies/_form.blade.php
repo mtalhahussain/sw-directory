@@ -370,18 +370,22 @@
                     <div class="position-relative">
                         <img src="{{ $img->url }}" alt="{{ $img->alt_text ?? '' }}"
                              class="rounded border" style="width:88px;height:88px;object-fit:cover;">
-                        <form method="POST"
-                              action="{{ route('admin.companies.images.destroy', [$company, $img]) }}"
-                              class="d-inline"
-                              data-confirm="{{ __('admin.form_confirm_del_img') }}">
-                            @csrf @method('DELETE')
-                            <button type="submit"
-                                    class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 lh-1"
-                                    style="width:20px;height:20px;font-size:.65rem;"
-                                    title="{{ __('admin.form_remove_logo') }}">
-                                <i class="bi bi-x"></i>
-                            </button>
-                        </form>
+                        {{-- Not a real nested <form> — this whole partial is already inside the
+                             company create/edit <form> (opened above), and HTML forbids nested
+                             forms (the browser drops the inner one, so its action/method get
+                             silently absorbed into the outer form — the exact bug that made
+                             image deletion submit as DELETE against the company update route).
+                             Deletion goes through AJAX instead; see the ajax-delete-image
+                             handler in layouts/admin.blade.php. --}}
+                        <button type="button"
+                                class="btn btn-danger btn-sm position-absolute top-0 end-0 p-0 lh-1 ajax-delete-image"
+                                style="width:20px;height:20px;font-size:.65rem;"
+                                title="{{ __('admin.form_remove_logo') }}"
+                                data-url="{{ route('admin.companies.images.destroy', [$company, $img]) }}"
+                                data-confirm="{{ __('admin.form_confirm_del_img') }}"
+                                data-target="#img-{{ $img->id }}">
+                            <i class="bi bi-x"></i>
+                        </button>
                     </div>
                 </div>
                 @endforeach

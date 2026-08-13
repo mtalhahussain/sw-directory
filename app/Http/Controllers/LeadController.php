@@ -38,6 +38,6 @@ class LeadController extends Controller
         }
 
         return redirect()->route('companies.show', $company->slug)
-            ->with('lead_success', 'Tack! Vi har tagit emot din förfrågan och återkommer så snart vi kan.');
+            ->with('lead_success', __('companies.lead_success'));
     }
 }

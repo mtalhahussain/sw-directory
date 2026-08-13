@@ -235,6 +235,50 @@ document.addEventListener('submit', function (e) {
         }
     });
 });
+
+document.addEventListener('click', function (e) {
+    var btn = e.target.closest('.ajax-delete-image');
+    if (!btn) return;
+
+    var doDelete = function () {
+        btn.disabled = true;
+        fetch(btn.dataset.url, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'X-HTTP-Method-Override': 'DELETE',
+                'Accept': 'application/json',
+            },
+        })
+            .then(function (res) { if (!res.ok) throw new Error('delete failed'); return res.json(); })
+            .then(function () {
+                var target = document.querySelector(btn.dataset.target);
+                if (target) target.remove();
+            })
+            .catch(function () {
+                btn.disabled = false;
+                Swal.fire({
+                    toast: true, position: 'top-end', icon: 'error', showConfirmButton: false, timer: 2500,
+                    text: '{{ __('admin.toggle_failed') }}',
+                });
+            });
+    };
+
+    var msg = btn.dataset.confirm;
+    if (!msg) { doDelete(); return; }
+
+    Swal.fire({
+        title: msg,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '{{ __('admin.swal_confirm') }}',
+        cancelButtonText: '{{ __('admin.swal_cancel') }}',
+    }).then(function (result) {
+        if (result.isConfirmed) doDelete();
+    });
+});
 </script>
 @stack('scripts')
 </body>

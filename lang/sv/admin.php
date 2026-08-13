@@ -379,6 +379,10 @@ return [
     'leads_col_date'     => 'Datum',
     'leads_empty'        => 'Inga förfrågningar ännu.',
     'leads_confirm_delete' => 'Ta bort denna förfrågan?',
+    'leads_search_placeholder' => 'Sök namn, kontakt, meddelande, företag…',
+    'leads_filter_from'    => 'Från',
+    'leads_filter_to'      => 'Till',
+    'leads_no_results'     => 'Inga förfrågningar matchar din sökning.',
 
     // Icon picker
     'icon_picker_choose' => 'Välj ikon',

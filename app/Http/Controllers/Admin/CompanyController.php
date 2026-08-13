@@ -207,10 +207,14 @@ class CompanyController extends Controller
 
     // ── Delete gallery image ─────────────────────────────────────────────────
 
-    public function destroyImage(Company $company, CompanyImage $image): RedirectResponse
+    public function destroyImage(Request $request, Company $company, CompanyImage $image): RedirectResponse|JsonResponse
     {
         abort_unless($image->company_id === $company->id, 403);
         (new ImageUploadService)->deleteImage($image);
+
+        if ($request->wantsJson()) {
+            return response()->json(['success' => true]);
+        }
 
         return back()->with('success', 'Image removed.');
     }

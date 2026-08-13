@@ -123,4 +123,13 @@ return [
     'upsell_bottom_point_2'    => 'Visa upp ditt företag på bästa sätt',
     'upsell_bottom_point_3'    => 'Fler kontakter och fler affärer',
     'upsell_bottom_cta'        => 'Bli premium idag',
+
+    // Lead / contact form
+    'lead_form_title'          => 'Behöver du hjälp?',
+    'lead_form_subtitle'       => 'Fyll i formuläret så hör vi av oss så snart vi kan.',
+    'lead_name_placeholder'    => 'Ditt namn',
+    'lead_contact_placeholder' => 'Telefon eller e-post',
+    'lead_message_placeholder' => 'Vad behöver du hjälp med?',
+    'lead_submit_btn'           => 'Kontakta oss',
+    'lead_success'             => 'Tack! Vi har tagit emot din förfrågan och återkommer så snart vi kan.',
 ];
