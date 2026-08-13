@@ -54,7 +54,7 @@
     /* ── Hero ─────────────────────────────────────────────────────── */
     .hero-banner {
         position: relative;
-        min-height: 420px;
+        min-height: 500px;
         display: flex;
         align-items: center;
     }
