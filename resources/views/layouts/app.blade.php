@@ -185,7 +185,7 @@
             {{-- Brand column --}}
             <div class="col-lg-4">
                 <h5 class="text-white fw-bold mb-3">
-                    <i class="bi bi-building me-1"></i>{{ __('layout.brand') }}
+                    <img src="{{ asset('images/logo2.png') }}" alt="{{ __('layout.brand') }}" style="height:50px; width:auto;">
                 </h5>
                 <p class="small">
                     {{ __('layout.footer_tagline') }}

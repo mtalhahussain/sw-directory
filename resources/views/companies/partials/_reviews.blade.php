@@ -1,4 +1,4 @@
-<div class="card border-0 shadow-sm mb-4">
+<div class="card border-0 shadow-sm mb-4" id="reviews-card-{{ $company->id }}">
     <div class="card-header bg-white fw-semibold">
         <i class="bi bi-star-half me-2 text-warning"></i>{{ __('companies.section_reviews') }}
         @if($company->is_premium && ($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
@@ -8,25 +8,42 @@
     <div class="card-body">
         @if($company->is_premium)
             @if($googleReviews['available'] ?? false)
+                @if(($googleReviews['total_ratings'] ?? null) !== null)
+                    <p class="small text-muted mb-3">{{ __('companies.reviews_based_on', ['count' => $googleReviews['total_ratings']]) }}</p>
+                @endif
+
                 @forelse($googleReviews['reviews'] as $review)
-                <div class="mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
-                    <div class="d-flex justify-content-between">
-                        <strong>{{ $review['author'] }}</strong>
-                        @php $stars = max(0, min(5, (int) ($review['rating'] ?? 0))); @endphp
-                        <span class="text-warning">{{ str_repeat('★', $stars) }}{{ str_repeat('☆', 5 - $stars) }}</span>
+                    <div class="d-flex mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
+                        @if($review['photo'] ?? null)
+                            <img src="{{ $review['photo'] }}" alt="{{ $review['author'] ?? '' }}"
+                                 class="rounded-circle me-2 flex-shrink-0"
+                                 style="width:40px;height:40px;object-fit:cover;"
+                                 loading="lazy">
+                        @else
+                            <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted me-2 flex-shrink-0"
+                                 style="width:40px;height:40px;">
+                                <i class="bi bi-person"></i>
+                            </div>
+                        @endif
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <strong>{{ $review['author'] ?? '' }}</strong>
+                                @php $stars = max(0, min(5, (int) ($review['rating'] ?? 0))); @endphp
+                                <span class="text-warning">{{ str_repeat('★', $stars) }}{{ str_repeat('☆', 5 - $stars) }}</span>
+                            </div>
+                            <p class="mb-1 small text-muted">{{ $review['text'] ?? '' }}</p>
+                            <p class="mb-0 small text-muted"><em>{{ $review['relative_time'] ?? '' }}</em></p>
+                        </div>
                     </div>
-                    <p class="mb-1 small text-muted">{{ $review['text'] }}</p>
-                    <p class="mb-0 small text-muted"><em>{{ $review['relative_time'] }}</em></p>
-                </div>
                 @empty
-                <p class="text-muted small mb-0">{{ __('companies.reviews_none_yet') }}</p>
+                    <p class="text-muted small mb-0">{{ __('companies.reviews_none_yet') }}</p>
                 @endforelse
 
                 @if($googleReviews['map_url'])
-                <hr>
-                <a href="{{ $googleReviews['map_url'] }}" target="_blank" rel="noopener" class="small">
-                    {{ __('companies.reviews_view_on_google') }} <i class="bi bi-box-arrow-up-right"></i>
-                </a>
+                    <hr>
+                    <a href="{{ $googleReviews['map_url'] }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-google me-1"></i>{{ __('companies.reviews_view_on_google', ['count' => $googleReviews['total_ratings']]) }}
+                    </a>
                 @endif
             @else
                 <p class="text-muted small mb-0">{{ __('companies.reviews_unavailable') }}</p>

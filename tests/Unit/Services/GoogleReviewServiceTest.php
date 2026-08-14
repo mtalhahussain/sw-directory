@@ -32,19 +32,16 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.5,
-                    'user_ratings_total' => 120,
-                    'url' => 'https://maps.google.com/?cid=123',
-                    'reviews' => [
-                        [
-                            'author_name' => 'Anna',
-                            'rating' => 5,
-                            'text' => 'Bra!',
-                            'relative_time_description' => 'a week ago',
-                        ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.5,
+                'userRatingCount' => 120,
+                'googleMapsUri' => 'https://maps.google.com/?cid=123',
+                'reviews' => [
+                    [
+                        'authorAttribution' => ['displayName' => 'Anna'],
+                        'rating' => 5,
+                        'text' => ['text' => 'Bra!'],
+                        'relativePublishTimeDescription' => 'a week ago',
                     ],
                 ],
             ], 200),
@@ -66,7 +63,9 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'bad-id']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response(['status' => 'NOT_FOUND'], 200),
+            'places.googleapis.com/*' => Http::response([
+                'error' => ['message' => 'Place not found', 'status' => 'NOT_FOUND'],
+            ], 404),
         ]);
 
         $result = (new GoogleReviewService)->getReviews($company);
@@ -92,9 +91,10 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => ['rating' => 4.0, 'user_ratings_total' => 10, 'reviews' => []],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.0,
+                'userRatingCount' => 10,
+                'reviews' => [],
             ], 200),
         ]);
 
@@ -109,7 +109,7 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response(['status' => 'UNKNOWN_ERROR'], 500),
+            'places.googleapis.com/*' => Http::response(['status' => 'UNKNOWN_ERROR'], 500),
         ]);
 
         $first = (new GoogleReviewService)->getReviews($company);
@@ -127,21 +127,18 @@ class GoogleReviewServiceTest extends TestCase
         $reviews = [];
         for ($i = 1; $i <= 7; $i++) {
             $reviews[] = [
-                'author_name' => "Reviewer {$i}",
+                'authorAttribution' => ['displayName' => "Reviewer {$i}"],
                 'rating' => 5,
-                'text' => "Review text {$i}",
-                'relative_time_description' => 'recently',
+                'text' => ['text' => "Review text {$i}"],
+                'relativePublishTimeDescription' => 'recently',
             ];
         }
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.2,
-                    'user_ratings_total' => 200,
-                    'reviews' => $reviews,
-                ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.2,
+                'userRatingCount' => 200,
+                'reviews' => $reviews,
             ], 200),
         ]);
 
@@ -158,9 +155,10 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => ['rating' => 4.0, 'user_ratings_total' => 10, 'reviews' => []],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.0,
+                'userRatingCount' => 10,
+                'reviews' => [],
             ], 200),
         ]);
 
@@ -200,13 +198,10 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.0,
-                    'user_ratings_total' => 10,
-                    'reviews' => 'not-an-array',
-                ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.0,
+                'userRatingCount' => 10,
+                'reviews' => 'not-an-array',
             ], 200),
         ]);
 
@@ -221,13 +216,10 @@ class GoogleReviewServiceTest extends TestCase
         $company = Company::factory()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.0,
-                    'user_ratings_total' => 10,
-                    'reviews' => 'not-an-array',
-                ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.0,
+                'userRatingCount' => 10,
+                'reviews' => 'not-an-array',
             ], 200),
         ]);
 

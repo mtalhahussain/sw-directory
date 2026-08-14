@@ -10,11 +10,26 @@ use Throwable;
 
 class GoogleReviewService
 {
-    private const ENDPOINT = 'https://maps.googleapis.com/maps/api/place/details/json';
+    private const ENDPOINT = 'https://places.googleapis.com/v1/places';
 
     private const MAX_REVIEWS = 5;
 
     private const FAILURE_CACHE_TTL = 600;
+
+    // Places API (New) field mask — sub-fields listed explicitly so Google
+    // returns the full review objects rather than only their default fields.
+    private const FIELDS = [
+        'rating',
+        'userRatingCount',
+        'googleMapsUri',
+        'reviews',
+        'reviews.rating',
+        'reviews.text',
+        'reviews.originalText',
+        'reviews.authorAttribution',
+        'reviews.relativePublishTimeDescription',
+        'reviews.publishTime',
+    ];
 
     private const UNAVAILABLE = [
         'available' => false,
@@ -58,27 +73,31 @@ class GoogleReviewService
     private function fetch(Company $company, string $placeId): array
     {
         try {
-            $response = Http::timeout(5)->get(self::ENDPOINT, [
-                'place_id' => $placeId,
-                'fields' => 'rating,user_ratings_total,reviews,url',
-                'language' => app()->getLocale(),
-                'key' => config('services.google_places.api_key'),
-            ]);
+            $response = Http::timeout(5)
+                ->withHeaders([
+                    'X-Goog-Api-Key' => config('services.google_places.api_key'),
+                    'X-Goog-FieldMask' => implode(',', self::FIELDS),
+                ])
+                ->get(self::ENDPOINT . '/' . $placeId, [
+                    'languageCode' => app()->getLocale(),
+                ]);
         } catch (Throwable $e) {
             $this->logFailure($company, $placeId, $this->redact($e->getMessage()));
 
             return self::UNAVAILABLE;
         }
 
-        $status = $response->json('status');
-
-        if (! $response->successful() || $status !== 'OK') {
-            $this->logFailure($company, $placeId, $status ?? "HTTP {$response->status()}");
+        // Places API (New) reports failures via a non-2xx status and a standard
+        // Google error envelope ({ "error": { "message": ..., "status": ... } }),
+        // not a top-level "status": "OK" field like the legacy endpoint did.
+        if (! $response->successful()) {
+            $reason = $response->json('error.message') ?? "HTTP {$response->status()}";
+            $this->logFailure($company, $placeId, $reason);
 
             return self::UNAVAILABLE;
         }
 
-        $result = $response->json('result', []);
+        $result = $response->json();
 
         $reviews = $result['reviews'] ?? [];
         $reviews = is_array($reviews) ? $reviews : [];
@@ -86,14 +105,15 @@ class GoogleReviewService
         return [
             'available' => true,
             'rating' => $result['rating'] ?? null,
-            'total_ratings' => $result['user_ratings_total'] ?? null,
-            'map_url' => $result['url'] ?? null,
+            'total_ratings' => $result['userRatingCount'] ?? null,
+            'map_url' => $result['googleMapsUri'] ?? null,
             'reviews' => array_map(
                 fn (array $r) => [
-                    'author' => $r['author_name'] ?? '',
+                    'author' => $r['authorAttribution']['displayName'] ?? '',
+                    'photo' => $r['authorAttribution']['photoUri'] ?? null,
                     'rating' => $r['rating'] ?? null,
-                    'text' => $r['text'] ?? '',
-                    'relative_time' => $r['relative_time_description'] ?? '',
+                    'text' => $r['text']['text'] ?? '',
+                    'relative_time' => $r['relativePublishTimeDescription'] ?? '',
                 ],
                 array_slice($reviews, 0, self::MAX_REVIEWS)
             ),

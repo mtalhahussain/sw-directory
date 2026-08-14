@@ -45,19 +45,16 @@ class CompanyReviewsSectionTest extends TestCase
         $company = Company::factory()->premium()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.7,
-                    'user_ratings_total' => 42,
-                    'url' => 'https://maps.google.com/?cid=999',
-                    'reviews' => [
-                        [
-                            'author_name' => 'Erik',
-                            'rating' => 5,
-                            'text' => 'Toppenservice!',
-                            'relative_time_description' => 'en vecka sedan',
-                        ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.7,
+                'userRatingCount' => 42,
+                'googleMapsUri' => 'https://maps.google.com/?cid=999',
+                'reviews' => [
+                    [
+                        'authorAttribution' => ['displayName' => 'Erik'],
+                        'rating' => 5,
+                        'text' => ['text' => 'Toppenservice!'],
+                        'relativePublishTimeDescription' => 'en vecka sedan',
                     ],
                 ],
             ], 200),
@@ -76,14 +73,11 @@ class CompanyReviewsSectionTest extends TestCase
         $company = Company::factory()->premium()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.7,
-                    'user_ratings_total' => 42,
-                    'url' => 'https://maps.google.com/?cid=999',
-                    'reviews' => [],
-                ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.7,
+                'userRatingCount' => 42,
+                'googleMapsUri' => 'https://maps.google.com/?cid=999',
+                'reviews' => [],
             ], 200),
         ]);
 
@@ -108,14 +102,11 @@ class CompanyReviewsSectionTest extends TestCase
         $company = Company::factory()->premium()->create(['google_place_id' => 'abc123']);
 
         Http::fake([
-            'maps.googleapis.com/*' => Http::response([
-                'status' => 'OK',
-                'result' => [
-                    'rating' => 4.2,
-                    'user_ratings_total' => 10,
-                    'url' => 'https://maps.google.com/?cid=999',
-                    'reviews' => [],
-                ],
+            'places.googleapis.com/*' => Http::response([
+                'rating' => 4.2,
+                'userRatingCount' => 10,
+                'googleMapsUri' => 'https://maps.google.com/?cid=999',
+                'reviews' => [],
             ], 200),
         ]);
 
@@ -128,7 +119,9 @@ class CompanyReviewsSectionTest extends TestCase
     public function test_premium_company_shows_fallback_when_google_api_fails(): void
     {
         Http::fake([
-            'maps.googleapis.com/*' => Http::response(['status' => 'REQUEST_DENIED'], 200),
+            'places.googleapis.com/*' => Http::response([
+                'error' => ['message' => 'API key invalid', 'status' => 'REQUEST_DENIED'],
+            ], 400),
         ]);
 
         $company = Company::factory()->premium()->create(['google_place_id' => 'abc123']);
