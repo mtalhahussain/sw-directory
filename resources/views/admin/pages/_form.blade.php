@@ -38,8 +38,7 @@
     </div>
     <div class="col-12">
         <label class="form-label small">{{ __('admin.page_form_content') }}</label>
-        <textarea name="content" rows="12" class="form-control font-monospace"
-                  style="font-size:.85rem;">{{ old('content', $page->content ?? '') }}</textarea>
+        <textarea name="content" rows="12" class="form-control ckeditor">{{ old('content', $page->content ?? '') }}</textarea>
     </div>
     <div class="col-md-6">
         <label class="form-label small">{{ __('admin.page_form_meta_title') }}</label>
@@ -69,8 +68,7 @@
     </div>
     <div class="col-12">
         <label class="form-label small">{{ __('admin.page_form_content_en') }}</label>
-        <textarea name="content_en" rows="12" class="form-control font-monospace"
-                  style="font-size:.85rem;">{{ old('content_en', $page->content_en ?? '') }}</textarea>
+        <textarea name="content_en" rows="12" class="form-control ckeditor">{{ old('content_en', $page->content_en ?? '') }}</textarea>
     </div>
     <div class="col-md-6">
         <label class="form-label small">{{ __('admin.page_form_meta_title_en') }}</label>
@@ -83,3 +81,26 @@
                value="{{ old('meta_description_en', $page->meta_description_en ?? '') }}" maxlength="500">
     </div>
 </div>
+
+@push('scripts')
+<script src="https://cdn.ckeditor.com/ckeditor5/41.0.0/classic/ckeditor.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('textarea.ckeditor').forEach(function (el) {
+        ClassicEditor
+            .create(el, {
+                toolbar: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', 'link',
+                    'bulletedList', 'numberedList', 'blockQuote', 'insertTable',
+                    'undo', 'redo',
+                ],
+            })
+            .catch(function (error) { console.error(error); });
+    });
+});
+</script>
+<style>
+    .ck-editor__editable_inline { min-height: 300px; }
+</style>
+@endpush
