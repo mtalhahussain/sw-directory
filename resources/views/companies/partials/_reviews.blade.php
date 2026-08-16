@@ -15,10 +15,11 @@
                 @forelse($googleReviews['reviews'] as $review)
                     <div class="d-flex mb-3 pb-3 @if(!$loop->last) border-bottom @endif">
                         @if($review['photo'] ?? null)
-                            <img src="{{ $review['photo'] }}" alt="{{ $review['author'] ?? '' }}"
+                            <img src="{{ route('google.avatar', ['u' => $review['photo']]) }}" alt="{{ $review['author'] ?? '' }}"
                                  class="rounded-circle me-2 flex-shrink-0"
                                  style="width:40px;height:40px;object-fit:cover;"
-                                 loading="lazy">
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.outerHTML='<div class=\'rounded-circle bg-light d-flex align-items-center justify-content-center text-muted me-2 flex-shrink-0\' style=\'width:40px;height:40px;\'><i class=\'bi bi-person\'></i></div>';">
                         @else
                             <div class="rounded-circle bg-light d-flex align-items-center justify-content-center text-muted me-2 flex-shrink-0"
                                  style="width:40px;height:40px;">

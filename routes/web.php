@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
 use App\Http\Controllers\LeadController;
+use App\Http\Controllers\GoogleAvatarProxyController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 
@@ -37,6 +38,9 @@ Route::get('/', function () {
 })->name('home');
 
 Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+
+// Proxies Google review author avatars (avoids browser-side 429 throttling on lh3.googleusercontent.com hotlinks).
+Route::get('/google-avatar', [GoogleAvatarProxyController::class, 'show'])->name('google.avatar');
 
 Route::get('/foretag', [CompanyController::class, 'index'])->name('companies.index');
 Route::get('/foretag-suggest', [CompanyController::class, 'suggest'])->name('companies.suggest');

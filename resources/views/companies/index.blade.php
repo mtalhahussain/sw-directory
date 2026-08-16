@@ -308,8 +308,10 @@
     .empty-state i { font-size: 2rem; color: var(--brand-blue); display: block; margin-bottom: .75rem; }
 
     .pagination .page-link { border-radius: .5rem; margin: 0 .15rem; border-color: #eef0f3; color: #33415c; }
-    .pagination .page-item.active .page-link { background: var(--brand-blue); border-color: var(--brand-blue); }
+    .pagination .page-item.active .page-link { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; font-weight: 600; }
+    .pagination .page-item.active .page-link:hover { color: #fff; background: var(--brand-blue); }
     .pagination .page-link:hover { color: var(--brand-dark); background: #f4f6f9; }
+    .pagination .page-item.disabled .page-link { color: #9aa3b2; }
 </style>
 @endpush
 

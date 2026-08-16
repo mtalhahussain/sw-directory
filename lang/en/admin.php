@@ -248,6 +248,8 @@ return [
     'confirm_delete_page' => 'Delete this page?',
     'no_pages'            => 'No pages yet.',
     'page_form_title'     => 'Title',
+    'page_form_lang_sv'   => 'Swedish',
+    'page_form_lang_en'   => 'English',
     'page_form_slug'      => 'Slug',
     'page_form_location'  => 'Location',
     'page_form_order'     => 'Order',

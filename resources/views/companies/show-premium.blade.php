@@ -246,8 +246,8 @@
                                         @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-12">
-                                        <textarea name="message" rows="2" class="form-control form-control-sm @error('message') is-invalid @enderror"
-                                                  placeholder="{{ __('companies.lead_message_placeholder') }}">{{ old('message') }}</textarea>
+                                        <textarea name="message" rows="6" class="form-control form-control-sm @error('message') is-invalid @enderror"
+                                                  style="resize:none;" placeholder="{{ __('companies.lead_message_placeholder') }}">{{ old('message') }}</textarea>
                                         @error('message')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-12">

@@ -250,6 +250,8 @@ return [
     'confirm_delete_page' => 'Radera sidan?',
     'no_pages'            => 'Inga sidor ännu.',
     'page_form_title'     => 'Titel',
+    'page_form_lang_sv'   => 'Svenska',
+    'page_form_lang_en'   => 'Engelska',
     'page_form_slug'      => 'Slug',
     'page_form_location'  => 'Placering',
     'page_form_order'     => 'Ordning',
