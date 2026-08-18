@@ -119,9 +119,21 @@ class Company extends Model
         return 'slug';
     }
 
+    public function getRouteKey(): mixed
+    {
+        return $this->slug ?: $this->getKey();
+    }
+
     public function resolveRouteBinding($value, $field = null): ?self
     {
-        return $this->withTrashed()->where($field ?? $this->getRouteKeyName(), $value)->first();
+        if ($field !== null) {
+            return $this->withTrashed()->where($field, $value)->first();
+        }
+
+        return $this->withTrashed()
+            ->where('slug', $value)
+            ->orWhere('id', $value)
+            ->first();
     }
 
     public function financials()

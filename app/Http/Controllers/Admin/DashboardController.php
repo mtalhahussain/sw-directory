@@ -76,7 +76,12 @@ class DashboardController extends Controller
 
         // ── Live (small tables, no caching needed) ────────────────────────────
         $recentImports   = Import::latest()->take(5)->get();
-        $recentCompanies = Company::latest()->take(8)->get();
+        $recentCompanies = Company::query()
+            ->whereNotNull('slug')
+            ->where('slug', '!=', '')
+            ->latest()
+            ->take(8)
+            ->get();
 
         return view('admin.dashboard', compact(
             'totalCompanies', 'activeCompanies', 'archivedCompanies',
