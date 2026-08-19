@@ -158,6 +158,7 @@ return [
     'form_reg_address'    => 'Registrerad adress',
     'form_phone'          => 'Telefonnummer',
     'form_website'        => 'Webbplats (URL)',
+    'form_email'          => 'E-postadress',
     'form_contact'        => 'Kontakt & Bransch',
     'form_sni_code'       => 'SNI-kod',
     'form_sni_desc'       => 'SNI-beskrivning',

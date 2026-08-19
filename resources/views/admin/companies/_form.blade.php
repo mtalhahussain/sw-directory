@@ -108,6 +108,13 @@
                            placeholder="https://www.example.se">
                     @error('website_url')<div class="invalid-feedback">{{ $message }}</div>@enderror
                 </div>
+                <div class="col-md-8">
+                    <label class="form-label small fw-medium">{{ __('admin.form_email') }}</label>
+                    <input type="email" name="email" class="form-control @error('email') is-invalid @enderror"
+                           value="{{ old('email', $company->email ?? '') }}"
+                           placeholder="info@example.se">
+                    @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
             </div>
         </div>
     </div>

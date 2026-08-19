@@ -156,6 +156,7 @@ return [
     'form_reg_address'    => 'Registered address',
     'form_phone'          => 'Phone number',
     'form_website'        => 'Website URL',
+    'form_email'          => 'Email address',
     'form_contact'        => 'Contact & Industry',
     'form_sni_code'       => 'SNI code',
     'form_sni_desc'       => 'SNI description',

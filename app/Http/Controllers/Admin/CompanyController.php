@@ -85,9 +85,9 @@ class CompanyController extends Controller
     {
         $validated = $this->validateCompany($request);
 
-        // Remove phone/website if columns don't exist yet (pre-migration safety)
+        // Remove phone/website/email if columns don't exist yet (pre-migration safety)
         if (!Schema::hasColumn('companies', 'phone')) {
-            unset($validated['phone'], $validated['website_url']);
+            unset($validated['phone'], $validated['website_url'], $validated['email']);
         }
 
         $company   = Company::create($validated);
@@ -118,9 +118,9 @@ class CompanyController extends Controller
     {
         $validated = $this->validateCompany($request, $company);
 
-        // Remove phone/website if columns don't exist yet (pre-migration safety)
+        // Remove phone/website/email if columns don't exist yet (pre-migration safety)
         if (!Schema::hasColumn('companies', 'phone')) {
-            unset($validated['phone'], $validated['website_url']);
+            unset($validated['phone'], $validated['website_url'], $validated['email']);
         }
 
         $company->update($validated);
@@ -250,6 +250,7 @@ class CompanyController extends Controller
             'registered_address'   => 'nullable|string|max:500',
             'phone'                => 'nullable|string|max:50',
             'website_url'          => 'nullable|url|max:500',
+            'email'                => 'nullable|email|max:255',
 
             // Industry
             'sni_code'             => 'nullable|string|max:20',
