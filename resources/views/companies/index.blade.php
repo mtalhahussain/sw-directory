@@ -512,15 +512,9 @@
                             <i class="bi bi-telephone me-1"></i>{{ __('companies.cta_call_short') }}
                         </a>
                         @endif
-                        @if($spotlightCompany->website_url)
-                        <a href="{{ $spotlightCompany->website_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-primary flex-fill">
-                            {{ __('companies.cta_visit_website') }}
-                        </a>
-                        @elseif(!$spotlightCompany->phone)
                         <a href="{{ route('companies.show', $spotlightCompany->slug) }}" class="btn btn-sm btn-primary flex-fill">
                             {{ __('companies.cta_view_profile') }}
                         </a>
-                        @endif
                     </div>
                 </div>
             </div>

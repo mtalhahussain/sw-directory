@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Models\Company;
 use App\Models\CompanyFinancial;
+use App\Support\SwedishCountyResolver;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
@@ -75,7 +76,10 @@ class CompanyRowMapper
             'postal_code'             => $postalCode,
             'postal_code_formatted'   => $postalFormatted,
             'city'                    => $rawCity,
-            'county'                  => $this->cleanStr($this->val($row, ['county', 'County (Län)', 'County'])),
+            // The source file's own county column is unreliable (it carries the
+            // country name "Sweden" for every row, not a län) — derive it from
+            // the postal code instead. See SwedishCountyResolver.
+            'county'                  => SwedishCountyResolver::resolve($postalCode),
 
             // Industry
             'industry_classification' => $this->cleanStr($this->val($row, ['industry_classification', 'Industry Classification'])),

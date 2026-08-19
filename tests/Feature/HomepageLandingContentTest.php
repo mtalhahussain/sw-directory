@@ -37,7 +37,7 @@ class HomepageLandingContentTest extends TestCase
     {
         Company::factory()->create([
             'city'                     => 'Stockholm',
-            'industry_classification'  => 'Elektriker',
+            'industry_classification'  => 'Elinstallationer',
         ]);
 
         $response = $this->get('/foretag');
@@ -61,11 +61,11 @@ class HomepageLandingContentTest extends TestCase
     {
         Company::factory()->create([
             'company_name'             => 'Anders Elektriker AB',
-            'industry_classification'  => 'Elektriker',
+            'industry_classification'  => 'Elinstallationer',
         ]);
         Company::factory()->create([
             'company_name'             => 'Ett Måleri AB',
-            'industry_classification'  => 'Målare',
+            'industry_classification'  => 'Måleriarbeten',
         ]);
 
         $response = $this->get('/foretag?' . http_build_query(['trade' => 'Elektriker']));
@@ -79,12 +79,12 @@ class HomepageLandingContentTest extends TestCase
     {
         Company::factory()->create([
             'company_name'             => 'Elektriker i Stockholm AB',
-            'industry_classification'  => 'Elektriker',
+            'industry_classification'  => 'Elinstallationer',
             'city'                     => 'Stockholm',
         ]);
         Company::factory()->create([
             'company_name'             => 'Elektriker i Uppsala AB',
-            'industry_classification'  => 'Elektriker',
+            'industry_classification'  => 'Elinstallationer',
             'city'                     => 'Uppsala',
         ]);
 

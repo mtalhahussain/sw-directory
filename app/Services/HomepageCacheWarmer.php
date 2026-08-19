@@ -19,18 +19,36 @@ class HomepageCacheWarmer
 {
     public const NEARBY_CITIES = ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Örebro', 'Västerås'];
 
+    /**
+     * 'keyword' is the display/URL slug used in the "trade" query param.
+     * 'match' is the list of substrings actually found in industry_classification
+     * (a comma-separated Bolagsverket/UC.se category tag list, not the trade
+     * names themselves — e.g. electricians are tagged "Elinstallationer", not
+     * "Elektriker"). Always filter by 'match', never by 'keyword' directly.
+     */
     public const POPULAR_TRADES = [
-        ['keyword' => 'Elektriker',  'lang_key' => 'trade_electrician', 'icon' => 'bi-lightning-charge'],
-        ['keyword' => 'Målare',      'lang_key' => 'trade_painter',     'icon' => 'bi-brush'],
-        ['keyword' => 'Rörmokare',   'lang_key' => 'trade_plumber',     'icon' => 'bi-droplet'],
-        ['keyword' => 'Bilverkstad', 'lang_key' => 'trade_car_repair',  'icon' => 'bi-car-front'],
-        ['keyword' => 'Frisör',      'lang_key' => 'trade_hairdresser', 'icon' => 'bi-scissors'],
-        ['keyword' => 'Restaurang',  'lang_key' => 'trade_restaurant',  'icon' => 'bi-cup-hot'],
-        ['keyword' => 'Tandläkare',  'lang_key' => 'trade_dentist',     'icon' => 'bi-emoji-smile'],
-        ['keyword' => 'Advokat',     'lang_key' => 'trade_lawyer',      'icon' => 'bi-briefcase'],
-        ['keyword' => 'Flyttfirma',  'lang_key' => 'trade_moving',      'icon' => 'bi-truck'],
-        ['keyword' => 'Redovisning', 'lang_key' => 'trade_accounting',  'icon' => 'bi-calculator'],
+        ['keyword' => 'Elektriker',  'match' => ['Elinstallationer'],           'lang_key' => 'trade_electrician', 'icon' => 'bi-lightning-charge'],
+        ['keyword' => 'Målare',      'match' => ['Måleriarbeten'],              'lang_key' => 'trade_painter',     'icon' => 'bi-brush'],
+        ['keyword' => 'Rörmokare',   'match' => ['VVS-arbeten', 'Rörarbeten'],  'lang_key' => 'trade_plumber',     'icon' => 'bi-droplet'],
+        ['keyword' => 'Bilverkstad', 'match' => ['Bilreparation'],              'lang_key' => 'trade_car_repair',  'icon' => 'bi-car-front'],
+        ['keyword' => 'Frisör',      'match' => ['Frisör'],                     'lang_key' => 'trade_hairdresser', 'icon' => 'bi-scissors'],
+        ['keyword' => 'Restaurang',  'match' => ['Restaurang'],                 'lang_key' => 'trade_restaurant',  'icon' => 'bi-cup-hot'],
+        ['keyword' => 'Tandläkare',  'match' => ['Tandläkare'],                 'lang_key' => 'trade_dentist',     'icon' => 'bi-emoji-smile'],
+        ['keyword' => 'Advokat',     'match' => ['Advokat'],                    'lang_key' => 'trade_lawyer',      'icon' => 'bi-briefcase'],
+        ['keyword' => 'Flyttfirma',  'match' => ['Flytt'],                      'lang_key' => 'trade_moving',      'icon' => 'bi-truck'],
+        ['keyword' => 'Redovisning', 'match' => ['Redovisning'],                'lang_key' => 'trade_accounting',  'icon' => 'bi-calculator'],
     ];
+
+    /**
+     * Looks up the 'match' substrings for a trade by its 'keyword' slug,
+     * falling back to the keyword itself for ad-hoc/unlisted trades.
+     */
+    public static function matchTermsFor(string $keyword): array
+    {
+        $trade = collect(self::POPULAR_TRADES)->firstWhere('keyword', $keyword);
+
+        return $trade['match'] ?? [$keyword];
+    }
 
     public static function refresh(): void
     {
@@ -41,7 +59,11 @@ class HomepageCacheWarmer
                 Cache::put(
                     "companies:nearby-count:{$city}:{$trade['keyword']}",
                     Company::active()->where('city', $city)
-                        ->where('industry_classification', 'like', "%{$trade['keyword']}%")
+                        ->where(function ($sq) use ($trade) {
+                            foreach ($trade['match'] as $term) {
+                                $sq->orWhere('industry_classification', 'like', "%{$term}%");
+                            }
+                        })
                         ->count(),
                     Company::HOMEPAGE_CACHE_TTL
                 );

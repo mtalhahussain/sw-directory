@@ -35,15 +35,17 @@
 
     {{-- ── Hero band ────────────────────────────────────────────────── --}}
     @php $heroImage = $company->images->firstWhere('type', 'hero'); @endphp
-    <div class="rounded-4 mb-4 position-relative overflow-hidden text-white"
-         style="background: var(--brand-dark); min-height: 320px;">
+    <div class="profile-hero rounded-4 mb-4 position-relative overflow-hidden text-white d-flex align-items-end"
+         style="background: var(--brand-dark);">
         @if($heroImage)
         <img src="{{ asset('storage/' . $heroImage->image_path) }}" alt="{{ $company->company_name }}"
-             class="position-absolute top-0 end-0 h-100 d-none d-md-block"
-             style="width:55%; object-fit:cover; opacity:0.85;">
+             class="position-absolute top-0 start-0 w-100 h-100"
+             style="object-fit:cover;">
+        <div class="position-absolute top-0 start-0 w-100 h-100"
+             style="background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 40%, transparent 75%);"></div>
         @endif
 
-        <div class="p-4 p-md-5 position-relative" style="max-width: 640px;">
+        <div class="p-4 p-md-5 position-relative w-100" style="max-width: 720px; z-index:1;">
             <div class="d-flex align-items-center gap-3 mb-3">
                 @if($company->logo_path)
                 <img src="{{ asset('storage/' . $company->logo_path) }}"
@@ -427,4 +429,13 @@
     </div>
 
 </div>
+
+@push('styles')
+<style>
+    .profile-hero { min-height: 260px; }
+    @media (min-width: 768px) {
+        .profile-hero { min-height: 440px; }
+    }
+</style>
+@endpush
 @endsection

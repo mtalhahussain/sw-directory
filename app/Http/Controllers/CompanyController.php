@@ -62,7 +62,12 @@ class CompanyController extends Controller
             if ($trade !== '') {
                 // Popular-search / nearby-you pill click — a plain industry-description
                 // text filter, no smart tiered search involved (mirrors the county bypass below).
-                $query = Company::active()->where('industry_classification', 'like', "%{$trade}%");
+                $matchTerms = HomepageCacheWarmer::matchTermsFor($trade);
+                $query = Company::active()->where(function ($sq) use ($matchTerms) {
+                    foreach ($matchTerms as $term) {
+                        $sq->orWhere('industry_classification', 'like', "%{$term}%");
+                    }
+                });
                 if ($city !== null) {
                     $query->where('city', $city);
                 }
@@ -160,7 +165,11 @@ class CompanyController extends Controller
                 'count'    => Cache::remember("companies:nearby-count:{$nearbyCity}:{$t['keyword']}", Company::HOMEPAGE_CACHE_TTL, fn() =>
                     Company::active()
                         ->where('city', $nearbyCity)
-                        ->where('industry_classification', 'like', "%{$t['keyword']}%")
+                        ->where(function ($sq) use ($t) {
+                            foreach ($t['match'] as $term) {
+                                $sq->orWhere('industry_classification', 'like', "%{$term}%");
+                            }
+                        })
                         ->count()
                 ),
             ]);
