@@ -264,6 +264,12 @@
 
             @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
 
+            {{-- Financials --}}
+            @include('companies.partials._financials', ['company' => $company])
+
+            {{-- Board & Management --}}
+            @include('companies.partials._board_management', ['company' => $company])
+
             {{-- Verksamhetsområde --}}
             @if($company->service_areas_list)
             <div class="card border-0 shadow-sm mb-4">
