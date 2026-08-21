@@ -506,13 +506,8 @@
                         {{ Str::limit($spotlightCompany->sni_description ?: $spotlightCompany->industry_description, 40) }}
                         @if($spotlightCompany->city)<br><i class="bi bi-geo-alt me-1"></i>{{ $spotlightCompany->city }}@endif
                     </div>
-                    <div class="d-flex gap-2">
-                        @if($spotlightCompany->phone)
-                        <a href="tel:{{ $spotlightCompany->phone }}" class="btn btn-sm btn-outline-primary flex-fill">
-                            <i class="bi bi-telephone me-1"></i>{{ __('companies.cta_call_short') }}
-                        </a>
-                        @endif
-                        <a href="{{ route('companies.show', $spotlightCompany->slug) }}" class="btn btn-sm btn-primary flex-fill">
+                    <div class="mt-2">
+                        <a href="{{ route('companies.show', $spotlightCompany->slug) }}" class="btn btn-sm btn-primary w-100">
                             {{ __('companies.cta_view_profile') }}
                         </a>
                     </div>
