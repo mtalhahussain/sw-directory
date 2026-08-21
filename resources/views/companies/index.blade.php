@@ -801,5 +801,6 @@
         if (input.value.trim().length >= 2) suggest(input.value.trim());
     });
 })();
+
 </script>
 @endpush
