@@ -46,7 +46,7 @@
         @endif
 
         <div class="p-4 p-md-5 position-relative w-100" style="max-width: 720px; z-index:1;">
-            <div class="d-flex align-items-center gap-3 mb-3">
+            <div class="d-flex align-items-center gap-3 mb-3 p-3 rounded-3 hero-info-overlay">
                 @if($company->logo_path)
                 <img src="{{ asset('storage/' . $company->logo_path) }}"
                      alt="{{ $company->company_name }}"
@@ -64,17 +64,7 @@
                         <i class="bi bi-patch-check-fill text-info ms-1" style="font-size:1.1rem;"></i>
                         @endif
                     </h1>
-                    @if($company->industry_description)
-                    <div class="text-white-50 hero-description" id="hero-industry-desc-text">{{ $company->industry_description }}</div>
-                    <button type="button" class="btn btn-link btn-sm text-white-50 p-0" id="hero-industry-desc-toggle"
-                            data-label-more="{{ __('companies.show_more') }}"
-                            data-label-less="{{ __('companies.show_less') }}"
-                            onclick="
-                                const el = document.getElementById('hero-industry-desc-text');
-                                const expanded = el.classList.toggle('expanded');
-                                this.textContent = expanded ? this.dataset.labelLess : this.dataset.labelMore;
-                            ">{{ __('companies.show_more') }}</button>
-                    @endif
+                    
                     @if(($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
                     <div class="small mt-1">
                         @php $heroStars = max(0, min(5, (int) round($googleReviews['rating']))); @endphp
@@ -85,7 +75,7 @@
                 </div>
             </div>
 
-            <div class="small text-white-50 mb-3 d-flex flex-wrap gap-3">
+            <div class="small text-white-50 mb-3 d-flex flex-wrap gap-3 p-2 rounded-3 hero-info-overlay">
                 @if($company->city)
                 <span><i class="bi bi-geo-alt me-1"></i>{{ $company->city }}@if($company->county), {{ $company->county }}@endif</span>
                 @endif
@@ -161,23 +151,21 @@
                     <i class="bi bi-building me-2 text-primary"></i>{{ __('companies.section_about') }}
                 </div>
                 <div class="card-body">
-                    <div class="row g-3 align-items-start">
-                        <div class="{{ $aboutPhoto ? 'col-md-7' : 'col-12' }}">
-                            @if($company->description)
-                            <p class="mb-0">{{ $company->description }}</p>
-                            @endif
-                            @if($company->extended_description)
-                            <hr>
-                            <div class="text-body">{!! nl2br(e($company->extended_description)) !!}</div>
-                            @endif
-                        </div>
-                        @if($aboutPhoto)
-                        <div class="col-md-5">
-                            <img src="{{ asset('storage/' . $aboutPhoto->image_path) }}" alt="{{ $company->company_name }}"
-                                 class="rounded w-100" style="max-height:180px; object-fit:cover;">
-                        </div>
-                        @endif
+                    @if($company->description)
+                    <p class="mb-3">{{ $company->description }}</p>
+                    @endif
+
+                    @if($aboutPhoto)
+                    <div class="mb-3">
+                        <img src="{{ asset('storage/' . $aboutPhoto->image_path) }}" alt="{{ $company->company_name }}"
+                             class="rounded w-100" style="max-height:100%; object-fit:cover;">
                     </div>
+                    @endif
+
+                    @if($company->extended_description)
+                    <hr>
+                    <div class="text-body w-100">{!! nl2br(e($company->extended_description)) !!}</div>
+                    @endif
                 </div>
             </div>
             @endif
@@ -271,9 +259,6 @@
             </div>
 
             @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
-
-            {{-- Financials --}}
-            @include('companies.partials._financials', ['company' => $company])
 
             {{-- Verksamhetsområde --}}
             @if($company->service_areas_list)
@@ -398,9 +383,6 @@
                 </div>
             </div>
 
-            {{-- Board & Management --}}
-            @include('companies.partials._board_management', ['company' => $company])
-
             {{-- Certifieringar --}}
             @if($company->certifications->isNotEmpty())
             <div class="card border-0 shadow-sm mb-3">
@@ -439,6 +421,12 @@
             </div>
             @endif
 
+            {{-- Board & Management --}}
+            @include('companies.partials._board_management', ['company' => $company])
+
+            {{-- Financials --}}
+            @include('companies.partials._financials', ['company' => $company])
+
         </div>
     </div>
 
@@ -446,6 +434,11 @@
 
 @push('styles')
 <style>
+    .hero-info-overlay {
+        background: rgba(0, 0, 0, .25);
+        box-shadow: 0 4px 18px rgba(0, 0, 0, .35);
+        backdrop-filter: blur(2px);
+    }
     .profile-hero { min-height: 260px; }
     @media (min-width: 768px) {
         .profile-hero { min-height: 440px; }

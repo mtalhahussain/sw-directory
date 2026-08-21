@@ -12,13 +12,13 @@
     {{-- KPI summary cards (latest year) --}}
     <div class="card-body pb-0">
         <div class="row g-3 mb-3">
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center" style="background:#f0f7ff;">
                     <div class="small text-muted mb-1">{{ __('companies.fin_revenue') }}</div>
                     <div class="fw-bold fs-6" style="color:var(--brand-blue)">{{ $latestFin->formatted_revenue }}</div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center" style="background:#f0f7ff;">
                     <div class="small text-muted mb-1">{{ __('companies.fin_operating') }}</div>
                     <div class="fw-bold fs-6 {{ $latestFin->operating_profit < 0 ? 'text-danger' : 'text-success' }}">
@@ -26,7 +26,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center" style="background:#f0f7ff;">
                     <div class="small text-muted mb-1">{{ __('companies.fin_net') }}</div>
                     <div class="fw-bold fs-6 {{ $latestFin->net_profit < 0 ? 'text-danger' : 'text-success' }}">
@@ -34,7 +34,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center" style="background:#f0f7ff;">
                     <div class="small text-muted mb-1">{{ __('companies.fin_equity') }}</div>
                     <div class="fw-bold fs-6" style="color:var(--brand-blue)">
@@ -47,7 +47,7 @@
         @if($latestFin->total_assets || $latestFin->total_equity || $latestFin->profit_margin !== null || $latestFin->number_of_employees)
         <div class="row g-3 mb-3">
             @if($latestFin->total_assets)
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center bg-light">
                     <div class="small text-muted mb-1">{{ __('companies.fin_total_assets') }}</div>
                     <div class="fw-semibold small">{{ number_format($latestFin->total_assets, 0, ',', ' ').' kr' }}</div>
@@ -55,7 +55,7 @@
             </div>
             @endif
             @if($latestFin->total_equity)
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center bg-light">
                     <div class="small text-muted mb-1">{{ __('companies.fin_total_equity') }}</div>
                     <div class="fw-semibold small">{{ number_format($latestFin->total_equity, 0, ',', ' ').' kr' }}</div>
@@ -63,7 +63,7 @@
             </div>
             @endif
             @if($latestFin->profit_margin !== null)
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center bg-light">
                     <div class="small text-muted mb-1">{{ __('companies.fin_profit_margin') }}</div>
                     <div class="fw-semibold small {{ $latestFin->profit_margin < 0 ? 'text-danger' : 'text-success' }}">
@@ -73,7 +73,7 @@
             </div>
             @endif
             @if($latestFin->number_of_employees)
-            <div class="col-6 col-md-3">
+            <div class="col-6 col-md-4">
                 <div class="rounded-3 p-3 text-center bg-light">
                     <div class="small text-muted mb-1">{{ __('companies.fin_employees') }}</div>
                     <div class="fw-semibold small">{{ $latestFin->number_of_employees }}</div>

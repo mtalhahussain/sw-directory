@@ -68,4 +68,30 @@ class PremiumProfileRightColumnTest extends TestCase
         $response->assertOk();
         $response->assertSee('Hur snabbt kan ni vara på plats?');
     }
+
+    public function test_financials_render_after_board_management_on_premium_profile(): void
+    {
+        $company = Company::factory()->premium()->create([
+            'ceo'           => 'Anna Andersson (f. 1975)',
+            'board_members' => ['Erik Eriksson (f. 1980)'],
+        ]);
+
+        $company->financials()->create([
+            'period_start' => '2023-01-01',
+            'period_end'   => '2023-12-31',
+            'net_revenue'  => 2000000,
+        ]);
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertOk();
+
+        $html = $response->getContent();
+        $boardPos = mb_strpos($html, 'Anna Andersson (f. 1975)');
+        $financialsPos = mb_strpos($html, '2 000 000 kr');
+
+        $this->assertNotFalse($boardPos);
+        $this->assertNotFalse($financialsPos);
+        $this->assertGreaterThan($boardPos, $financialsPos);
+    }
 }
