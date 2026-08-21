@@ -65,7 +65,15 @@
                         @endif
                     </h1>
                     @if($company->industry_description)
-                    <div class="text-white-50">{{ $company->industry_description }}</div>
+                    <div class="text-white-50 hero-description" id="hero-industry-desc-text">{{ $company->industry_description }}</div>
+                    <button type="button" class="btn btn-link btn-sm text-white-50 p-0" id="hero-industry-desc-toggle"
+                            data-label-more="{{ __('companies.show_more') }}"
+                            data-label-less="{{ __('companies.show_less') }}"
+                            onclick="
+                                const el = document.getElementById('hero-industry-desc-text');
+                                const expanded = el.classList.toggle('expanded');
+                                this.textContent = expanded ? this.dataset.labelLess : this.dataset.labelMore;
+                            ">{{ __('companies.show_more') }}</button>
                     @endif
                     @if(($googleReviews['available'] ?? false) && $googleReviews['rating'] !== null)
                     <div class="small mt-1">
@@ -150,7 +158,7 @@
             @if($company->description || $company->extended_description)
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white fw-semibold">
-                    <i class="bi bi-building me-2 text-primary"></i>Om företaget
+                    <i class="bi bi-building me-2 text-primary"></i>{{ __('companies.section_about') }}
                 </div>
                 <div class="card-body">
                     <div class="row g-3 align-items-start">
@@ -178,7 +186,7 @@
             @if($company->services->isNotEmpty())
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-header bg-white fw-semibold">
-                    <i class="bi bi-tools me-2 text-primary"></i>Våra tjänster
+                    <i class="bi bi-tools me-2 text-primary"></i>{{ __('companies.section_services') }}
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
@@ -197,7 +205,7 @@
                             <a href="#service-desc-full-{{ $service->id }}" class="small fw-semibold text-decoration-none"
                                data-bs-toggle="collapse" role="button"
                                onclick="document.getElementById('service-desc-short-{{ $service->id }}').classList.toggle('d-none')">
-                                Läs mer →
+                                {{ __('companies.read_more') }}
                             </a>
                             @endif
                             @endif
@@ -213,7 +221,7 @@
                 @if($company->client_types_list)
                 <div class="col-md-5">
                     <div class="card border-0 shadow-sm h-100">
-                        <div class="card-header bg-white fw-semibold">Vi hjälper</div>
+                        <div class="card-header bg-white fw-semibold">{{ __('companies.section_we_help') }}</div>
                         <ul class="list-group list-group-flush">
                             @foreach($company->client_types_list as $clientType)
                             <li class="list-group-item"><i class="bi bi-check-lg text-success me-2"></i>{{ $clientType }}</li>
@@ -264,14 +272,17 @@
 
             @include('companies.partials._reviews', ['company' => $company, 'googleReviews' => $googleReviews])
 
+            {{-- Financials --}}
+            @include('companies.partials._financials', ['company' => $company])
+
             {{-- Verksamhetsområde --}}
             @if($company->service_areas_list)
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white fw-semibold">
-                    <i class="bi bi-signpost-split me-2 text-primary"></i>Verksamhetsområde
+                    <i class="bi bi-signpost-split me-2 text-primary"></i>{{ __('companies.section_service_areas') }}
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small mb-2">Vi utför arbeten i {{ $company->city }} med omnejd.</p>
+                    <p class="text-muted small mb-2">{{ __('companies.service_areas_desc', ['city' => $company->city]) }}</p>
                     <div class="d-flex flex-wrap gap-2">
                         @foreach($company->service_areas_list as $area)
                         <span class="badge rounded-pill text-bg-light border">
@@ -349,7 +360,7 @@
                             @else
                                 {{ __('companies.closed_today') }}
                             @endif
-                            <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">Visa alla tider ▾</a>
+                            <a class="ms-1 small" data-bs-toggle="collapse" href="#opening-hours-week" role="button">{{ __('companies.show_all_hours') }}</a>
                             <div class="collapse mt-2" id="opening-hours-week">
                                 @foreach($company->openingHours as $hour)
                                 <div class="d-flex justify-content-between small">
@@ -387,10 +398,13 @@
                 </div>
             </div>
 
+            {{-- Board & Management --}}
+            @include('companies.partials._board_management', ['company' => $company])
+
             {{-- Certifieringar --}}
             @if($company->certifications->isNotEmpty())
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Certifieringar &amp; försäkringar</div>
+                <div class="card-header bg-white fw-semibold">{{ __('companies.section_certifications') }}</div>
                 <ul class="list-group list-group-flush">
                     @foreach($company->certifications as $cert)
                     <li class="list-group-item">
@@ -406,7 +420,7 @@
             {{-- Vanliga frågor --}}
             @if($company->faqs->isNotEmpty())
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white fw-semibold">Vanliga frågor</div>
+                <div class="card-header bg-white fw-semibold">{{ __('companies.section_faq') }}</div>
                 <div class="accordion accordion-flush" id="faqAccordion">
                     @foreach($company->faqs as $faq)
                     <div class="accordion-item">
@@ -435,6 +449,17 @@
     .profile-hero { min-height: 260px; }
     @media (min-width: 768px) {
         .profile-hero { min-height: 440px; }
+    }
+    .hero-description {
+        display: -webkit-box;
+        -webkit-line-clamp: 5;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .hero-description.expanded {
+        -webkit-line-clamp: unset;
+        display: block;
+        overflow: visible;
     }
 </style>
 @endpush

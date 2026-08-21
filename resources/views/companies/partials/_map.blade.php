@@ -1,7 +1,7 @@
 @if($company->full_address)
 <div class="card border-0 shadow-sm mb-4">
     <div class="card-header bg-white fw-semibold">
-        <i class="bi bi-map me-2 text-primary"></i>Hitta hit
+        <i class="bi bi-map me-2 text-primary"></i>{{ __('companies.section_map') }}
     </div>
     <div class="card-body">
         @if($company->is_premium)
@@ -14,7 +14,7 @@
             <p class="small text-muted mb-1">{{ $company->full_address }}</p>
             <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($company->full_address) }}"
                target="_blank" rel="noopener" class="small">
-                Visa större karta <i class="bi bi-box-arrow-up-right"></i>
+                {{ __('companies.view_larger_map') }} <i class="bi bi-box-arrow-up-right"></i>
             </a>
         @else
             <div class="position-relative ratio ratio-16x9 mb-2 rounded overflow-hidden">
