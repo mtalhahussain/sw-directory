@@ -16,9 +16,11 @@ class LeadController extends Controller
     {
         $company = Company::active()->where('slug', $slug)->firstOrFail();
 
+        abort_unless($company->is_premium, 404);
+
         $data = $request->validate([
             'name'    => ['required', 'string', 'max:255'],
-            'contact' => ['required', 'string', 'max:255'],
+            'contact' => ['required', 'email:rfc', 'max:255'],
             'message' => ['required', 'string', 'max:2000'],
         ]);
 

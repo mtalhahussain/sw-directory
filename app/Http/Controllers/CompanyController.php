@@ -114,7 +114,7 @@ class CompanyController extends Controller
                 ]];
             } elseif ($premium) {
                 // "Visa alla premium-företag" link.
-                $companies = Company::active()->where('is_premium', true)->prioritised()->paginate(20)->withQueryString();
+                $companies = Company::active()->where('is_premium', true)->with('images')->prioritised()->paginate(20)->withQueryString();
 
                 $tiers = [[
                     'key'       => 'exact',
@@ -183,7 +183,7 @@ class CompanyController extends Controller
         return view('companies.index', compact(
             'tiers', 'counties', 'industries', 'isSearching', 'noExactMatchMessage', 'exactTier',
             'companiesCount', 'premiumSpotlight', 'nearbyCity', 'nearbyCounts', 'popularTrades', 'broadCategories',
-            'nearbyCities', 'heroImagePath'
+            'nearbyCities', 'heroImagePath', 'premium'
         ));
     }
 

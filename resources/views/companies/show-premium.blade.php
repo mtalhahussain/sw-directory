@@ -239,7 +239,7 @@
                                         @error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>
                                     <div class="col-md-6">
-                                        <input type="text" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
+                                        <input type="email" name="contact" class="form-control form-control-sm @error('contact') is-invalid @enderror"
                                                placeholder="{{ __('companies.lead_contact_placeholder') }}" value="{{ old('contact') }}">
                                         @error('contact')<div class="invalid-feedback">{{ $message }}</div>@enderror
                                     </div>

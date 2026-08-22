@@ -638,14 +638,27 @@
                 $initials = strtoupper(mb_substr($words[0] ?? '', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
             @endphp
             <div class="col-md-6 col-lg-4">
-                <div class="result-spotlight-card h-100">
-                    <div class="result-spotlight-cover">
+                <div class="{{ $premium ? 'spotlight-card' : 'result-spotlight-card' }} h-100">
+                    <div class="{{ $premium ? 'spotlight-cover' : 'result-spotlight-cover' }}">
+                        @if($premium)
+                        @php
+                            $cover = $company->images->firstWhere('type', 'hero')
+                                  ?? $company->images->firstWhere('type', 'cover')
+                                  ?? $company->images->firstWhere('type', 'gallery');
+                        @endphp
+                        @if($cover)
+                        <img src="{{ asset('storage/' . $cover->image_path) }}" alt="{{ $company->company_name }}">
+                        @else
                         <div class="spotlight-icon"><i class="bi bi-building"></i></div>
+                        @endif
+                        @else
+                        <div class="spotlight-icon"><i class="bi bi-building"></i></div>
+                        @endif
                         @if($company->premium_badge)
                         <span class="spotlight-ribbon"><i class="bi bi-star-fill me-1"></i>{{ __('companies.badge_premium') }}</span>
                         @endif
                     </div>
-                    <div class="result-spotlight-logo">
+                    <div class="{{ $premium ? 'spotlight-logo' : 'result-spotlight-logo' }}">
                         @if($company->logo_path)
                         <img src="{{ asset('storage/' . $company->logo_path) }}" alt="{{ $company->company_name }}">
                         @else
@@ -656,7 +669,9 @@
                         <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
                             <h6 class="fw-semibold mb-1 text-dark text-truncate">{{ $company->company_name }}</h6>
                         </a>
+                        @unless($premium)
                         <small class="text-muted d-block mb-2">{{ $company->organization_number }}</small>
+                        @endunless
                         <div class="small text-muted mb-2 result-meta">
                             @if($company->industry_description)
                             <i class="bi bi-briefcase me-1"></i>{{ Str::limit($company->industry_description, 40) }}
@@ -667,10 +682,15 @@
                             <br><i class="bi bi-geo-alt me-1"></i>{{ $company->registered_address }}
                             @endif
                         </div>
-                        @if($company->is_highlighted)
+                        @if(!$premium && $company->is_highlighted)
                         <span class="badge badge-highlighted mb-2 align-self-start"><i class="bi bi-lightning me-1"></i>{{ __('companies.badge_highlighted') }}</span>
                         @endif
                         <div class="d-flex gap-2 mt-auto">
+                            @if($premium)
+                            <a href="{{ route('companies.show', $company->slug) }}" class="btn btn-sm btn-primary w-100">
+                                {{ __('companies.cta_view_profile') }}
+                            </a>
+                            @else
                             @if($company->phone)
                             <a href="tel:{{ $company->phone }}" class="btn btn-sm btn-outline-primary flex-fill">
                                 <i class="bi bi-telephone me-1"></i>{{ __('companies.cta_call_short') }}
@@ -684,6 +704,7 @@
                             <a href="{{ route('companies.show', $company->slug) }}" class="btn btn-sm btn-primary flex-fill">
                                 {{ __('companies.cta_view_profile') }}
                             </a>
+                            @endif
                             @endif
                         </div>
                     </div>

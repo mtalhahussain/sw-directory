@@ -17,7 +17,11 @@ use Illuminate\Support\Facades\Cache;
  */
 class HomepageCacheWarmer
 {
-    public const NEARBY_CITIES = ['Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Örebro', 'Västerås'];
+    public const NEARBY_CITIES = [
+        'Stockholm', 'Göteborg', 'Malmö', 'Uppsala', 'Västerås',
+        'Örebro', 'Linköping', 'Helsingborg', 'Jönköping', 'Norrköping',
+        'Lund', 'Umeå', 'Gävle', 'Borås', 'Sundsvall',
+    ];
 
     /**
      * 'keyword' is the display/URL slug used in the "trade" query param.

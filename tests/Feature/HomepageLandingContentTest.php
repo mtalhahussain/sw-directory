@@ -33,6 +33,23 @@ class HomepageLandingContentTest extends TestCase
         $response->assertSee('Spotlight AB');
     }
 
+    public function test_premium_filter_uses_spotlight_cards_with_only_profile_action(): void
+    {
+        $premium = Company::factory()->premium()->create([
+            'company_name' => 'Premium Result AB',
+            'phone' => '08-1234567',
+            'website_url' => 'https://example.com',
+        ]);
+
+        $response = $this->get('/foretag?premium=1');
+
+        $response->assertOk();
+        $response->assertSee('class="spotlight-card h-100"', false);
+        $response->assertSee(__('companies.cta_view_profile'));
+        $response->assertDontSee(__('companies.cta_call_short'));
+        $response->assertDontSee(__('companies.cta_visit_website'));
+    }
+
     public function test_nearby_section_defaults_to_stockholm_and_shows_counts(): void
     {
         Company::factory()->create([
@@ -45,6 +62,18 @@ class HomepageLandingContentTest extends TestCase
         $response->assertOk();
         $response->assertSee('Stockholm');
         $response->assertSee(__('companies.nearby_title'));
+    }
+
+    public function test_nearby_city_dropdown_includes_the_expanded_city_list(): void
+    {
+        Company::factory()->create();
+
+        $response = $this->get('/foretag');
+
+        $response->assertOk();
+        $response->assertSee('value="Sundsvall"', false);
+        $response->assertSee('value="Linköping"', false);
+        $response->assertSee('value="Borås"', false);
     }
 
     public function test_nearby_city_switch_changes_displayed_city(): void

@@ -149,7 +149,7 @@ return [
     'lead_form_title'          => 'Behöver du hjälp?',
     'lead_form_subtitle'       => 'Fyll i formuläret så hör vi av oss så snart vi kan.',
     'lead_name_placeholder'    => 'Ditt namn',
-    'lead_contact_placeholder' => 'Telefon eller e-post',
+    'lead_contact_placeholder' => 'Din e-postadress',
     'lead_message_placeholder' => 'Vad behöver du hjälp med?',
     'lead_submit_btn'           => 'Kontakta oss',
     'lead_success'             => 'Tack! Vi har tagit emot din förfrågan och återkommer så snart vi kan.',

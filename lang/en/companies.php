@@ -149,7 +149,7 @@ return [
     'lead_form_title'          => 'Need help?',
     'lead_form_subtitle'       => 'Fill in the form and we will get back to you as soon as we can.',
     'lead_name_placeholder'    => 'Your name',
-    'lead_contact_placeholder' => 'Phone or email',
+    'lead_contact_placeholder' => 'Your email address',
     'lead_message_placeholder' => 'What do you need help with?',
     'lead_submit_btn'           => 'Contact us',
     'lead_success'             => 'Thank you! We have received your inquiry and will get back to you as soon as we can.',

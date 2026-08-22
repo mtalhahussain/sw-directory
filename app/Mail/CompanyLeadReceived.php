@@ -18,6 +18,8 @@ class CompanyLeadReceived extends Mailable
     public function build(): self
     {
         return $this->subject('Ny förfrågan via Företagskatalogen')
+            ->from(config('mail.from.address'), config('mail.from.name'))
+            ->replyTo($this->lead->contact)
             ->view('emails.company-lead-received');
     }
 }
