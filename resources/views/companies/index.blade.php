@@ -522,7 +522,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <h5 class="fw-semibold mb-0">{{ __('companies.nearby_title') }} <span class="text-primary">{{ $nearbyCity }}</span></h5>
         <form method="GET" action="{{ route('companies.index') }}">
-            <select name="nearby_city" class="form-select form-select-sm" onchange="this.form.submit()" style="width:auto;">
+            <select name="nearby_city" class="form-select form-select-sm" onchange="this.form.submit()" style="width: 300px;height: 42px;border-radius: 10px;">
                 @foreach($nearbyCities as $cityOption)
                 <option value="{{ $cityOption }}" @selected($nearbyCity === $cityOption)>{{ $cityOption }}</option>
                 @endforeach
