@@ -92,9 +92,6 @@
             {{-- Financials --}}
             @include('companies.partials._financials', ['company' => $company])
 
-            {{-- Board & Management --}}
-            @include('companies.partials._board_management', ['company' => $company])
-
             {{-- Gallery --}}
             @include('companies.partials._gallery', ['company' => $company])
 
@@ -178,6 +175,9 @@
 
             {{-- Dela företaget --}}
             @include('companies.partials._share', ['company' => $company])
+
+            {{-- Board & Management --}}
+            @include('companies.partials._board_management', ['company' => $company])
         </div>
 
     </div>
