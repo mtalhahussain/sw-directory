@@ -14,7 +14,7 @@
                     {{-- Header --}}
                     <tr>
                         <td align="center" style="background-color:#005B9A; padding:24px;">
-                            <img src="{{ asset('images/logo1.png') }}" alt="{{ __('layout.brand') }}" style="height:48px; width:auto; display:block;">
+                            <img src="{{ asset('images/logo2.png') }}" alt="{{ __('layout.brand') }}" style="height:48px; width:auto; display:block;">
                         </td>
                     </tr>
 
