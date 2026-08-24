@@ -507,7 +507,7 @@
                         @if($spotlightCompany->city)<br><i class="bi bi-geo-alt me-1"></i>{{ $spotlightCompany->city }}@endif
                     </div>
                     <div class="mt-2">
-                        <a href="{{ route('companies.show', $spotlightCompany->slug) }}" class="btn btn-sm btn-primary w-100">
+                        <a href="{{ route('companies.show', $spotlightCompany) }}" class="btn btn-sm btn-primary w-100">
                             {{ __('companies.cta_view_profile') }}
                         </a>
                     </div>
@@ -666,7 +666,7 @@
                         @endif
                     </div>
                     <div class="p-3 pt-2 d-flex flex-column flex-grow-1">
-                        <a href="{{ route('companies.show', $company->slug) }}" class="text-decoration-none">
+                        <a href="{{ route('companies.show', $company) }}" class="text-decoration-none">
                             <h6 class="fw-semibold mb-1 text-dark text-truncate">{{ $company->company_name }}</h6>
                         </a>
                         @unless($premium)
@@ -687,7 +687,11 @@
                         @endif
                         <div class="d-flex gap-2 mt-auto">
                             @if($premium)
-                            <a href="{{ route('companies.show', $company->slug) }}" class="btn btn-sm btn-primary w-100">
+                            <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-primary w-100">
+                                {{ __('companies.cta_view_profile') }}
+                            </a>
+                            @elseif($company->premium_badge)
+                            <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-primary w-100">
                                 {{ __('companies.cta_view_profile') }}
                             </a>
                             @else
@@ -701,7 +705,7 @@
                                 {{ __('companies.cta_visit_website') }}
                             </a>
                             @elseif(!$company->phone)
-                            <a href="{{ route('companies.show', $company->slug) }}" class="btn btn-sm btn-primary flex-fill">
+                            <a href="{{ route('companies.show', $company) }}" class="btn btn-sm btn-primary flex-fill">
                                 {{ __('companies.cta_view_profile') }}
                             </a>
                             @endif
