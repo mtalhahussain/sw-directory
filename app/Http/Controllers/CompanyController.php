@@ -241,7 +241,7 @@ class CompanyController extends Controller
     public function show(string $slug, GoogleReviewService $googleReviewService)
     {
         $company = Company::active()
-            ->where(fn ($query) => $query->where('slug', $slug)->orWhereKey($slug))
+            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('id', $slug))
             ->with(['financials', 'images', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
             ->firstOrFail();
 

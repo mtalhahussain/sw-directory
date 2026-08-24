@@ -39,6 +39,16 @@ class Company extends Model
     {
         parent::boot();
 
+        static::saving(function (Company $company) {
+            if (blank($company->slug)) {
+                $company->slug = static::generateSlug(
+                    $company->company_name ?? '',
+                    $company->organization_number ?? '',
+                    $company->getKey()
+                );
+            }
+        });
+
         // Homepage premium spotlight samples from a cached id pool (see
         // CompanyController@index) — bust it whenever premium/badge/featured
         // or status changes, so toggling a company's display flags in the
@@ -240,16 +250,24 @@ class Company extends Model
             ->all();
     }
 
-    public static function generateSlug(string $name, string $orgNumber): string
+    public static function generateSlug(string $name, string $orgNumber, ?int $exceptId = null): string
     {
-        $base = Str::slug($name);
-        $slug = $base;
-        $i    = 1;
+        $base = Str::slug(trim($name) ?: 'company');
+        $base = $base !== '' ? $base : 'company';
 
-        while (self::where('slug', $slug)->exists()) {
-            $slug = $base . '-' . $orgNumber;
-            if ($i > 1) {
-                $slug .= '-' . $i;
+        $orgDigits = preg_replace('/\D/', '', $orgNumber ?? '');
+        $slug      = $base;
+        $i         = 1;
+
+        if ($orgDigits !== '') {
+            $slug = $base . '-' . $orgDigits;
+        }
+
+        while (self::query()->where('slug', $slug)->when($exceptId !== null, fn ($q) => $q->where('id', '!=', $exceptId))->exists()) {
+            if ($orgDigits !== '') {
+                $slug = $base . '-' . $orgDigits . '-' . $i;
+            } else {
+                $slug = $base . '-' . $i;
             }
             $i++;
         }

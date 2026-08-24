@@ -46,4 +46,42 @@ class CompanyGooglePlaceIdTest extends TestCase
             'google_place_id' => null,
         ]);
     }
+
+    public function test_admin_store_generates_slug_for_manual_company_creation(): void
+    {
+        $response = $this->actingAs($this->admin())->post(route('admin.companies.store'), [
+            'company_name'        => 'Test Company AB',
+            'organization_number' => '5560123456',
+            'status'              => 'active',
+        ]);
+
+        $response->assertRedirect();
+
+        $company = Company::query()->first();
+
+        $this->assertNotNull($company?->slug);
+        $this->assertSame('test-company-ab-5560123456', $company->slug);
+        $this->assertNotNull(route('companies.show', $company->slug));
+    }
+
+    public function test_admin_update_fills_blank_slug_for_existing_company(): void
+    {
+        $company = Company::factory()->create([
+            'company_name' => 'Legacy Co AB',
+            'organization_number' => '5560123456',
+            'slug' => null,
+        ]);
+
+        $response = $this->actingAs($this->admin())->put(route('admin.companies.update', $company), [
+            'company_name'        => 'Legacy Co AB',
+            'organization_number' => '5560123456',
+            'status'             => 'active',
+        ]);
+
+        $response->assertRedirect(route('admin.companies.show', $company));
+        $company->refresh();
+
+        $this->assertSame('legacy-co-ab-5560123456', $company->slug);
+        $this->assertNotNull(route('companies.show', $company->slug));
+    }
 }
