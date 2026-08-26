@@ -21,7 +21,7 @@
         </div>
     </div>
     <div class="d-flex gap-2 flex-wrap">
-        <a href="{{ route('companies.show', $company->slug) }}" target="_blank"
+        <a href="{{ route('companies.show', $company) }}" target="_blank"
            class="btn btn-sm btn-outline-secondary">
             <i class="bi bi-box-arrow-up-right me-1"></i>{{ __('admin.btn_public_page') }}
         </a>
