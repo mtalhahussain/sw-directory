@@ -408,14 +408,9 @@
 
         <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
             <span class="small text-white-50">{{ __('companies.example_label') }}</span>
-            @foreach([
-                ['label' => 'Målare', 'trade' => 'Målare'],
-                ['label' => 'Målare Stockholm', 'trade' => 'Målare', 'city' => 'Stockholm'],
-                ['label' => 'Elektriker Västerås', 'trade' => 'Elektriker', 'city' => 'Västerås'],
-                ['label' => 'Restauranger Malmö', 'trade' => 'Restaurang', 'city' => 'Malmö'],
-            ] as $example)
-            <a href="{{ route('companies.index', array_filter(['trade' => $example['trade'], 'city' => $example['city'] ?? null])) }}"
-               class="badge rounded-pill text-decoration-none hero-pill py-2 px-3">{{ $example['label'] }}</a>
+            @foreach(collect($popularTrades)->take(4) as $example)
+            <a href="{{ route('companies.index', ['trade' => $example['keyword']]) }}"
+               class="badge rounded-pill text-decoration-none hero-pill py-2 px-3">{{ __('companies.' . $example['lang_key']) }}</a>
             @endforeach
         </div>
 

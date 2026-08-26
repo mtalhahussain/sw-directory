@@ -35,7 +35,7 @@ class CompanyController extends Controller
         $county   = $request->input('county');
         $industry = $request->input('industry');
         $city     = $request->input('city');
-        $trade    = trim($request->input('trade', ''));
+        $trade    = trim(str_replace('%', '', $request->input('trade', '')));
         $category = $request->input('category');
         $premium  = $request->boolean('premium');
 
@@ -240,10 +240,7 @@ class CompanyController extends Controller
 
     public function show(string $slug, GoogleReviewService $googleReviewService)
     {
-        $company = Company::active()
-            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('id', $slug))
-            ->with(['financials', 'images', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
-            ->firstOrFail();
+        $company = $this->resolveCompanyBySlug($slug);
 
         $view = $company->is_premium ? 'companies.show-premium' : 'companies.show';
 
@@ -256,6 +253,22 @@ class CompanyController extends Controller
         $breadcrumbCategory = $this->matchBroadCategory($company);
 
         return view($view, compact('company', 'similar', 'googleReviews', 'breadcrumbCategory'));
+    }
+
+    private function resolveCompanyBySlug(string $slug): Company
+    {
+        // Mirror admin route-model binding (Company::resolveRouteBinding) exactly:
+        // resolve by slug OR id, with no `active()` scope and including trashed,
+        // so a company visible in admin also opens on the public foretag route
+        // instead of 404ing — regardless of status or soft-delete.
+        $company = Company::withTrashed()
+            ->where(fn ($query) => $query->where('slug', $slug)->orWhere('id', $slug))
+            ->with(['financials', 'images', 'openingHours', 'socials', 'services', 'certifications', 'faqs'])
+            ->first();
+
+        abort_if(is_null($company), 404);
+
+        return $company;
     }
 
     private function matchBroadCategory(Company $company): ?array
