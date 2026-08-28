@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -38,5 +39,17 @@ class CompanyShowPagePartialsTest extends TestCase
         $response = $this->get(route('companies.show', $company->slug));
 
         $response->assertNotFound();
+    }
+
+    public function test_authenticated_admin_can_view_a_soft_deleted_company(): void
+    {
+        $company = Company::factory()->create();
+        $company->delete();
+
+        $response = $this->actingAs(User::factory()->create())
+            ->get(route('admin.companies.show', $company->slug));
+
+        $response->assertOk();
+        $response->assertSee($company->company_name);
     }
 }
