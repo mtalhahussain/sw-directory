@@ -82,7 +82,8 @@ Route::prefix('admin')
         // Companies – resource + extras
         Route::resource('companies', AdminCompanyController::class)
             ->parameters(['companies' => 'company'])
-            ->names('companies');
+            ->names('companies')
+            ->withTrashed();
 
         Route::patch('/companies/{company}/toggle',          [AdminCompanyController::class, 'toggle'])->name('companies.toggle');
         Route::post('/companies/{id}/restore',               [AdminCompanyController::class, 'restore'])->name('companies.restore');

@@ -92,6 +92,22 @@
             {{-- Financials --}}
             @include('companies.partials._financials', ['company' => $company])
 
+            {{-- Certifications --}}
+            @if($company->certifications->isNotEmpty())
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white fw-semibold">
+                    <i class="bi bi-patch-check me-2 text-primary"></i>{{ __('companies.section_certifications') }}
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach($company->certifications as $certification)
+                    <li class="list-group-item">
+                        <i class="bi {{ $certification->icon ?? 'bi-patch-check' }} text-success me-2"></i>{{ $certification->title }}
+                    </li>
+                    @endforeach
+                </ul>
+            </div>
+            @endif
+
             {{-- Gallery --}}
             @include('companies.partials._gallery', ['company' => $company])
 

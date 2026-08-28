@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Company;
+use App\Models\CompanyCertification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -25,6 +26,10 @@ class CompanyBoardAndFinancialsSectionTest extends TestCase
             'period_end'   => '2023-12-31',
             'net_revenue'  => 1500000,
         ]);
+        CompanyCertification::factory()->create([
+            'company_id' => $company->id,
+            'title'      => 'ISO 9001',
+        ]);
 
         $response = $this->get(route('companies.show', $company->slug));
 
@@ -33,6 +38,7 @@ class CompanyBoardAndFinancialsSectionTest extends TestCase
         $response->assertSee('KPMG AB');
         $response->assertSee('Erik Eriksson (f. 1980)');
         $response->assertSee('1 500 000 kr');
+        $response->assertSee('ISO 9001');
     }
 
     public function test_premium_profile_shows_financials_and_board_management(): void
@@ -47,6 +53,10 @@ class CompanyBoardAndFinancialsSectionTest extends TestCase
             'period_end'   => '2023-12-31',
             'net_revenue'  => 2000000,
         ]);
+        CompanyCertification::factory()->create([
+            'company_id' => $company->id,
+            'title'      => 'Säker Vatten',
+        ]);
 
         $response = $this->get(route('companies.show', $company->slug));
 
@@ -54,5 +64,6 @@ class CompanyBoardAndFinancialsSectionTest extends TestCase
         $response->assertSee('Anna Andersson (f. 1975)');
         $response->assertSee('Erik Eriksson (f. 1980)');
         $response->assertSee('2 000 000 kr');
+        $response->assertSee('Säker Vatten');
     }
 }

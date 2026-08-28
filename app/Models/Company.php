@@ -137,6 +137,18 @@ class Company extends Model
     public function resolveRouteBinding($value, $field = null): ?self
     {
         if ($field !== null) {
+            return $this->where($field, $value)->first();
+        }
+
+        return $this
+            ->where('slug', $value)
+            ->orWhere('id', $value)
+            ->first();
+    }
+
+    public function resolveSoftDeletableRouteBinding($value, $field = null): ?self
+    {
+        if ($field !== null) {
             return $this->withTrashed()->where($field, $value)->first();
         }
 

@@ -29,4 +29,14 @@ class CompanyShowPagePartialsTest extends TestCase
         $response->assertOk();
         $response->assertSee('Vårt team i aktion');
     }
+
+    public function test_soft_deleted_company_profile_returns_not_found(): void
+    {
+        $company = Company::factory()->create();
+        $company->delete();
+
+        $response = $this->get(route('companies.show', $company->slug));
+
+        $response->assertNotFound();
+    }
 }
