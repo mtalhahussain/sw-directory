@@ -9,6 +9,7 @@ use App\Services\ImageUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
@@ -23,18 +24,32 @@ class CompanyController extends Controller
         if ($search = $request->input('q')) {
             $isMysql = Schema::getConnection()->getDriverName() === 'mysql';
 
-            $query->where(function ($q) use ($search, $isMysql) {
-                // company_name has a FULLTEXT index (companies_company_name_fulltext) —
-                // MATCH/AGAINST uses it; the old LIKE '%q%' forced a full table scan.
-                if ($isMysql) {
-                    $q->whereRaw('MATCH(company_name) AGAINST (? IN BOOLEAN MODE)', [$search.'*']);
-                } else {
-                    $q->where('company_name', 'like', "%{$search}%");
-                }
+            if ($isMysql) {
+                // company_name (FULLTEXT), organization_number, and city each have their own
+                // index, but MySQL can't use any of them once the conditions are OR'd together
+                // in one WHERE — that forces a full table scan on every search. Look up matching
+                // ids per-column (each hits its own index) and union them instead.
+                $ids = DB::table('companies')
+                    ->select('id')
+                    ->whereRaw('MATCH(company_name) AGAINST (? IN BOOLEAN MODE)', [$search.'*'])
+                    ->union(
+                        DB::table('companies')->select('id')
+                            ->where('organization_number', 'like', "{$search}%")
+                    )
+                    ->union(
+                        DB::table('companies')->select('id')
+                            ->where('city', 'like', "{$search}%")
+                    )
+                    ->pluck('id');
 
-                $q->orWhere('organization_number', 'like', "{$search}%")
-                  ->orWhere('city', 'like', "{$search}%");
-            });
+                $query->whereIn('id', $ids);
+            } else {
+                $query->where(function ($q) use ($search) {
+                    $q->where('company_name', 'like', "%{$search}%")
+                      ->orWhere('organization_number', 'like', "{$search}%")
+                      ->orWhere('city', 'like', "{$search}%");
+                });
+            }
         }
 
         if ($filter = $request->input('filter')) {
